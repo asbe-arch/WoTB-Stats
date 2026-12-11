@@ -258,3 +258,5 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
   .seg-btn { padding: .45rem .7rem; font-size: .82rem; }
   .bar-row { grid-template-columns: 82px 1fr; }
 }
+/* Diagramme: senkrecht scrollt die Seite, seitliches Ziehen zeigt die Werte */
+.chart-svg { touch-action: pan-y; }
