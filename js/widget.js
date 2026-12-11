@@ -13,6 +13,9 @@
   var realm = (params.get("server") || CONFIG.defaultRealm || "eu").toLowerCase();
   var demo = params.get("demo") === "1";
 
+  if (window.obsstudio || params.get("hintergrund") === "durchsichtig" || params.get("hintergrund") === "aus") {
+    document.documentElement.classList.add("transparent");
+  }
   if (params.get("hintergrund") === "aus") document.body.classList.add("no-bg");
   if (params.get("layout") === "senkrecht") document.body.classList.add("vertical");
 
