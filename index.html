@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WoT Blitz Rundenauswertung</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -47,7 +47,7 @@
     <section id="main" hidden>
       <div class="toolbar card">
         <button id="btnCheck" class="primary">Jetzt prüfen</button>
-        <label class="toggle"><input type="checkbox" id="auto"> Automatisch prüfen (jede Minute)</label>
+        <span class="autonote muted small">Prüft automatisch alle 20 Sekunden</span>
         <button id="btnSession">Neue Session</button>
         <button id="btnSettings" class="ghost">Spieler wechseln</button>
         <div id="status" class="status"></div>
@@ -75,8 +75,8 @@
         <summary>So funktioniert die Bewertung</summary>
         <p>Die App merkt sich bei jeder Prüfung deine Panzerstatistik. Hat ein Panzer danach ein Gefecht mehr,
           ist das genau eine Runde, und die Werte dieser Runde lassen sich exakt berechnen. Wurden seit der letzten
-          Prüfung mehrere Runden mit demselben Panzer gespielt, werden sie zusammengefasst. Mit „Automatisch prüfen“
-          bekommst du meist jede Runde einzeln.</p>
+          Prüfung mehrere Runden mit demselben Panzer gespielt, werden sie zusammengefasst. Da die App alle 20 Sekunden
+          automatisch prüft, bekommst du meist jede Runde einzeln.</p>
         <p>Die Note (0–100) setzt sich so zusammen: Schaden 45 %, Abschüsse 15 %, Sieg 15 %, Überleben 10 %,
           Trefferquote 8 %, Aufklärung 7 %. Schaden, Abschüsse, Aufklärung und Treffer werden mit deinem eigenen
           Schnitt auf diesem Panzer verglichen (ab 10 Gefechten), sonst mit den HP des Panzers. 50 Punkte bedeuten
@@ -97,12 +97,12 @@
       defaultRealm: "eu"
     };
   </script>
-  <script src="js/rating.js?v=4"></script>
-  <script src="js/tracker.js?v=4"></script>
-  <script src="js/profile.js?v=4"></script>
-  <script src="js/profile-view.js?v=4"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/demo.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/rating.js?v=5"></script>
+  <script src="js/tracker.js?v=5"></script>
+  <script src="js/profile.js?v=5"></script>
+  <script src="js/profile-view.js?v=5"></script>
+  <script src="js/api.js?v=5"></script>
+  <script src="js/demo.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

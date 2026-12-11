@@ -1,20 +1,20 @@
 :root {
-  /* Helles Farbschema: Papierweiß, Tintenblau, Grün/Rot für besser/schlechter */
-  --bg: #f3f1ec;
-  --card: #ffffff;
-  --line: #e1ddd3;
-  --text: #1d2733;
-  --muted: #6a7280;
-  --accent: #2456c4;
-  --accent-soft: #e8eefb;
-  --soft: #f7f6f2;
-  --btn: #eceae4;
-  --good: #1d8a5b;
-  --good-soft: #e3f3ea;
-  --bad: #c0392b;
-  --bad-soft: #fbe7e4;
-  --mid: #9a6b12;
-  --mid-soft: #f6eedb;
+  /* Dunkles Farbschema: Nachtblau, Himmelblau als Akzent, Grün/Rot für besser/schlechter */
+  --bg: #0e1627;
+  --card: #16213a;
+  --line: #26344f;
+  --text: #e7ecf5;
+  --muted: #92a0b9;
+  --accent: #5b9dff;
+  --accent-soft: rgba(91, 157, 255, .12);
+  --soft: #111b30;
+  --btn: #22304d;
+  --good: #3cc483;
+  --good-soft: rgba(60, 196, 131, .14);
+  --bad: #f06c5f;
+  --bad-soft: rgba(240, 108, 95, .14);
+  --mid: #e3b94f;
+  --mid-soft: rgba(227, 185, 79, .14);
 }
 * { box-sizing: border-box; }
 body {
@@ -46,7 +46,7 @@ footer { text-align: center; padding: 2rem 1rem; }
 .form { display: grid; gap: .8rem; max-width: 520px; }
 .form label { display: grid; gap: .3rem; font-size: .9rem; color: var(--muted); }
 input, select {
-  background: #fff; color: var(--text); border: 1px solid var(--line);
+  background: var(--soft); color: var(--text); border: 1px solid var(--line);
   border-radius: 8px; padding: .6rem .7rem; font-size: 1rem;
 }
 .actions { display: flex; gap: .6rem; flex-wrap: wrap; }
@@ -56,7 +56,7 @@ button {
 }
 button:hover { border-color: var(--muted); }
 button:disabled { opacity: .5; cursor: wait; }
-button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+button.primary { background: var(--accent); color: #08122a; border-color: var(--accent); font-weight: 600; }
 button.ghost { background: transparent; }
 
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
@@ -80,9 +80,9 @@ button.ghost { background: transparent; }
 }
 .grade-letter { font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
 .grade-score { font-size: .72rem; opacity: .85; }
-.grade-S { color: #7b3fd1; }
+.grade-S { color: #c08cff; }
 .grade-A { color: var(--good); }
-.grade-B { color: #2b74c9; }
+.grade-B { color: #7cc4ff; }
 .grade-C { color: var(--mid); }
 .grade-D { color: var(--bad); }
 
@@ -167,24 +167,25 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .kpi-vs { font-size: .78rem; color: var(--muted); }
 .seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 2px; margin-bottom: .4rem; }
 .seg-btn { background: transparent; border: 0; padding: .25rem .7rem; font-size: .8rem; color: var(--muted); border-radius: 6px; }
-.seg-btn.active { background: var(--accent); color: #fff; }
+.seg-btn.active { background: var(--accent); color: #08122a; }
 .seg-spacer { height: 2rem; }
 .chart { position: relative; }
 .chart-svg { width: 100%; height: auto; display: block; }
 .chart-svg .grid { stroke: var(--line); stroke-width: 1; }
 .chart-svg .axis { fill: var(--muted); font-size: 11px; }
 .chart-svg .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
-.chart-svg .area { fill: rgba(36, 86, 196, .08); }
+.chart-svg .area { fill: rgba(91, 157, 255, .12); }
 .chart-svg .dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
 .chart-svg .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
-.chart-tip { position: absolute; transform: translateX(-50%); background: var(--text); color: #fff; border: 1px solid var(--line);
+.chart-tip { position: absolute; transform: translateX(-50%); background: #0a1120; color: var(--text); border-color: var(--accent); border: 1px solid var(--line);
   border-radius: 6px; padding: .2rem .5rem; font-size: .8rem; white-space: nowrap; pointer-events: none; }
 .chart-empty { padding: 2rem 0; text-align: center; font-size: .88rem; }
 
 .pgroup { margin-bottom: 1rem; }
 .dtable { display: grid; gap: .1rem; }
+.autonote { flex: 1; }
 .drow { display: grid; grid-template-columns: minmax(130px, 1.4fr) 80px 80px minmax(110px, 2fr) 52px; align-items: center;
-  gap: .8rem; font-size: .86rem; padding: .35rem .2rem; border-bottom: 1px solid var(--soft); font-variant-numeric: tabular-nums; }
+  gap: .8rem; font-size: .86rem; padding: .35rem .2rem; border-bottom: 1px solid rgba(38, 52, 79, .6); font-variant-numeric: tabular-nums; }
 .drow-head { font-size: .74rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-top: 0; }
 .drow-val { font-weight: 700; text-align: right; }
 .drow-ref { color: var(--muted); text-align: right; }

@@ -3,7 +3,7 @@
   "use strict";
 
   var STORE_KEY = "wotb-stats-v2";
-  var POLL_MS = 60 * 1000;
+  var POLL_MS = 20 * 1000; // automatische Prüfung, immer aktiv
   var CONFIG = window.WOTB_CONFIG || {};
 
   var TYPE_LABEL = { lightTank: "Leichter Panzer", mediumTank: "Mittlerer Panzer", heavyTank: "Schwerer Panzer", "AT-SPG": "Jagdpanzer" };
@@ -106,7 +106,6 @@
 
   function openPlayer(nick, realm) {
     setAuto(false);
-    $("#auto").checked = false;
     api = new WgApi(appId(), realm);
     status("Suche Spieler „" + nick + "“ …");
     return api.findPlayer(nick).then(function (p) {
@@ -184,7 +183,8 @@
 
   function setAuto(on) {
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = on ? setInterval(function () { check(false); }, state.demo ? 8000 : POLL_MS) : null;
+    // Im Hintergrund-Tab wird nicht abgefragt, beim Zurückkehren sofort geprüft (siehe init).
+    pollTimer = on ? setInterval(function () { if (!document.hidden) check(false); }, POLL_MS) : null;
   }
 
   function showSettings() {
@@ -196,7 +196,6 @@
     $("#nickname").focus();
     renderRecent();
     setAuto(false);
-    $("#auto").checked = false;
     status("");
   }
 
@@ -215,6 +214,7 @@
   function showMain() {
     $("#setup").hidden = true;
     $("#main").hidden = false;
+    setAuto(true);
     render();
   }
 
@@ -373,7 +373,9 @@
     $("#btnCheck").addEventListener("click", function () { check(false); });
     $("#btnSession").addEventListener("click", newSession);
     $("#btnSettings").addEventListener("click", showSettings);
-    $("#auto").addEventListener("change", function (e) { setAuto(e.target.checked); });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && pollTimer) check(false);
+    });
 
     // Link wie ?spieler=Name&server=eu öffnet direkt einen Spieler
     var q = new URLSearchParams(location.search);
