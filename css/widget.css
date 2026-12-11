@@ -31,8 +31,9 @@ body {
   text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.8);
 }
 .stats { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; }
+.stat { text-align: center; }
 .vertical .stats { grid-template-columns: 1fr; gap: 8px; }
-.vertical .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.vertical .stat { text-align: left; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
 .label { font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .value { font-size: 23px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .value.flash { animation: flash 1.6s ease-out; }
