@@ -1,0 +1,37 @@
+/* Stream-Widget für OBS: durchsichtiger Hintergrund, gut lesbar über dem Spielbild */
+:root {
+  --panel: rgba(14, 22, 39, .82);
+  --line: rgba(91, 157, 255, .35);
+  --text: #f1f5fc;
+  --muted: #a9b6cc;
+  --accent: #5b9dff;
+  --good: #3cc483;
+  --bad: #f06c5f;
+}
+html, body { margin: 0; background: transparent; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  padding: 8px;
+  -webkit-font-smoothing: antialiased;
+}
+.widget {
+  display: inline-block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 18px 12px;
+}
+.no-bg .widget { background: transparent; border: 0; padding: 0; }
+.no-bg .value, .no-bg .label {
+  text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.8);
+}
+.stats { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; }
+.vertical .stats { grid-template-columns: 1fr; gap: 8px; }
+.vertical .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.value { font-size: 28px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.value.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0% { color: var(--accent); } 100% { color: var(--text); } }
+.error { margin-top: 8px; font-size: 13px; color: var(--bad); }
