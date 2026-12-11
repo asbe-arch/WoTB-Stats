@@ -1,4 +1,4 @@
-# WoT Blitz Rundenauswertung
+# World of Tanks Blitz – Stats
 
 Web-App, die deine gespielten Runden in **World of Tanks Blitz** erkennt, auswertet und mit einer Note (S/A/B/C/D, 0–100 Punkte) bewertet.
 
@@ -7,11 +7,22 @@ Web-App, die deine gespielten Runden in **World of Tanks Blitz** erkennt, auswer
 ## So funktioniert es
 
 1. Die App fragt über die offizielle Wargaming-API deine Panzerstatistik ab und merkt sich den Stand.
-2. Du spielst. Bei der nächsten Prüfung (per Knopf oder automatisch jede Minute) vergleicht sie den neuen Stand mit dem alten.
+2. Du spielst. Bei der nächsten Prüfung (automatisch alle 10 Sekunden, solange die Seite offen ist, oder per Knopf) vergleicht sie den neuen Stand mit dem alten.
 3. Hat ein Panzer genau ein Gefecht mehr, sind das die exakten Werte dieser Runde: Schaden, erhaltener Schaden, Abschüsse, Aufklärung, Treffer, Sieg/Niederlage, Überleben, EP.
 4. Jede Runde wird bewertet und bekommt konkrete Hinweise. Oben siehst du die Bewertung der ganzen Session.
 
 Wurden zwischen zwei Prüfungen mehrere Runden mit demselben Panzer gespielt, werden sie zu einem Eintrag zusammengefasst. Wargaming aktualisiert die Statistik meist einige Minuten nach dem Gefecht.
+
+### Spielerprofil
+
+Oben in der App steht eine Übersicht über den ganzen Account:
+
+- **Einschätzung**: Spielertyp mit kurzer Beschreibung, größte Stärke und größte Baustelle, Trend der letzten 7 und 30 Tage, stärkste und schwächste Panzer und Stufen, Veränderung seit dem letzten Besuch.
+- **Übersichtskarten** für Schaden, Siege, Gefechte und Spielstil, jeweils mit Erklärung und konkretem Tipp.
+- **Verlaufsdiagramme** für Schadensverhältnis, Schaden, EP und Siegquote. Die App speichert dafür bei jedem Besuch einen Stand pro Tag im Browser, der Verlauf wächst also mit der Zeit.
+- **Spielstil im Detail**: Gefechte pro Jahr, Aufklärung, Schüsse, Feuerrate, Trefferquote, Abschüsse, Überlebensrate, Rest-HP, Lebenszeit und Meisterschaftsabzeichen, jeweils im Vergleich zum Server-Richtwert.
+
+Wargaming veröffentlicht keine Serverdurchschnitte. Die Richtwerte (`js/profile.js`, `BENCH`) sind deshalb Näherungen für einen typischen aktiven Spieler. Schaden und EP werden an die gefahrenen Panzer angepasst (90 % der HP, gewichtet nach Gefechten).
 
 ### Bewertung
 
@@ -35,6 +46,23 @@ Wurden zwischen zwei Prüfungen mehrere Runden mit demselben Panzer gespielt, we
 
 Eine Wargaming Application-ID (Typ „Mobile“) ist in `index.html` hinterlegt (`window.WOTB_CONFIG`), niemand muss eine eigene eintragen. Unter „Erweitert“ kann man sie durch eine eigene ID von [developers.wargaming.net](https://developers.wargaming.net/applications/) ersetzen.
 
+## Stream-Widget für OBS
+
+Eine eigene Seite `widget.html` zeigt Battles, Winrate, Damage AVG und Damage Ratio der aktuellen Session (seit Streambeginn), passend als Browserquelle in OBS. Aktualisiert sich alle 10 Sekunden.
+
+Link: `https://asbe-arch.github.io/WoTB-Stats/widget.html?spieler=Name&server=eu`. In der App öffnen die Knöpfe „Stream-Widget öffnen“ und „Widget-Link kopieren“ den Link für den gewählten Spieler.
+
+| Parameter | Wirkung |
+|---|---|
+| `spieler=Name` | Spielername (Pflicht) |
+| `server=eu` | `eu`, `com` oder `asia` |
+| `hintergrund=aus` | ohne dunklen Kasten, nur Schrift |
+| `layout=senkrecht` | Werte untereinander |
+| `neu=1` | Session beim Laden auf 0 setzen |
+| `demo=1` | Testdaten ohne Wargaming-Verbindung |
+
+Zurücksetzen: Maus über das Widget, dann erscheint oben rechts „Zurücksetzen“ (in OBS: Quelle rechtsklicken → „Interagieren“). Außerdem beginnt die Session automatisch neu, wenn das Widget 3 Stunden lang nicht offen war.
+
 ## Starten
 
 Die App besteht nur aus statischen Dateien, kein Build nötig.
@@ -47,6 +75,8 @@ Alle Daten bleiben im Browser (localStorage).
 ## Entwicklung
 
 - `js/rating.js` – Bewertungslogik
+- `js/profile.js` – Profil-Kennzahlen, Richtwerte, Verlauf, Einschätzung
+- `js/profile-view.js` – Darstellung des Profils (Diagramme, Balken)
 - `js/tracker.js` – Erkennung neuer Runden durch Vergleich der Statistik
 - `js/api.js` – Wargaming-API (EU, NA, Asien)
 - `js/demo.js` – simulierte API für den Demo-Modus

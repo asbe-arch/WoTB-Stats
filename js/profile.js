@@ -1,0 +1,348 @@
+/*
+ * Spielerprofil: Kennzahlen, Vergleich mit Server-Richtwerten, Verlauf, Einschätzung und Tipps.
+ * Reine Funktionen ohne DOM, damit sie im Browser und in Node (Tests) laufen.
+ */
+(function (root) {
+  "use strict";
+
+  var DAY = 86400000;
+
+  /*
+   * Server-Richtwerte für einen typischen aktiven Spieler.
+   * Wargaming liefert keine Serverdurchschnitte, deshalb sind das Näherungswerte.
+   * Schaden und EP werden an die Panzer angepasst, die der Spieler fährt (siehe benchmarks()).
+   */
+  var BENCH = {
+    damageRatio: 1.15,
+    dmgPerHp: 0.9,        // Schaden pro Gefecht im Verhältnis zur HP des eigenen Panzers
+    xpPerDmg: 0.52,       // EP pro Gefecht im Verhältnis zum Schaden-Richtwert
+    winRate: 0.52,
+    battlesPerYear: 1500,
+    spotted: 1.15,
+    shots: 8.2,
+    rof: 3.0,             // Schüsse pro Minute Lebenszeit
+    accuracy: 0.82,
+    frags: 0.85,
+    survival: 0.36,
+    hpLeft: 0.21,
+    lifetime: 165,        // Sekunden pro Gefecht
+    perMaster: 150,       // Gefechte pro Meisterschaftsabzeichen (weniger ist besser)
+    perMasterI: 45,
+    perMasterII: 15,
+    perMasterIII: 8,
+    dmgFallback: 1450     // falls keine Panzer-HP bekannt sind
+  };
+
+  var HIST_FIELDS = ["battles", "wins", "damage_dealt", "damage_received", "xp", "frags", "spotted", "shots", "hits", "survived_battles"];
+
+  function num(x) { return typeof x === "number" && isFinite(x) ? x : 0; }
+  function div(a, b) { return b ? a / b : null; }
+  function dayKey(ms) { var d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  /** Summen aus der Panzerstatistik: Lebenszeit, HP-bezogene Werte, Schüsse. */
+  function aggregateTanks(tankStats, vehicles) {
+    var agg = { battles: 0, life: 0, lifeBattles: 0, shots: 0, hpBattles: 0, hpSum: 0, hpReceived: 0, hpDamage: 0 };
+    vehicles = vehicles || {};
+    (tankStats || []).forEach(function (t) {
+      var a = t.all || {};
+      var b = num(a.battles);
+      if (!b) return;
+      agg.battles += b;
+      if (num(t.battle_life_time)) { agg.life += t.battle_life_time; agg.lifeBattles += b; agg.shots += num(a.shots); }
+      var hp = vehicles[t.tank_id] && vehicles[t.tank_id].hp;
+      if (hp) {
+        agg.hpBattles += b;
+        agg.hpSum += b * hp;
+        agg.hpReceived += Math.min(num(a.damage_received), b * hp);
+        agg.hpDamage += num(a.damage_dealt);
+      }
+    });
+    return agg;
+  }
+
+  /** Richtwerte, Schaden und EP passend zu den gefahrenen Panzern (Stufe, Klasse). */
+  function benchmarks(agg) {
+    var b = Object.assign({}, BENCH);
+    var avgHp = agg && agg.hpBattles ? agg.hpSum / agg.hpBattles : null;
+    b.damage = avgHp ? avgHp * BENCH.dmgPerHp : BENCH.dmgFallback;
+    b.xp = b.damage * BENCH.xpPerDmg;
+    b.damageReceived = b.damage / BENCH.damageRatio;
+    b.avgHp = avgHp;
+    return b;
+  }
+
+  /** Alle Kennzahlen des Spielers. */
+  function metrics(overall, tankStats, vehicles, achievements, createdAt, now) {
+    var o = overall || {};
+    var battles = num(o.battles);
+    if (!battles) return null;
+    var agg = aggregateTanks(tankStats, vehicles);
+    var ach = achievements || {};
+    var years = createdAt ? Math.max((now - createdAt * 1000) / (365.25 * DAY), 0.25) : null;
+    var m = {
+      battles: battles,
+      damageRatio: div(num(o.damage_dealt), num(o.damage_received)),
+      damage: o.damage_dealt / battles,
+      damageReceived: num(o.damage_received) / battles,
+      xp: num(o.xp) / battles,
+      dmgPerHit: div(num(o.damage_dealt), num(o.hits)),
+      winRate: num(o.wins) / battles,
+      battlesPerYear: years ? battles / years : null,
+      spotted: num(o.spotted) / battles,
+      shots: num(o.shots) / battles,
+      rof: agg.life ? agg.shots / (agg.life / 60) : null,
+      accuracy: div(num(o.hits), num(o.shots)),
+      frags: num(o.frags) / battles,
+      survival: num(o.survived_battles) / battles,
+      hpLeft: agg.hpBattles ? 1 - agg.hpReceived / agg.hpSum : null,
+      lifetime: agg.lifeBattles ? agg.life / agg.lifeBattles : null,
+      perMaster: ach.markOfMastery ? battles / ach.markOfMastery : null,
+      perMasterI: ach.markOfMasteryI ? battles / ach.markOfMasteryI : null,
+      perMasterII: ach.markOfMasteryII ? battles / ach.markOfMasteryII : null,
+      perMasterIII: ach.markOfMasteryIII ? battles / ach.markOfMasteryIII : null,
+      hasMastery: !!(achievements && Object.keys(achievements).length)
+    };
+    return { m: m, bench: benchmarks(agg), agg: agg };
+  }
+
+  // ---------- Verlauf ----------
+
+  /** Eintrag für den Verlauf: ein Stand pro Tag. */
+  function historyEntry(overall, achievements, now) {
+    var s = {};
+    HIST_FIELDS.forEach(function (f) { s[f] = num((overall || {})[f]); });
+    return { d: dayKey(now), t: now, s: s };
+  }
+
+  /** Fügt den heutigen Stand hinzu (ersetzt einen Eintrag vom selben Tag). */
+  function addHistory(history, entry) {
+    var h = (history || []).filter(function (e) { return e.d !== entry.d; });
+    if (!entry.s.battles) return h;
+    h.push(entry);
+    h.sort(function (a, b) { return a.t - b.t; });
+    return h.slice(-400);
+  }
+
+  function statsOf(s) {
+    var b = s.battles;
+    if (!b) return null;
+    return {
+      battles: b,
+      damageRatio: div(s.damage_dealt, s.damage_received),
+      damage: s.damage_dealt / b,
+      damageReceived: s.damage_received / b,
+      xp: s.xp / b,
+      winRate: s.wins / b,
+      survival: s.survived_battles / b,
+      accuracy: div(s.hits, s.shots)
+    };
+  }
+
+  /** Werte nur aus dem Zeitraum zwischen zwei Verlaufseinträgen. */
+  function between(a, b) {
+    var d = {};
+    HIST_FIELDS.forEach(function (f) { d[f] = b.s[f] - a.s[f]; });
+    var st = statsOf(d);
+    if (st) st.days = Math.max(1, Math.round((b.t - a.t) / DAY));
+    return st;
+  }
+
+  /** Ältester Eintrag, der mindestens `days` Tage vor dem letzten liegt, sonst der älteste überhaupt. */
+  function entryBefore(history, days) {
+    var last = history[history.length - 1];
+    var target = last.t - days * DAY;
+    var pick = null;
+    for (var i = history.length - 2; i >= 0; i--) {
+      pick = history[i];
+      if (history[i].t <= target) break;
+    }
+    return pick;
+  }
+
+  /** Zahlenreihe für ein Diagramm: Karrierewert an jedem gespeicherten Tag. */
+  function series(history, key) {
+    return (history || []).map(function (e) {
+      var st = statsOf(e.s);
+      return { t: e.t, v: st ? st[key] : null };
+    }).filter(function (p) { return p.v !== null && p.v !== undefined; });
+  }
+
+  /** Vergleich kurzer Zeitraum (7 Tage) mit längerem (30 Tage). Null, wenn zu wenig Daten. */
+  function trend(history) {
+    if (!history || history.length < 2) return null;
+    var last = history[history.length - 1];
+    var shortE = entryBefore(history, 7);
+    var longE = entryBefore(history, 30);
+    var shortS = shortE ? between(shortE, last) : null;
+    var longS = longE ? between(longE, last) : null;
+    if (!shortS || shortS.battles < 3) return { tooFew: true, battles: shortS ? shortS.battles : 0 };
+    return { short: shortS, long: longS && longS.days > shortS.days ? longS : null };
+  }
+
+  /** Vergleich mit dem letzten Besuch an einem früheren Tag. */
+  function progress(history) {
+    if (!history || history.length < 2) return null;
+    var last = history[history.length - 1];
+    var prev = history[history.length - 2];
+    var a = statsOf(prev.s), b = statsOf(last.s);
+    if (!a || !b) return null;
+    return { since: prev.t, days: Math.max(1, Math.round((last.t - prev.t) / DAY)), before: a, now: b, newBattles: b.battles - a.battles };
+  }
+
+  // ---------- Letzte Gefechte (aus den von der App erkannten Runden) ----------
+
+  /**
+   * Die letzten `limit` Gefechte aus den erkannten Runden, älteste zuerst.
+   * Zusammengefasste Einträge (mehrere Runden zwischen zwei Prüfungen) bleiben ein Punkt mit Durchschnittswerten.
+   */
+  function lastRounds(records, vehicles, limit) {
+    limit = limit || 50;
+    vehicles = vehicles || {};
+    var out = [], total = 0;
+    (records || []).slice().sort(function (a, b) { return b.time - a.time; }).some(function (r) {
+      var d = r.delta || {};
+      var n = d.battles || 0;
+      if (n <= 0) return false;
+      var v = vehicles[r.tank_id] || {};
+      out.push({
+        t: r.time, n: n, name: v.name || ("Panzer #" + r.tank_id),
+        damage: d.damage_dealt / n,
+        damageReceived: d.damage_received / n,
+        damageRatio: d.damage_received ? Math.min(d.damage_dealt / d.damage_received, 5) : (d.damage_dealt ? 5 : 0),
+        xp: d.xp / n,
+        winRate: d.wins / n
+      });
+      total += n;
+      return total >= limit;
+    });
+    out.reverse();
+    var count = 0, wins = 0;
+    out.forEach(function (p) { count += p.n; wins += p.winRate * p.n; p.idx = count; p.runningWin = wins / count; });
+    return out;
+  }
+
+  // ---------- Panzer und Stufen ----------
+
+  function vehicleInsights(tankStats, vehicles, minBattles) {
+    minBattles = minBattles || 20;
+    vehicles = vehicles || {};
+    var tanks = [];
+    var tiers = {};
+    (tankStats || []).forEach(function (t) {
+      var a = t.all || {};
+      var v = vehicles[t.tank_id];
+      if (!v || !v.hp || !a.battles) return;
+      var tr = tiers[v.tier] = tiers[v.tier] || { tier: v.tier, battles: 0, wins: 0, dmg: 0, hp: 0 };
+      tr.battles += a.battles; tr.wins += num(a.wins); tr.dmg += num(a.damage_dealt); tr.hp += a.battles * v.hp;
+      if (a.battles < minBattles) return;
+      tanks.push({
+        tank_id: t.tank_id, name: v.name, tier: v.tier, type: v.type, battles: a.battles,
+        winRate: num(a.wins) / a.battles,
+        damage: a.damage_dealt / a.battles,
+        perHp: a.damage_dealt / a.battles / v.hp
+      });
+    });
+    tanks.sort(function (x, y) { return y.perHp - x.perHp; });
+    var tierList = Object.keys(tiers).map(function (k) {
+      var x = tiers[k];
+      return { tier: x.tier, battles: x.battles, winRate: x.wins / x.battles, perHp: x.dmg / x.hp };
+    }).filter(function (x) { return x.battles >= minBattles; });
+    tierList.sort(function (x, y) { return (y.winRate + y.perHp / 4) - (x.winRate + x.perHp / 4); });
+    var n = Math.min(2, Math.floor(tanks.length / 2));
+    var tn = Math.min(2, Math.floor(tierList.length / 2));
+    return {
+      best: tanks.slice(0, n),
+      worst: n ? tanks.slice(-n).reverse() : [],
+      bestTiers: tierList.slice(0, tn),
+      worstTiers: tn ? tierList.slice(-tn).reverse() : [],
+      tiers: tierList.slice().sort(function (x, y) { return x.tier - y.tier; }),
+      count: tanks.length
+    };
+  }
+
+  // ---------- Einschätzung ----------
+
+  // Für jede Kennzahl: Verhältnis zum Richtwert, so gedreht, dass > 1 immer "besser" heißt.
+  function ratios(m, b) {
+    function r(v, ref, lowerBetter) { if (v === null || v === undefined || !ref) return null; return lowerBetter ? ref / v : v / ref; }
+    return {
+      damage: r(m.damage, b.damage),
+      received: r(m.damageReceived, b.damageReceived, true),
+      winRate: r(m.winRate, b.winRate),
+      spotted: r(m.spotted, b.spotted),
+      accuracy: r(m.accuracy, b.accuracy),
+      frags: r(m.frags, b.frags),
+      survival: r(m.survival, b.survival),
+      hpLeft: r(m.hpLeft, b.hpLeft),
+      rof: r(m.rof, b.rof),
+      shots: r(m.shots, b.shots)
+    };
+  }
+
+  var AREA = {
+    damage: "Schaden verursacht", received: "Schaden erhalten", winRate: "Siegquote", spotted: "Aufklärung", accuracy: "Trefferquote",
+    frags: "Abschüsse", survival: "Überleben", hpLeft: "Rest-HP", rof: "Feuerrate", shots: "Schüsse"
+  };
+
+  // Anweisungen: was konkret zu tun ist, im Befehlston.
+  var AREA_TIP = {
+    damage: "Schieß nie mehr auf die stärkste Panzerung. Ziel vor jedem Schuss auf eine Schwachstelle (Wanne unten, Kommandantenkuppel, Seite). Ist keine frei, warte oder wechsle das Ziel.",
+    received: "Hör auf, offen zu stehen. Fahr nur mit geladener Kanone raus, schieß und fahr sofort zurück. Zeig dabei nur die Front, nie die Seite.",
+    winRate: "Schau alle 10 Sekunden auf die Minikarte. Fahr dorthin, wo dein Team in Unterzahl ist, nicht dorthin, wo am meisten los ist. Verteidige die Basis, wenn sie eingenommen wird.",
+    spotted: "Fahr in den ersten 30 Sekunden an eine Ecke mit Blick auf die Gegnerrouten, mach sie sichtbar und zieh dich zurück. Steh nicht hinter Teamkollegen, die schon alles sehen.",
+    accuracy: "Schieß nie aus der Fahrt. Bleib stehen, warte, bis das Zielkreuz ganz klein ist, dann erst abdrücken. Ein Schuss weniger ist besser als ein Fehlschuss.",
+    frags: "Schieß immer zuerst auf den Gegner mit den wenigsten HP in deiner Reichweite. Lass angeschlagene Gegner nicht entkommen, um auf einen vollen zu schießen.",
+    survival: "Geh in den ersten 2 Minuten nie als Erster um eine Ecke. Zieh dich zurück, sobald du unter 30 % HP bist, und spiel ab dann nur noch aus sicherer Deckung.",
+    hpLeft: "Tausch keine HP, wenn es nichts bringt. Nimm nur Schaden, wenn du dafür sicher selbst triffst oder einen Gegner erledigst.",
+    rof: "Steh bereit, sobald deine Kanone geladen ist. Plane die Nachladezeit: zurück in Deckung, Position halten, und genau zum Laden-fertig wieder raus.",
+    shots: "Sei schneller im Kampf. Fahr nach dem Spawn ohne Umwege zu deiner Position und bleib in Schussweite, statt hinten zu warten."
+  };
+
+  function classify(m, b) {
+    var r = ratios(m, b);
+    function g(k) { return r[k] === null ? 1 : r[k]; }
+    var title, text;
+    if (g("damage") >= 1.1 && g("survival") < 0.95) {
+      title = "Draufgänger mit Biss";
+      text = "Du machst Schaden, wirfst aber zu oft dein Leben weg. Jeder frühe Tod kostet dich den Schaden der restlichen Minuten. Deine Aufgabe: überleb länger, ohne weniger zu schießen.";
+    } else if (g("damage") >= 1.1) {
+      title = "Kühler Taktiker";
+      text = "Schaden und Überleben stimmen. Jetzt entscheidet, ob du Gefechte drehst: Deine Aufgabe ist, deinen Schaden dort zu machen, wo das Gefecht entschieden wird, nicht dort, wo es sicher ist.";
+    } else if (g("spotted") >= 1.1 && g("survival") >= 1) {
+      title = "Wachsames Auge";
+      text = "Du klärst auf und überlebst, aber dein eigener Schaden ist zu gering. Aufklären allein gewinnt keine Gefechte. Deine Aufgabe: Schieß selbst auf die Gegner, die du aufdeckst.";
+    } else if (g("accuracy") >= 1.03 && g("rof") < 0.95) {
+      title = "Geduldiger Schütze";
+      text = "Du triffst gut, schießt aber zu selten. Jede Nachladung, die du nicht nutzt, ist verschenkter Schaden. Deine Aufgabe: mehr Schüsse pro Minute.";
+    } else if (g("survival") >= 1.05 && g("damage") < 0.95) {
+      title = "Vorsichtiger Beobachter";
+      text = "Du überlebst, weil du dich raushältst. Das bringt deinem Team wenig. Deine Aufgabe: früher eingreifen und Schaden machen, solange deine HP noch etwas wert sind.";
+    } else if (g("damage") < 0.9 && g("survival") < 0.95) {
+      title = "Ungestümer Stürmer";
+      text = "Du stirbst früh und machst dabei zu wenig Schaden. Das ist die größte Baustelle. Deine Aufgabe: Positionen halten statt vorpreschen, erst schießen, dann bewegen.";
+    } else {
+      title = "Solider Allrounder";
+      text = "Du bist Durchschnitt, ohne klare Stärke. Durchschnitt gewinnt keine Gefechte. Deine Aufgabe: Nimm dir die Baustelle unten vor und arbeite 50 Gefechte nur daran.";
+    }
+    var keys = Object.keys(r).filter(function (k) { return r[k] !== null; });
+    keys.sort(function (x, y) { return r[x] - r[y]; });
+    var weakest = keys[0], strongest = keys[keys.length - 1];
+    return {
+      title: title,
+      text: text,
+      weakest: weakest ? { key: weakest, label: AREA[weakest], ratio: r[weakest], tip: AREA_TIP[weakest] } : null,
+      strongest: strongest ? { key: strongest, label: AREA[strongest], ratio: r[strongest] } : null,
+      ratios: r
+    };
+  }
+
+  var api = {
+    BENCH: BENCH, DAY: DAY, AREA: AREA, AREA_TIP: AREA_TIP,
+    aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
+    historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,
+    trend: trend, progress: progress, vehicleInsights: vehicleInsights, ratios: ratios, classify: classify,
+    dayKey: dayKey
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.Profile = api;
+})(this);

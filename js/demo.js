@@ -26,6 +26,8 @@
       this.stats[id] = {
         tank_id: Number(id),
         last_battle_time: now - rnd(3600, 86400 * 10),
+        battle_life_time: b * rnd(150, 190),
+        mark_of_mastery: rnd(0, 4),
         all: {
           battles: b, wins: Math.round(b * 0.56), losses: Math.round(b * 0.42),
           damage_dealt: b * t.dmg, damage_received: Math.round(b * t.hp * 0.75),
@@ -49,7 +51,40 @@
       var a = self.stats[id].all;
       Object.keys(a).forEach(function (k) { all[k] = (all[k] || 0) + a[k]; });
     });
-    return Promise.resolve({ nickname: "Demo_Spieler", statistics: { all: all } });
+    return Promise.resolve({ nickname: "Demo_Spieler", created_at: Math.floor(Date.now() / 1000) - 86400 * 400, statistics: { all: all } });
+  };
+
+  DemoApi.prototype.achievements = function () {
+    return Promise.resolve({ markOfMastery: 4, markOfMasteryI: 14, markOfMasteryII: 40, markOfMasteryIII: 70 });
+  };
+
+  /** Erfundener Verlauf der letzten 30 Tage, damit die Diagramme im Demo-Modus etwas zeigen. */
+  DemoApi.prototype.fakeHistory = function (overall, now) {
+    var day = 86400000;
+    var cur = {};
+    ["battles", "wins", "damage_dealt", "damage_received", "xp", "frags", "spotted", "shots", "hits", "survived_battles"]
+      .forEach(function (f) { cur[f] = overall[f] || 0; });
+    var out = [];
+    for (var i = 0; i <= 30; i++) {
+      var t = now - i * day;
+      var d = new Date(t);
+      out.unshift({ d: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), t: t, s: Object.assign({}, cur) });
+      // einen Tag zurückrechnen: ein paar Gefechte mit leicht schwankender Leistung abziehen
+      var n = rnd(0, 12);
+      var form = 0.8 + 0.4 * Math.sin(i / 4) + Math.random() * 0.2;
+      var avgDmg = cur.damage_dealt / Math.max(cur.battles, 1);
+      cur.battles -= n;
+      cur.wins -= Math.round(n * (0.45 + 0.12 * form));
+      cur.damage_dealt -= Math.round(n * avgDmg * form);
+      cur.damage_received -= Math.round(n * avgDmg * 0.9);
+      cur.xp -= n * rnd(700, 1100);
+      cur.frags -= Math.round(n * form);
+      cur.spotted -= n;
+      cur.shots -= n * 8;
+      cur.hits -= n * 6;
+      cur.survived_battles -= Math.round(n * 0.4);
+    }
+    return out;
   };
 
   DemoApi.prototype.playBattle = function () {
@@ -74,6 +109,7 @@
     a.shots += shots;
     a.hits += rnd(Math.floor(shots / 2), shots);
     a.xp += rnd(400, 1800);
+    s.battle_life_time = (s.battle_life_time || 0) + (survived ? 300 : rnd(60, 280));
     s.last_battle_time = Math.floor(Date.now() / 1000);
   };
 
