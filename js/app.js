@@ -350,9 +350,19 @@
     });
     c.appendChild(bars);
 
+    var imp = Rating.improve(res, r.ref, v.type);
+    if (imp) {
+      var ib = el("div", "improve " + imp.type);
+      ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "Feinschliff" : "Das hätte besser laufen können"));
+      ib.appendChild(el("div", null, imp.text));
+      c.appendChild(ib);
+    }
     if (res.feedback.length) {
       var ul = el("ul", "tips");
-      res.feedback.forEach(function (t) { ul.appendChild(el("li", "tip " + t.type, t.text)); });
+      res.feedback.forEach(function (t) {
+        if (imp && imp.key && (t.key === imp.key || (imp.key === "died" && t.key === "damage"))) return; // steht schon im Hinweis
+        ul.appendChild(el("li", "tip " + t.type, t.text));
+      });
       c.appendChild(ul);
     }
     var refText = r.ref.source === "career"

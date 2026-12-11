@@ -209,3 +209,8 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
   .pclass { grid-template-columns: 1fr; }
   .pclass-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 1rem; }
 }
+
+.improve { margin-top: .8rem; background: var(--mid-soft); border-left: 3px solid var(--mid); border-radius: 8px; padding: .6rem .8rem; font-size: .9rem; }
+.improve.polish { background: var(--good-soft); border-left-color: var(--good); }
+.improve-title { font-weight: 700; font-size: .8rem; margin-bottom: .15rem; color: var(--mid); }
+.improve.polish .improve-title { color: var(--good); }
