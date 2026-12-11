@@ -13,6 +13,17 @@ Web-App, die deine gespielten Runden in **World of Tanks Blitz** erkennt, auswer
 
 Wurden zwischen zwei Prüfungen mehrere Runden mit demselben Panzer gespielt, werden sie zu einem Eintrag zusammengefasst. Wargaming aktualisiert die Statistik meist einige Minuten nach dem Gefecht.
 
+### Spielerprofil
+
+Oben in der App steht eine Übersicht über den ganzen Account:
+
+- **Einschätzung**: Spielertyp mit kurzer Beschreibung, größte Stärke und größte Baustelle, Trend der letzten 7 und 30 Tage, stärkste und schwächste Panzer und Stufen, Veränderung seit dem letzten Besuch.
+- **Übersichtskarten** für Schaden, Siege, Gefechte und Spielstil, jeweils mit Erklärung und konkretem Tipp.
+- **Verlaufsdiagramme** für Schadensverhältnis, Schaden, EP und Siegquote. Die App speichert dafür bei jedem Besuch einen Stand pro Tag im Browser, der Verlauf wächst also mit der Zeit.
+- **Spielstil im Detail**: Gefechte pro Jahr, Aufklärung, Schüsse, Feuerrate, Trefferquote, Abschüsse, Überlebensrate, Rest-HP, Lebenszeit und Meisterschaftsabzeichen, jeweils im Vergleich zum Server-Richtwert.
+
+Wargaming veröffentlicht keine Serverdurchschnitte. Die Richtwerte (`js/profile.js`, `BENCH`) sind deshalb Näherungen für einen typischen aktiven Spieler. Schaden und EP werden an die gefahrenen Panzer angepasst (90 % der HP, gewichtet nach Gefechten).
+
 ### Bewertung
 
 | Teil | Gewicht | Vergleich mit |
@@ -47,6 +58,8 @@ Alle Daten bleiben im Browser (localStorage).
 ## Entwicklung
 
 - `js/rating.js` – Bewertungslogik
+- `js/profile.js` – Profil-Kennzahlen, Richtwerte, Verlauf, Einschätzung
+- `js/profile-view.js` – Darstellung des Profils (Diagramme, Balken)
 - `js/tracker.js` – Erkennung neuer Runden durch Vergleich der Statistik
 - `js/api.js` – Wargaming-API (EU, NA, Asien)
 - `js/demo.js` – simulierte API für den Demo-Modus

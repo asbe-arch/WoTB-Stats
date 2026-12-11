@@ -38,7 +38,7 @@
   function playerKey(realm, accountId) { return STORE_KEY + ":player:" + realm + ":" + accountId; }
 
   function emptyState(player, realm) {
-    return { player: player, realm: realm, snapshot: null, records: [], sessionStart: Date.now(), vehicles: global.vehicles };
+    return { player: player, realm: realm, snapshot: null, records: [], history: [], sessionStart: Date.now(), vehicles: global.vehicles };
   }
 
   function loadPlayer(player, realm) {
@@ -138,10 +138,14 @@
     status("Lade Daten von Wargaming …");
     var accountId = state.player.account_id;
     var info, tanks;
-    return Promise.all([api.playerInfo(accountId), api.tankStats(accountId)]).then(function (res) {
+    // Abzeichen sind nur für das Profil nötig; ein Fehler dort soll den Rest nicht aufhalten.
+    var ach = api.achievements ? api.achievements(accountId).catch(function () { return null; }) : Promise.resolve(null);
+    return Promise.all([api.playerInfo(accountId), api.tankStats(accountId), ach]).then(function (res) {
       info = res[0];
       tanks = res[1];
       state.player.overall = info && info.statistics ? info.statistics.all : null;
+      state.player.createdAt = info && info.created_at || state.player.createdAt || null;
+      if (res[2]) state.player.achievements = res[2];
       var missing = tanks.map(function (t) { return t.tank_id; }).filter(function (id) { return !state.vehicles[id]; });
       return missing.length ? api.vehicles(missing) : {};
     }).then(function (newVehicles) {
@@ -154,6 +158,10 @@
       var fresh = result.records.filter(function (r) { return !known[r.id]; });
       state.records = fresh.concat(state.records).slice(0, 500);
       state.lastCheck = Date.now();
+      if (state.player.overall) {
+        if (state.demo && !state.history.length && api.fakeHistory) state.history = api.fakeHistory(state.player.overall, Date.now());
+        state.history = Profile.addHistory(state.history, Profile.historyEntry(state.player.overall, state.player.achievements, Date.now()));
+      }
       save();
       render();
       if (!hadSnapshot) status("Startpunkt gespeichert. Spiel jetzt ein paar Runden, die App erkennt sie automatisch.");
@@ -213,7 +221,7 @@
   // ---------- Darstellung ----------
   function render() {
     $("#playerName").textContent = state.player ? state.player.nickname + (state.demo ? " (Demo)" : " · " + state.realm.toUpperCase()) : "";
-    renderOverall();
+    renderProfile();
     var sessionRecs = state.records.filter(function (r) { return r.detectedAt >= state.sessionStart; });
     renderSession(sessionRecs);
     renderList($("#sessionList"), sessionRecs, "Noch keine Runden in dieser Session.");
@@ -223,15 +231,21 @@
     $("#lastCheck").textContent = state.lastCheck ? "Zuletzt geprüft: " + timeStr(state.lastCheck) : "";
   }
 
-  function renderOverall() {
-    var box = $("#overall");
-    box.innerHTML = "";
+  /** Panzerliste aus dem gespeicherten Snapshot (für Profilwerte wie Lebenszeit und Rest-HP). */
+  function tankList() {
+    var snap = state.snapshot || {};
+    return Object.keys(snap).map(function (id) {
+      return { tank_id: Number(id), all: snap[id].all, battle_life_time: snap[id].battle_life_time };
+    });
+  }
+
+  function renderProfile() {
+    var box = $("#profile");
     var o = state.player && state.player.overall;
-    var a = Rating.averages(o);
-    if (!a) return;
-    [["Gefechte", fmt(a.battles)], ["Siegquote", pct(a.winRate)], ["Ø Schaden", fmt(a.damage)],
-     ["Ø Abschüsse", fmt(a.frags, 2)], ["Überlebensrate", pct(a.survival)], ["Trefferquote", pct(a.hitRate)]
-    ].forEach(function (kv) { box.appendChild(stat(kv[0], kv[1])); });
+    var tanks = tankList();
+    var metrics = o ? Profile.metrics(o, tanks, state.vehicles, state.player.achievements, state.player.createdAt, Date.now()) : null;
+    if (!metrics) { box.innerHTML = ""; return; }
+    ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles });
   }
 
   function stat(label, value, cls) {

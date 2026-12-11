@@ -11,7 +11,7 @@
   function toSnapshot(tankStats) {
     var snap = {};
     (tankStats || []).forEach(function (t) {
-      snap[t.tank_id] = { all: t.all, last_battle_time: t.last_battle_time || 0 };
+      snap[t.tank_id] = { all: t.all, last_battle_time: t.last_battle_time || 0, battle_life_time: t.battle_life_time || 0 };
     });
     return snap;
   }
