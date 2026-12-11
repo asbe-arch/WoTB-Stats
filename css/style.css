@@ -165,10 +165,12 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .kpi-label { font-size: .82rem; color: var(--muted); }
 .kpi-value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .kpi-vs { font-size: .78rem; color: var(--muted); }
+.seg-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .4rem; }
+.seg-row .seg { margin-bottom: 0; }
 .seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 2px; margin-bottom: .4rem; }
 .seg-btn { background: transparent; border: 0; padding: .25rem .7rem; font-size: .8rem; color: var(--muted); border-radius: 6px; }
 .seg-btn.active { background: var(--accent); color: #08122a; }
-.seg-spacer { height: 2rem; }
+.seg-spacer { height: 2.2rem; }
 .chart { position: relative; }
 .chart-svg { width: 100%; height: auto; display: block; }
 .chart-svg .grid { stroke: var(--line); stroke-width: 1; }

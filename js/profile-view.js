@@ -56,7 +56,7 @@
   function lineChart(points, format, emptyText) {
     var wrap = el("div", "chart");
     if (!points || points.length < 2) {
-      wrap.appendChild(el("p", "chart-empty muted", emptyText || "Der Verlauf füllt sich ab dem zweiten Tag: Die App speichert bei jedem Besuch einen Stand pro Tag."));
+      wrap.appendChild(el("p", "chart-empty muted", emptyText || "Hier erscheint ab morgen eine Kurve, wie sich deine Werte über die Tage entwickeln. Die App speichert dafür bei jedem Besuch einen Stand pro Tag."));
       return wrap;
     }
     var W = 460, H = 170, L = 50, R = 12, T = 12, B = 26;
@@ -327,7 +327,11 @@
       { key: "damageReceived", label: "Erhalten", f: function (v) { return fmt(v); } },
       { key: "xp", label: "EP", f: function (v) { return fmt(v); } }
     ];
+    var hasHistory = (data.history || []).length >= 2;
+    var segRow = el("div", "seg-row");
+    segRow.appendChild(el("span", "seg-label muted small", "Kurve zeigt:"));
     var seg = el("div", "seg");
+    segRow.appendChild(seg);
     var holder = el("div");
     function show(o) {
       Array.prototype.forEach.call(seg.children, function (btn) { btn.classList.toggle("active", btn.dataset.key === o.key); });
@@ -341,7 +345,8 @@
       btn.addEventListener("click", function () { show(o); });
       seg.appendChild(btn);
     });
-    dc.appendChild(seg);
+    // Umschalter nur zeigen, wenn es schon eine Kurve gibt; sonst wirkt er wie ohne Funktion.
+    if (hasHistory) dc.appendChild(segRow);
     dc.appendChild(holder);
     show(opts[0]);
     charts.appendChild(dc);
@@ -351,7 +356,7 @@
     kw.appendChild(kpi("Siegquote", pct(m.winRate, 2), "Richtwert " + pct(b.winRate, 2), "c-" + cmp(m.winRate, b.winRate)));
     kw.appendChild(kpi("Gefechte", fmt(m.battles), ""));
     wc.appendChild(kw);
-    wc.appendChild(el("div", "seg-spacer"));
+    if (hasHistory) wc.appendChild(el("div", "seg-spacer"));
     wc.appendChild(lineChart(Profile.series(data.history, "winRate"), function (v) { return pct(v, 2); }));
     charts.appendChild(wc);
     container.appendChild(charts);
