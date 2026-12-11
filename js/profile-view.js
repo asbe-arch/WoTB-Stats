@@ -124,31 +124,34 @@
     return wrap;
   }
 
-  /** Balken: Spielerwert, Markierung beim Richtwert. */
+  /**
+   * Zeile mit Abweichungsbalken: Mitte = Richtwert, nach rechts (grün) besser, nach links (rot) schlechter.
+   * Ganz außen ist ±50 % Abweichung.
+   */
   function bar(label, value, ref, text, refText, lowerBetter) {
-    var row = el("div", "pbar");
-    var head = el("div", "pbar-head");
-    head.appendChild(el("span", "pbar-label", label));
-    var val = el("span", "pbar-value");
-    val.appendChild(el("b", "c-" + cmp(value, ref, lowerBetter), text));
-    val.appendChild(document.createTextNode(" vs " + refText));
-    head.appendChild(val);
-    row.appendChild(head);
-    var track = el("div", "pbar-track");
-    var max = Math.max(value || 0, ref || 0) * 1.3 || 1;
-    var fill = el("div", "pbar-fill " + cmp(value, ref, lowerBetter));
-    fill.style.width = Math.min(100, (value || 0) / max * 100) + "%";
+    var row = el("div", "drow");
+    row.appendChild(el("span", "drow-label", label));
+    row.appendChild(el("span", "drow-val", text));
+    row.appendChild(el("span", "drow-ref", refText));
+    var r = value && ref ? (lowerBetter ? ref / value : value / ref) : null;
+    var dev = r === null ? 0 : r - 1;
+    var track = el("div", "dbar");
+    var fill = el("div", "dbar-fill " + cmp(value, ref, lowerBetter));
+    var w = Math.min(Math.abs(dev) / 0.5, 1) * 50;
+    fill.style.width = Math.max(w, r === null ? 0 : 1.5) + "%";
+    if (dev >= 0) fill.style.left = "50%"; else fill.style.right = "50%";
     track.appendChild(fill);
-    var mark = el("div", "pbar-mark");
-    mark.style.left = (ref / max * 100) + "%";
-    mark.title = "Server-Richtwert: " + refText;
-    track.appendChild(mark);
     row.appendChild(track);
-    if (value && ref) {
-      var r = lowerBetter ? ref / value : value / ref;
-      var diff = Math.round((r - 1) * 100);
-      row.title = (diff >= 0 ? "+" : "") + diff + " % gegenüber dem Richtwert";
-    }
+    var d = Math.round(dev * 100);
+    row.appendChild(el("span", "drow-dev c-" + cmp(value, ref, lowerBetter), r === null ? "–" : (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + " %"));
+    return row;
+  }
+
+  function barHeader() {
+    var row = el("div", "drow drow-head");
+    ["", "Du", "Richtwert", "schlechter · besser", ""].forEach(function (t, i) {
+      row.appendChild(el("span", i === 3 ? "dbar-head" : "", t));
+    });
     return row;
   }
 
@@ -230,7 +233,7 @@
     // Einschätzung
     var head = card("pclass");
     var left = el("div", "pclass-main");
-    left.appendChild(el("div", "eyebrow", "Deine Einschätzung"));
+    left.appendChild(el("div", "eyebrow", "Dein Spielertyp"));
     var titleRow = el("div", "pclass-title");
     titleRow.appendChild(el("h2", null, cl.title));
     if (cl.weakest && cl.weakest.ratio < 0.97) titleRow.appendChild(el("span", "tag bad", "Baustelle: " + cl.weakest.label));
@@ -240,9 +243,11 @@
     if (pr) {
       var pbx = el("div", "pbox");
       pbx.appendChild(el("div", "eyebrow", "Seit deinem letzten Stand"));
-      pbx.appendChild(el("p", null, "Seit dem " + dateLong(pr.since) + " " + (pr.newBattles === 1 ? "ist 1 Gefecht" : "sind " + fmt(pr.newBattles) + " Gefechte") +
-        " dazugekommen. Schadensverhältnis: " + ratio(pr.before.damageRatio) + " → " + ratio(pr.now.damageRatio) +
-        ", Siegquote: " + pct(pr.before.winRate, 2) + " → " + pct(pr.now.winRate, 2) + "."));
+      pbx.appendChild(el("p", null, pr.newBattles <= 0
+        ? "Seit dem " + dateLong(pr.since) + " hast du keine neuen Gefechte gespielt."
+        : "Seit dem " + dateLong(pr.since) + " " + (pr.newBattles === 1 ? "ist 1 Gefecht" : "sind " + fmt(pr.newBattles) + " Gefechte") +
+          " dazugekommen. Schadensverhältnis: " + ratio(pr.before.damageRatio) + " → " + ratio(pr.now.damageRatio) +
+          ", Siegquote: " + pct(pr.before.winRate, 2) + " → " + pct(pr.now.winRate, 2) + "."));
       left.appendChild(pbx);
     }
     head.appendChild(left);
@@ -308,9 +313,9 @@
     var charts = el("div", "pcharts");
     var dc = card("", "Schaden");
     var kp = el("div", "kpis");
-    kp.appendChild(kpi("Schadensverhältnis", ratio(m.damageRatio), "vs " + ratio(b.damageRatio), "c-" + cmp(m.damageRatio, b.damageRatio)));
-    kp.appendChild(kpi("Schaden pro Gefecht", fmt(m.damage), "vs " + fmt(b.damage), "c-" + cmp(m.damage, b.damage)));
-    kp.appendChild(kpi("EP pro Gefecht", fmt(m.xp), "vs " + fmt(b.xp), "c-" + cmp(m.xp, b.xp)));
+    kp.appendChild(kpi("Schadensverhältnis", ratio(m.damageRatio), "Richtwert " + ratio(b.damageRatio), "c-" + cmp(m.damageRatio, b.damageRatio)));
+    kp.appendChild(kpi("Schaden pro Gefecht", fmt(m.damage), "Richtwert " + fmt(b.damage), "c-" + cmp(m.damage, b.damage)));
+    kp.appendChild(kpi("EP pro Gefecht", fmt(m.xp), "Richtwert " + fmt(b.xp), "c-" + cmp(m.xp, b.xp)));
     dc.appendChild(kp);
     var opts = [
       { key: "damageRatio", label: "Verhältnis", f: function (v) { return fmt(v, 3); } },
@@ -338,7 +343,7 @@
 
     var wc = card("", "Siege");
     var kw = el("div", "kpis");
-    kw.appendChild(kpi("Siegquote", pct(m.winRate, 2), "vs " + pct(b.winRate, 2), "c-" + cmp(m.winRate, b.winRate)));
+    kw.appendChild(kpi("Siegquote", pct(m.winRate, 2), "Richtwert " + pct(b.winRate, 2), "c-" + cmp(m.winRate, b.winRate)));
     kw.appendChild(kpi("Gefechte", fmt(m.battles), ""));
     wc.appendChild(kw);
     wc.appendChild(el("div", "seg-spacer"));
@@ -348,11 +353,12 @@
 
     // Spielstil-Balken
     var sc = card("", "Spielstil im Detail");
-    sc.appendChild(el("p", "muted small", "Farbiger Balken = dein Wert (grün besser, rot schlechter als der Richtwert), weiße Markierung = Server-Richtwert."));
+    sc.appendChild(el("p", "muted small", "Die Mitte jedes Balkens ist der Server-Richtwert. Nach rechts (grün) bist du besser, nach links (rot) schlechter, ganz außen sind 50 % Abweichung."));
     function group(title, rows) {
       var g = el("div", "pgroup");
       g.appendChild(el("div", "eyebrow", title));
-      var cols = el("div", "pbars");
+      var cols = el("div", "dtable");
+      cols.appendChild(barHeader());
       rows.forEach(function (r) { if (r) cols.appendChild(r); });
       g.appendChild(cols);
       sc.appendChild(g);
