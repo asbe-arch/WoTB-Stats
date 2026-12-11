@@ -216,3 +216,15 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .improve.polish { background: var(--good-soft); border-left-color: var(--good); }
 .improve-title { font-weight: 700; font-size: .8rem; margin-bottom: .15rem; color: var(--mid); }
 .improve.polish .improve-title { color: var(--good); }
+
+.chart-sub { margin: 0 0 .5rem; }
+.chart-svg .rbar.win { fill: var(--good); opacity: .75; }
+.chart-svg .rbar.loss { fill: var(--bad); opacity: .75; }
+.chart-svg .rbar.mixed { fill: var(--mid); opacity: .75; }
+.chart-svg .rbar.dim { opacity: .3; }
+.chart-svg .avgline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .3rem; }
+.legend-item { display: inline-flex; align-items: center; gap: .35rem; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.sw.win { background: var(--good); } .sw.loss { background: var(--bad); } .sw.mixed { background: var(--mid); }
+.sw.avg { height: 3px; width: 14px; background: var(--accent); }

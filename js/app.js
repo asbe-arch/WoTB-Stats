@@ -268,7 +268,7 @@
     var tanks = tankList();
     var metrics = o ? Profile.metrics(o, tanks, state.vehicles, state.player.achievements, state.player.createdAt, Date.now()) : null;
     if (!metrics) { box.innerHTML = ""; return; }
-    ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles });
+    ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles, records: state.records || [] });
   }
 
   function stat(label, value, cls) {

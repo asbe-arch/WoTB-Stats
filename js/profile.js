@@ -189,6 +189,38 @@
     return { since: prev.t, days: Math.max(1, Math.round((last.t - prev.t) / DAY)), before: a, now: b, newBattles: b.battles - a.battles };
   }
 
+  // ---------- Letzte Gefechte (aus den von der App erkannten Runden) ----------
+
+  /**
+   * Die letzten `limit` Gefechte aus den erkannten Runden, älteste zuerst.
+   * Zusammengefasste Einträge (mehrere Runden zwischen zwei Prüfungen) bleiben ein Punkt mit Durchschnittswerten.
+   */
+  function lastRounds(records, vehicles, limit) {
+    limit = limit || 50;
+    vehicles = vehicles || {};
+    var out = [], total = 0;
+    (records || []).slice().sort(function (a, b) { return b.time - a.time; }).some(function (r) {
+      var d = r.delta || {};
+      var n = d.battles || 0;
+      if (n <= 0) return false;
+      var v = vehicles[r.tank_id] || {};
+      out.push({
+        t: r.time, n: n, name: v.name || ("Panzer #" + r.tank_id),
+        damage: d.damage_dealt / n,
+        damageReceived: d.damage_received / n,
+        damageRatio: d.damage_received ? Math.min(d.damage_dealt / d.damage_received, 5) : (d.damage_dealt ? 5 : 0),
+        xp: d.xp / n,
+        winRate: d.wins / n
+      });
+      total += n;
+      return total >= limit;
+    });
+    out.reverse();
+    var count = 0, wins = 0;
+    out.forEach(function (p) { count += p.n; wins += p.winRate * p.n; p.idx = count; p.runningWin = wins / count; });
+    return out;
+  }
+
   // ---------- Panzer und Stufen ----------
 
   function vehicleInsights(tankStats, vehicles, minBattles) {
@@ -306,7 +338,7 @@
   var api = {
     BENCH: BENCH, DAY: DAY, AREA: AREA, AREA_TIP: AREA_TIP,
     aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
-    historyEntry: historyEntry, addHistory: addHistory, series: series, between: between,
+    historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,
     trend: trend, progress: progress, vehicleInsights: vehicleInsights, ratios: ratios, classify: classify,
     dayKey: dayKey
   };
