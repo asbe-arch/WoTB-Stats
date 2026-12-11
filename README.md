@@ -26,11 +26,14 @@ Wurden zwischen zwei Prüfungen mehrere Runden mit demselben Panzer gespielt, we
 
 50 Punkte heißen „so gut wie sonst“. S ab 80, A ab 65, B ab 50, C ab 35, darunter D.
 
-## Einrichten
+## Benutzen
 
-1. Auf [developers.wargaming.net](https://developers.wargaming.net/applications/) mit dem Wargaming-Konto anmelden und eine Anwendung vom Typ **Browser** anlegen. Die angezeigte Application-ID kopieren.
-2. App starten (siehe unten), Application-ID, Server und Spielername eintragen, „Verbinden“.
-3. Ohne ID kannst du alles mit „Demo ausprobieren“ testen.
+1. App öffnen (siehe unten).
+2. Spielername und Server eingeben, „Auswerten“. Das geht für jeden Spieler, jeder hat seinen eigenen Verlauf. Zuletzt angesehene Spieler stehen als Schnellwahl darunter, „Spieler wechseln“ führt zurück.
+3. Direktlink für einen Spieler: `index.html?spieler=Name&server=eu` (Server: `eu`, `com`, `asia`).
+4. Ohne Wargaming-Verbindung kannst du alles mit „Demo ausprobieren“ testen.
+
+Eine Wargaming Application-ID (Typ „Mobile“) ist in `index.html` hinterlegt (`window.WOTB_CONFIG`), niemand muss eine eigene eintragen. Unter „Erweitert“ kann man sie durch eine eigene ID von [developers.wargaming.net](https://developers.wargaming.net/applications/) ersetzen.
 
 ## Starten
 

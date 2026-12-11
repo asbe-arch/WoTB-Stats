@@ -113,3 +113,9 @@ button.ghost { background: transparent; }
   .summary { flex-direction: column; }
   .tank-img { width: 52px; }
 }
+
+.advanced summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.advanced[open] { display: grid; gap: .6rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { border-radius: 999px; padding: .35rem .8rem; font-size: .85rem; }
+h3 { margin: 1rem 0 .4rem; font-weight: 600; }
