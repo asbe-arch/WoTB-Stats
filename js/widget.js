@@ -34,12 +34,13 @@
       battles: b,
       winrate: b ? s.wins / b * 100 : 0,
       avgDmg: b ? s.damage_dealt / b : 0,
-      ratio: s.damage_received ? s.damage_dealt / s.damage_received : 0
+      ratio: s.damage_received ? s.damage_dealt / s.damage_received : 0,
+      xp: b ? s.xp / b : 0
     };
   }
 
   function pick(s) {
-    return { battles: s.battles, wins: s.wins, damage_dealt: s.damage_dealt, damage_received: s.damage_received };
+    return { battles: s.battles, wins: s.wins, damage_dealt: s.damage_dealt, damage_received: s.damage_received, xp: s.xp || 0 };
   }
 
   /* Stand zu Streambeginn, im Browser gespeichert (übersteht Neuladen der Quelle in OBS). */
@@ -53,6 +54,7 @@
       sessionBase.resetDone = true;
       resetRequested = false;
     }
+    if (store.base.xp === undefined) store.base.xp = stats.xp || 0; // ältere Sessions ohne EP
     store.last = now;
     try { localStorage.setItem(key, JSON.stringify(store)); } catch (e) { /* ohne Speicher: nur diese Sitzung */ }
     return store;
@@ -74,7 +76,8 @@
       battles: stats.battles - base.battles,
       wins: stats.wins - base.wins,
       damage_dealt: stats.damage_dealt - base.damage_dealt,
-      damage_received: stats.damage_received - base.damage_received
+      damage_received: stats.damage_received - base.damage_received,
+      xp: (stats.xp || 0) - (base.xp || 0)
     };
     var s = derive(diff);
     var has = diff.battles > 0;
@@ -82,6 +85,7 @@
     setStat("winrate", has ? fmtDec(s.winrate, 1) + " %" : "–");
     setStat("avgDmg", has ? fmtInt(s.avgDmg) : "–");
     setStat("ratio", has && diff.damage_received ? fmtDec(s.ratio, 2) : "–");
+    setStat("xp", has ? fmtInt(s.xp) : "–");
     showError("");
   }
 
@@ -92,7 +96,7 @@
   }
 
   /* Testdaten: jede Aktualisierung kommt ein Gefecht dazu. */
-  var demoStats = { battles: 8412, wins: 4609, damage_dealt: 13790000, damage_received: 11120000 };
+  var demoStats = { battles: 8412, wins: 4609, damage_dealt: 13790000, damage_received: 11120000, xp: 5200000 };
   function demoFetch() {
     if (demoFetch.n++ > 0) {
       var win = Math.random() < 0.6;
@@ -100,6 +104,7 @@
       demoStats.wins += win ? 1 : 0;
       demoStats.damage_dealt += 1200 + Math.round(Math.random() * 2200);
       demoStats.damage_received += 700 + Math.round(Math.random() * 1400);
+      demoStats.xp += 400 + Math.round(Math.random() * 900);
     }
     return Promise.resolve({ name: nickname || "Demo-Spieler", id: "demo", stats: demoStats });
   }
