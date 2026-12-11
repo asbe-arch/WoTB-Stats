@@ -91,3 +91,19 @@ test("Schaden verursacht und erhalten werden getrennt ausgewertet", () => {
   assert.strictEqual(out.parts.received, 0.25);
   assert.ok(out.feedback.some(t => t.type === "bad" && t.text.startsWith("Viel Schaden erhalten")));
 });
+
+test("Letzte 50 Gefechte aus den erkannten Runden", () => {
+  const recs = [];
+  for (let i = 0; i < 60; i++) {
+    recs.push({ tank_id: 1, time: 1000 + i, delta: { battles: 1, wins: i % 2, damage_dealt: 1000 + i, damage_received: 500, xp: 800 } });
+  }
+  recs.push({ tank_id: 2, time: 2000, delta: { battles: 3, wins: 3, damage_dealt: 6000, damage_received: 0, xp: 3000 } });
+  const r = Profile.lastRounds(recs, vehicles, 50);
+  assert.strictEqual(r[r.length - 1].name, "B");      // neuester zuletzt
+  assert.strictEqual(r[r.length - 1].idx, 50);        // genau 50 Gefechte
+  assert.strictEqual(r.length, 48);                   // 47 Einzelrunden + 1 Sammeleintrag mit 3
+  assert.strictEqual(r[r.length - 1].damage, 2000);
+  assert.strictEqual(r[r.length - 1].damageRatio, 5); // ohne erhaltenen Schaden gedeckelt
+  assert.ok(r[0].runningWin >= 0 && r[0].runningWin <= 1);
+  assert.deepStrictEqual(Profile.lastRounds([], {}, 50), []);
+});

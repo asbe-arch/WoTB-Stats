@@ -53,10 +53,11 @@
   }
 
   /** Liniendiagramm mit Fadenkreuz und Tooltip beim Überfahren. */
-  function lineChart(points, format, emptyText) {
+  function lineChart(points, format, emptyText, xfmt) {
+    xfmt = xfmt || dateStr;
     var wrap = el("div", "chart");
     if (!points || points.length < 2) {
-      wrap.appendChild(el("p", "chart-empty muted", emptyText || "Der Verlauf füllt sich ab dem zweiten Tag: Die App speichert bei jedem Besuch einen Stand pro Tag."));
+      wrap.appendChild(el("p", "chart-empty muted", emptyText || "Hier erscheint ab morgen eine Kurve, wie sich deine Werte über die Tage entwickeln. Die App speichert dafür bei jedem Besuch einen Stand pro Tag."));
       return wrap;
     }
     var W = 460, H = 170, L = 50, R = 12, T = 12, B = 26;
@@ -66,6 +67,7 @@
     var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     var pad = (y1 - y0) * 0.15 || Math.abs(y1) * 0.01 || 1;
     y0 -= pad; y1 += pad;
+    if (xfmt.clamp01) { y0 = Math.max(0, y0); y1 = Math.min(1, y1); }
     function X(t) { return L + (t - x0) / (x1 - x0 || 1) * (W - L - R); }
     function Y(v) { return T + (1 - (v - y0) / (y1 - y0)) * (H - T - B); }
 
@@ -82,7 +84,7 @@
     for (var j = 0; j < ticks; j++) {
       var tt = x0 + (x1 - x0) * j / (ticks - 1);
       var xl = svg("text", { x: X(tt), y: H - 6, class: "axis", "text-anchor": j === 0 ? "start" : j === ticks - 1 ? "end" : "middle" });
-      xl.textContent = dateStr(tt);
+      xl.textContent = xfmt(Math.round(tt));
       s.appendChild(xl);
     }
     var d = points.map(function (p, k) { return (k ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1); }).join(" ");
@@ -112,7 +114,7 @@
       cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
       hdot.setAttribute("cx", cx); hdot.setAttribute("cy", cy); hdot.setAttribute("visibility", "visible");
       tip.hidden = false;
-      tip.textContent = dateStr(best.t) + ": " + format(best.v);
+      tip.textContent = (best.label || xfmt(best.t)) + ": " + format(best.v);
       var left = cx / W * rect.width;
       tip.style.left = Math.max(40, Math.min(rect.width - 40, left)) + "px";
       tip.style.top = (cy / H * rect.height - 34) + "px";
@@ -121,6 +123,81 @@
     hit.addEventListener("mousemove", move);
     hit.addEventListener("touchstart", function (e) { move(e.touches[0]); }, { passive: true });
     hit.addEventListener("mouseleave", leave);
+    return wrap;
+  }
+
+  /**
+   * Säulen je Gefecht (grün Sieg, rot Niederlage) plus Linie für den Schnitt der letzten 10.
+   * rounds: Ergebnis von Profile.lastRounds, key: Kennzahl.
+   */
+  function roundsChart(rounds, key, format) {
+    var wrap = el("div", "chart");
+    var W = 460, H = 180, L = 50, R = 10, T = 12, B = 26;
+    var vals = rounds.map(function (p) { return p[key]; });
+    var max = Math.max.apply(null, vals.concat([1])) * 1.1;
+    var n = rounds.length;
+    var slot = (W - L - R) / n;
+    var bw = Math.max(2, slot - 2);
+    function X(i) { return L + i * slot + (slot - bw) / 2; }
+    function Y(v) { return T + (1 - v / max) * (H - T - B); }
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "chart-svg", role: "img" });
+    for (var g = 0; g <= 3; g++) {
+      var gv = max * g / 3, gy = Y(gv);
+      s.appendChild(svg("line", { x1: L, x2: W - R, y1: gy, y2: gy, class: "grid" }));
+      var tl = svg("text", { x: L - 8, y: gy + 4, class: "axis", "text-anchor": "end" });
+      tl.textContent = format(gv);
+      s.appendChild(tl);
+    }
+    var bars = [];
+    rounds.forEach(function (p, i) {
+      var cls = p.winRate >= 0.99 ? "win" : p.winRate <= 0.01 ? "loss" : "mixed";
+      var r = svg("rect", { x: X(i), y: Y(p[key]), width: bw, height: Math.max(1, H - B - Y(p[key])), rx: Math.min(3, bw / 2), class: "rbar " + cls });
+      s.appendChild(r);
+      bars.push(r);
+    });
+    // Schnitt der letzten 10 Gefechte
+    var pts = rounds.map(function (p, i) {
+      var from = Math.max(0, i - 9), sum = 0, cnt = 0;
+      for (var k = from; k <= i; k++) { sum += rounds[k][key] * rounds[k].n; cnt += rounds[k].n; }
+      return { x: X(i) + bw / 2, y: Y(sum / cnt) };
+    });
+    if (n >= 2) s.appendChild(svg("path", { d: pts.map(function (q, i) { return (i ? "L" : "M") + q.x.toFixed(1) + " " + q.y.toFixed(1); }).join(" "), class: "avgline" }));
+    [0, n - 1].forEach(function (i, j) {
+      var xl = svg("text", { x: j ? W - R : L, y: H - 6, class: "axis", "text-anchor": j ? "end" : "start" });
+      xl.textContent = j ? "neuestes" : "ältestes";
+      s.appendChild(xl);
+    });
+    var hit = svg("rect", { x: L, y: 0, width: W - L - R, height: H, fill: "transparent" });
+    s.appendChild(hit);
+    wrap.appendChild(s);
+    var tip = el("div", "chart-tip");
+    tip.hidden = true;
+    wrap.appendChild(tip);
+    function move(ev) {
+      var rect = s.getBoundingClientRect();
+      var px = (ev.clientX - rect.left) / rect.width * W;
+      var i = Math.max(0, Math.min(n - 1, Math.floor((px - L) / slot)));
+      var p = rounds[i];
+      bars.forEach(function (b, k) { b.classList.toggle("dim", k !== i); });
+      tip.hidden = false;
+      var res = p.n > 1 ? p.n + " Runden" : p.winRate >= 0.99 ? "Sieg" : p.winRate <= 0.01 ? "Niederlage" : "Unentschieden";
+      tip.textContent = p.name + " · " + res + ": " + format(p[key]);
+      tip.style.left = Math.max(70, Math.min(rect.width - 70, (X(i) + bw / 2) / W * rect.width)) + "px";
+      tip.style.top = (Y(p[key]) / H * rect.height - 34) + "px";
+    }
+    function leave() { bars.forEach(function (b) { b.classList.remove("dim"); }); tip.hidden = true; }
+    hit.addEventListener("mousemove", move);
+    hit.addEventListener("touchstart", function (e) { move(e.touches[0]); }, { passive: true });
+    hit.addEventListener("mouseleave", leave);
+    var legend = el("div", "legend muted small");
+    var hasMixed = rounds.some(function (p) { return p.winRate > 0.01 && p.winRate < 0.99; });
+    [["win", "Sieg"], ["loss", "Niederlage"], hasMixed ? ["mixed", "mehrere Runden zusammengefasst"] : null, ["avg", "Schnitt der letzten 10"]].filter(Boolean).forEach(function (x) {
+      var it = el("span", "legend-item");
+      it.appendChild(el("i", "sw " + x[0]));
+      it.appendChild(document.createTextNode(x[1]));
+      legend.appendChild(it);
+    });
+    wrap.appendChild(legend);
     return wrap;
   }
 
@@ -165,57 +242,87 @@
 
   // ---------- Textbausteine ----------
 
-  function damageTexts(m, b, vi, cl) {
-    var t = "Pro Gefecht verursachst du " + fmt(m.damage) + " Schaden (Richtwert für deine Panzer etwa " + fmt(b.damage) +
-      ") und erhältst " + fmt(m.damageReceived) + " (Richtwert etwa " + fmt(b.damageReceived) + "). " +
-      "Daraus ergibt sich dein Schadensverhältnis von " + ratio(m.damageRatio) + ", der Richtwert liegt bei " + ratio(b.damageRatio) + ".";
+  /** Zielwert: unter dem Richtwert → Richtwert, sonst 5 % besser als jetzt. */
+  function target(v, ref, lowerBetter) {
+    if (v === null || v === undefined || !ref) return null;
+    if (lowerBetter) return v > ref ? ref : v / 1.05;
+    return v < ref ? ref : v * 1.05;
+  }
+
+  function damageTexts(m, b, vi) {
+    var t = "Du verursachst " + fmt(m.damage) + " Schaden pro Gefecht (Richtwert " + fmt(b.damage) + ") und erhältst " +
+      fmt(m.damageReceived) + " (Richtwert " + fmt(b.damageReceived) + "). Schadensverhältnis " + ratio(m.damageRatio) + " bei Richtwert " + ratio(b.damageRatio) + ".";
     var dealtC = cmp(m.damage, b.damage), recC = cmp(m.damageReceived, b.damageReceived, true);
     var tip;
-    if (dealtC === "lo" && recC === "lo") tip = "Du machst wenig Schaden und steckst dabei viel ein. Bleib länger in Deckung und schieß erst, wenn du sicher triffst.";
-    else if (dealtC === "lo") tip = Profile.AREA_TIP.damage;
-    else if (recC === "lo") tip = Profile.AREA_TIP.received;
-    else if (cmp(m.accuracy, b.accuracy) === "lo") tip = Profile.AREA_TIP.accuracy;
-    else tip = "Dein Schaden passt in beide Richtungen. Halte das Niveau, indem du vor allem in den Panzern spielst, die dir liegen" +
-      (vi.best.length ? ", zum Beispiel " + vi.best.map(tankLabel).join(" und ") : "") + ".";
+    if (dealtC === "lo" && recC === "lo") {
+      t += " Du machst zu wenig und steckst zu viel ein.";
+      tip = "Ziel: " + fmt(target(m.damage, b.damage)) + " verursacht und höchstens " + fmt(target(m.damageReceived, b.damageReceived, true)) + " erhalten. " +
+        "Bleib in Deckung, bis du sicher triffst, schieß und zieh dich sofort zurück.";
+    } else if (dealtC === "lo") {
+      t += " Dein Schaden ist zu niedrig.";
+      tip = "Ziel: mindestens " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. " + Profile.AREA_TIP.damage;
+    } else if (recC === "lo") {
+      t += " Du steckst zu viel ein.";
+      tip = "Ziel: höchstens " + fmt(target(m.damageReceived, b.damageReceived, true)) + " erhalten pro Gefecht. " + Profile.AREA_TIP.received;
+    } else if (cmp(m.accuracy, b.accuracy) === "lo") {
+      tip = "Ziel: Trefferquote " + pct(target(m.accuracy, b.accuracy), 0) + ". " + Profile.AREA_TIP.accuracy;
+    } else {
+      tip = "Nächstes Ziel: " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. Spiel die nächsten 50 Gefechte vor allem " +
+        (vi.best.length ? vi.best.map(tankLabel).join(" und ") : "deine stärksten Panzer") + " und schieß jede Nachladung ab.";
+    }
     return { text: t, tip: tip };
   }
 
   function winTexts(m, b, vi) {
-    var t = "Deine Siegquote liegt bei " + pct(m.winRate) + ", " + word(m.winRate, b.winRate) + " dem Richtwert von " + pct(b.winRate) + ".";
+    var t = "Siegquote " + pct(m.winRate) + ", Richtwert " + pct(b.winRate) + ".";
     var tiers = vi.tiers.slice().sort(function (x, y) { return y.winRate - x.winRate; });
     var tip;
     if (tiers.length >= 2) {
       var top = tiers[0], low = tiers[tiers.length - 1];
-      t += " Am besten läuft es auf Stufe " + ROMAN[top.tier] + " (" + pct(top.winRate) + "), am schwächsten auf Stufe " + ROMAN[low.tier] + " (" + pct(low.winRate) + ").";
+      t += " Stärkste Stufe " + ROMAN[top.tier] + " (" + pct(top.winRate) + "), schwächste Stufe " + ROMAN[low.tier] + " (" + pct(low.winRate) + ").";
       tip = low.winRate < 0.5
-        ? "Auf Stufe " + ROMAN[low.tier] + " verlierst du öfter als du gewinnst. Wenn du eine Siegesserie willst, spiel Stufe " + ROMAN[top.tier] + ". Auf Stufe " + ROMAN[low.tier] + " hilft ein klarer Plan: erst Position, dann Schaden."
-        : Profile.AREA_TIP.winRate;
+        ? "Spiel Stufe " + ROMAN[low.tier] + " vorerst nicht mehr, dort verlierst du mehr als du gewinnst. Spiel Stufe " + ROMAN[top.tier] + ", bis deine Siegquote " + pct(target(m.winRate, b.winRate), 1) + " erreicht."
+        : "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.AREA_TIP.winRate;
     } else {
-      tip = Profile.AREA_TIP.winRate;
+      tip = "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.AREA_TIP.winRate;
     }
     return { text: t, tip: tip };
   }
 
   function battleTexts(m, b) {
     if (!m.battlesPerYear) return { text: "Du hast " + fmt(m.battles) + " Gefechte gespielt.", tip: "" };
-    var t = "Du spielst etwa " + fmt(m.battlesPerYear) + " Gefechte pro Jahr, der Richtwert liegt bei " + fmt(b.battlesPerYear) + ". Insgesamt sind es " + fmt(m.battles) + " Gefechte.";
+    var t = "Etwa " + fmt(m.battlesPerYear) + " Gefechte pro Jahr, Richtwert " + fmt(b.battlesPerYear) + ". Insgesamt " + fmt(m.battles) + " Gefechte.";
     var tip = m.battlesPerYear >= b.battlesPerYear
-      ? "Die Menge passt. Mehr Gefechte bringen dich jetzt weniger weiter als bewusstere Gefechte."
-      : "Mehr Übung hilft: Schon ein paar Runden am Tag machen dich sicherer, vor allem auf den Panzern, die du verbessern willst.";
+      ? "Mehr spielen bringt dich nicht weiter. Hör nach 3 Niederlagen in Folge auf und spiel lieber weniger, dafür konzentriert."
+      : "Spiel regelmäßig, mindestens 5 Gefechte an 4 Tagen pro Woche, und zwar immer mit demselben Panzer, bis er sitzt.";
     return { text: t, tip: tip };
   }
 
+  var STYLE_GOAL = {
+    spotted: ["aufgeklärte Gegner pro Gefecht", function (v) { return fmt(v, 2); }],
+    accuracy: ["Trefferquote", function (v) { return pct(v, 0); }],
+    frags: ["Abschüsse pro Gefecht", function (v) { return fmt(v, 2); }],
+    survival: ["Überlebensrate", function (v) { return pct(v, 0); }],
+    hpLeft: ["Rest-HP pro Gefecht", function (v) { return pct(v, 0); }],
+    rof: ["Schüsse pro Minute", function (v) { return fmt(v, 1); }],
+    shots: ["Schüsse pro Gefecht", function (v) { return fmt(v, 1); }]
+  };
+
   function styleTexts(m, b, cl) {
-    var parts = [];
-    parts.push("Du klärst " + word(m.spotted, b.spotted) + " Richtwert auf (" + fmt(m.spotted, 2) + " vs. " + fmt(b.spotted, 2) + " pro Gefecht)");
-    parts.push("überlebst " + pct(m.survival, 0) + " deiner Gefechte (Richtwert " + pct(b.survival, 0) + ")");
-    var t = parts.join(" und ") + ".";
-    if (m.accuracy !== null) t += " Deine Trefferquote liegt bei " + pct(m.accuracy) + " (Richtwert " + pct(b.accuracy) + ")" +
-      (m.rof ? ", du schießt " + fmt(m.rof, 2) + "-mal pro Minute (Richtwert " + fmt(b.rof, 1) + ")." : ".");
-    // Tipp zur schwächsten Spielstil-Kennzahl (Schaden und Siege haben eigene Karten)
-    var keys = ["spotted", "accuracy", "frags", "survival", "hpLeft", "rof", "shots"].filter(function (k) { return cl.ratios[k] !== null; });
+    var t = "Aufklärung " + fmt(m.spotted, 2) + " (Richtwert " + fmt(b.spotted, 2) + "), überlebt " + pct(m.survival, 0) + " (Richtwert " + pct(b.survival, 0) + ")";
+    if (m.accuracy !== null) t += ", Treffer " + pct(m.accuracy) + " (Richtwert " + pct(b.accuracy) + ")";
+    if (m.rof) t += ", " + fmt(m.rof, 2) + " Schüsse pro Minute (Richtwert " + fmt(b.rof, 1) + ")";
+    t += ".";
+    // Anweisung zur schwächsten Spielstil-Kennzahl (Schaden und Siege haben eigene Karten)
+    var keys = Object.keys(STYLE_GOAL).filter(function (k) { return cl.ratios[k] !== null; });
     keys.sort(function (a, c) { return cl.ratios[a] - cl.ratios[c]; });
-    var tip = keys.length && cl.ratios[keys[0]] < 0.99 ? Profile.AREA_TIP[keys[0]] : "Dein Spielstil ist ausgewogen. Bleib dabei und achte weiter auf gute Positionen.";
+    var k = keys[0];
+    var tip = "";
+    if (k) {
+      var g = STYLE_GOAL[k];
+      tip = (cl.ratios[k] < 0.99 ? "Ziel: " : "Nächstes Ziel: ") + g[0] + " " + g[1](target(m[k], b[k])) + ". " + Profile.AREA_TIP[k];
+      if (cl.ratios[k] < 0.99) t += " Schwächster Punkt: " + g[0] + ".";
+    }
     return { text: t, tip: tip };
   }
 
@@ -289,7 +396,7 @@
 
     // Vier Übersichtskarten mit Tipp
     var grid = el("div", "pgrid");
-    var dT = damageTexts(m, b, vi, cl), wT = winTexts(m, b, vi), bT = battleTexts(m, b), sT = styleTexts(m, b, cl);
+    var dT = damageTexts(m, b, vi), wT = winTexts(m, b, vi), bT = battleTexts(m, b), sT = styleTexts(m, b, cl);
     [
       { title: "Schaden", value: ratio(m.damageRatio), vs: "Richtwert " + ratio(b.damageRatio), cls: cmp(m.damageRatio, b.damageRatio),
         extra: fmt(m.damage) + " verursacht · " + fmt(m.damageReceived) + " erhalten pro Gefecht", t: dT },
@@ -321,18 +428,27 @@
     kp.appendChild(kpi("Schadensverhältnis", ratio(m.damageRatio), "Richtwert " + ratio(b.damageRatio), "c-" + cmp(m.damageRatio, b.damageRatio)));
     kp.appendChild(kpi("EP pro Gefecht", fmt(m.xp), "Richtwert " + fmt(b.xp), "c-" + cmp(m.xp, b.xp)));
     dc.appendChild(kp);
+    var rounds = Profile.lastRounds(data.records, data.vehicles, 50);
+    var nBattles = rounds.length ? rounds[rounds.length - 1].idx : 0;
+    var hasRounds = rounds.length >= 2;
+    var sub = hasRounds
+      ? "Deine letzten " + nBattles + " Gefechte, die die App erkannt hat. Jede Säule ist ein Gefecht."
+      : "Hier erscheint ein Diagramm deiner letzten 50 Gefechte. Es zählen nur Gefechte, die die App erkannt hat, also solange sie offen ist. Lass sie beim Spielen einfach laufen.";
     var opts = [
-      { key: "damageRatio", label: "Verhältnis", f: function (v) { return fmt(v, 3); } },
       { key: "damage", label: "Verursacht", f: function (v) { return fmt(v); } },
       { key: "damageReceived", label: "Erhalten", f: function (v) { return fmt(v); } },
+      { key: "damageRatio", label: "Verhältnis", f: function (v) { return fmt(v, 2); } },
       { key: "xp", label: "EP", f: function (v) { return fmt(v); } }
     ];
+    var segRow = el("div", "seg-row");
+    segRow.appendChild(el("span", "seg-label muted small", "Diagramm zeigt:"));
     var seg = el("div", "seg");
+    segRow.appendChild(seg);
     var holder = el("div");
     function show(o) {
       Array.prototype.forEach.call(seg.children, function (btn) { btn.classList.toggle("active", btn.dataset.key === o.key); });
       holder.innerHTML = "";
-      holder.appendChild(lineChart(Profile.series(data.history, o.key), o.f));
+      holder.appendChild(roundsChart(rounds, o.key, o.f));
     }
     opts.forEach(function (o) {
       var btn = el("button", "seg-btn", o.label);
@@ -341,18 +457,34 @@
       btn.addEventListener("click", function () { show(o); });
       seg.appendChild(btn);
     });
-    dc.appendChild(seg);
-    dc.appendChild(holder);
-    show(opts[0]);
+    dc.appendChild(el("p", "chart-sub muted small", sub));
+    // Umschalter und Diagramm nur, wenn es schon Gefechte gibt; sonst wirkt der Umschalter wie ohne Funktion.
+    if (hasRounds) {
+      dc.appendChild(segRow);
+      dc.appendChild(holder);
+      show(opts[0]);
+    }
     charts.appendChild(dc);
 
     var wc = card("", "Siege");
     var kw = el("div", "kpis");
-    kw.appendChild(kpi("Siegquote", pct(m.winRate, 2), "Richtwert " + pct(b.winRate, 2), "c-" + cmp(m.winRate, b.winRate)));
-    kw.appendChild(kpi("Gefechte", fmt(m.battles), ""));
+    kw.appendChild(kpi("Siegquote gesamt", pct(m.winRate, 2), "Richtwert " + pct(b.winRate, 2), "c-" + cmp(m.winRate, b.winRate)));
+    if (hasRounds) {
+      var last = rounds[rounds.length - 1];
+      var w = Math.round(last.runningWin * nBattles);
+      kw.appendChild(kpi("Letzte " + nBattles + " Gefechte", pct(last.runningWin, 1), w + " Siege, " + (nBattles - w) + " nicht gewonnen", "c-" + cmp(last.runningWin, b.winRate)));
+    } else {
+      kw.appendChild(kpi("Gefechte", fmt(m.battles), ""));
+    }
     wc.appendChild(kw);
-    wc.appendChild(el("div", "seg-spacer"));
-    wc.appendChild(lineChart(Profile.series(data.history, "winRate"), function (v) { return pct(v, 2); }));
+    wc.appendChild(el("p", "chart-sub muted small", hasRounds
+      ? "Siegquote über deine letzten " + nBattles + " erkannten Gefechte, Gefecht für Gefecht."
+      : "Sobald die App Gefechte erkannt hat, siehst du hier, wie sich deine Siegquote Gefecht für Gefecht entwickelt."));
+    if (hasRounds) {
+      wc.appendChild(lineChart(rounds.map(function (p) {
+        return { t: p.idx, v: p.runningWin, label: "Nach Gefecht " + p.idx + " (" + p.name + ")" };
+      }), function (v) { return pct(v, 1); }, null, Object.assign(function (i) { return "Gefecht " + i; }, { clamp01: true })));
+    }
     charts.appendChild(wc);
     container.appendChild(charts);
 

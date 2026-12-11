@@ -189,6 +189,38 @@
     return { since: prev.t, days: Math.max(1, Math.round((last.t - prev.t) / DAY)), before: a, now: b, newBattles: b.battles - a.battles };
   }
 
+  // ---------- Letzte Gefechte (aus den von der App erkannten Runden) ----------
+
+  /**
+   * Die letzten `limit` Gefechte aus den erkannten Runden, älteste zuerst.
+   * Zusammengefasste Einträge (mehrere Runden zwischen zwei Prüfungen) bleiben ein Punkt mit Durchschnittswerten.
+   */
+  function lastRounds(records, vehicles, limit) {
+    limit = limit || 50;
+    vehicles = vehicles || {};
+    var out = [], total = 0;
+    (records || []).slice().sort(function (a, b) { return b.time - a.time; }).some(function (r) {
+      var d = r.delta || {};
+      var n = d.battles || 0;
+      if (n <= 0) return false;
+      var v = vehicles[r.tank_id] || {};
+      out.push({
+        t: r.time, n: n, name: v.name || ("Panzer #" + r.tank_id),
+        damage: d.damage_dealt / n,
+        damageReceived: d.damage_received / n,
+        damageRatio: d.damage_received ? Math.min(d.damage_dealt / d.damage_received, 5) : (d.damage_dealt ? 5 : 0),
+        xp: d.xp / n,
+        winRate: d.wins / n
+      });
+      total += n;
+      return total >= limit;
+    });
+    out.reverse();
+    var count = 0, wins = 0;
+    out.forEach(function (p) { count += p.n; wins += p.winRate * p.n; p.idx = count; p.runningWin = wins / count; });
+    return out;
+  }
+
   // ---------- Panzer und Stufen ----------
 
   function vehicleInsights(tankStats, vehicles, minBattles) {
@@ -252,17 +284,18 @@
     frags: "Abschüsse", survival: "Überleben", hpLeft: "Rest-HP", rof: "Feuerrate", shots: "Schüsse"
   };
 
+  // Anweisungen: was konkret zu tun ist, im Befehlston.
   var AREA_TIP = {
-    damage: "Such dir vor jedem Schuss eine Schwachstelle oder eine Flanke. Ein sauberer Durchschlag bringt mehr als drei Abpraller.",
-    received: "Du steckst viel ein. Zeig dem Gegner nur deine starke Panzerung oder bleib nach dem Schuss in Deckung, bis du wieder geladen hast.",
-    winRate: "Achte mehr auf die Karte als auf den eigenen Schaden: Wo steht dein Team zu dünn? Dort hilfst du am meisten.",
-    spotted: "Fahr am Anfang kurz an eine Ecke mit gutem Blick und zieh dich wieder zurück. Früh aufgeklärte Gegner gewinnen Gefechte.",
-    accuracy: "Warte nach dem Bewegen einen Moment, bis das Zielkreuz klein ist. Lieber ein Schuss weniger, dafür ein Treffer mehr.",
-    frags: "Schieß bevorzugt auf Gegner, die schon angeschlagen sind. Ein Abschuss nimmt dem Gegner sofort Feuerkraft.",
-    survival: "Zeig dich nur, wenn deine Kanone geladen ist, und geh nach dem Schuss wieder in Deckung.",
-    hpLeft: "Nimm weniger Schaden für dein Team, wenn es nichts bringt. Deine HP sind am Ende des Gefechts oft entscheidend.",
-    rof: "Nutz deine Nachladezeit: Steh bereit, sobald die Kanone geladen ist, statt lange herumzufahren.",
-    shots: "Bleib länger im Kampf aktiv. Wer mehr Gelegenheiten zum Schießen hat, macht auch mehr Schaden."
+    damage: "Schieß nie mehr auf die stärkste Panzerung. Ziel vor jedem Schuss auf eine Schwachstelle (Wanne unten, Kommandantenkuppel, Seite). Ist keine frei, warte oder wechsle das Ziel.",
+    received: "Hör auf, offen zu stehen. Fahr nur mit geladener Kanone raus, schieß und fahr sofort zurück. Zeig dabei nur die Front, nie die Seite.",
+    winRate: "Schau alle 10 Sekunden auf die Minikarte. Fahr dorthin, wo dein Team in Unterzahl ist, nicht dorthin, wo am meisten los ist. Verteidige die Basis, wenn sie eingenommen wird.",
+    spotted: "Fahr in den ersten 30 Sekunden an eine Ecke mit Blick auf die Gegnerrouten, mach sie sichtbar und zieh dich zurück. Steh nicht hinter Teamkollegen, die schon alles sehen.",
+    accuracy: "Schieß nie aus der Fahrt. Bleib stehen, warte, bis das Zielkreuz ganz klein ist, dann erst abdrücken. Ein Schuss weniger ist besser als ein Fehlschuss.",
+    frags: "Schieß immer zuerst auf den Gegner mit den wenigsten HP in deiner Reichweite. Lass angeschlagene Gegner nicht entkommen, um auf einen vollen zu schießen.",
+    survival: "Geh in den ersten 2 Minuten nie als Erster um eine Ecke. Zieh dich zurück, sobald du unter 30 % HP bist, und spiel ab dann nur noch aus sicherer Deckung.",
+    hpLeft: "Tausch keine HP, wenn es nichts bringt. Nimm nur Schaden, wenn du dafür sicher selbst triffst oder einen Gegner erledigst.",
+    rof: "Steh bereit, sobald deine Kanone geladen ist. Plane die Nachladezeit: zurück in Deckung, Position halten, und genau zum Laden-fertig wieder raus.",
+    shots: "Sei schneller im Kampf. Fahr nach dem Spawn ohne Umwege zu deiner Position und bleib in Schussweite, statt hinten zu warten."
   };
 
   function classify(m, b) {
@@ -271,25 +304,25 @@
     var title, text;
     if (g("damage") >= 1.1 && g("survival") < 0.95) {
       title = "Draufgänger mit Biss";
-      text = "Du teilst ordentlich aus und suchst den Kampf. Dafür bist du oft früh weg. Etwas mehr Geduld würde dir noch mehr Schaden pro Gefecht bringen.";
+      text = "Du machst Schaden, wirfst aber zu oft dein Leben weg. Jeder frühe Tod kostet dich den Schaden der restlichen Minuten. Deine Aufgabe: überleb länger, ohne weniger zu schießen.";
     } else if (g("damage") >= 1.1) {
       title = "Kühler Taktiker";
-      text = "Du machst viel Schaden und bleibst dabei lange am Leben. Du wählst deine Momente gut, das ist die stärkste Mischung im Spiel.";
+      text = "Schaden und Überleben stimmen. Jetzt entscheidet, ob du Gefechte drehst: Deine Aufgabe ist, deinen Schaden dort zu machen, wo das Gefecht entschieden wird, nicht dort, wo es sicher ist.";
     } else if (g("spotted") >= 1.1 && g("survival") >= 1) {
       title = "Wachsames Auge";
-      text = "Du bist viel unterwegs, klärst zuverlässig auf und überlebst oft. Dein Team profitiert davon, beim eigenen Schaden ist aber noch Luft.";
+      text = "Du klärst auf und überlebst, aber dein eigener Schaden ist zu gering. Aufklären allein gewinnt keine Gefechte. Deine Aufgabe: Schieß selbst auf die Gegner, die du aufdeckst.";
     } else if (g("accuracy") >= 1.03 && g("rof") < 0.95) {
       title = "Geduldiger Schütze";
-      text = "Du zielst sorgfältig und triffst gut, schießt aber eher selten. Mehr Gelegenheiten zum Schießen würden deinen Schaden direkt erhöhen.";
+      text = "Du triffst gut, schießt aber zu selten. Jede Nachladung, die du nicht nutzt, ist verschenkter Schaden. Deine Aufgabe: mehr Schüsse pro Minute.";
     } else if (g("survival") >= 1.05 && g("damage") < 0.95) {
       title = "Vorsichtiger Beobachter";
-      text = "Du überlebst oft, hältst dich aber zurück. Wenn du dich öfter traust, im richtigen Moment nach vorne zu gehen, steigt dein Einfluss aufs Gefecht.";
+      text = "Du überlebst, weil du dich raushältst. Das bringt deinem Team wenig. Deine Aufgabe: früher eingreifen und Schaden machen, solange deine HP noch etwas wert sind.";
     } else if (g("damage") < 0.9 && g("survival") < 0.95) {
       title = "Ungestümer Stürmer";
-      text = "Du gehst schnell nach vorne, kommst aber oft nicht dazu, deinen Schaden zu machen. Wähle deine Angriffe bewusster, dann bleibst du länger im Spiel.";
+      text = "Du stirbst früh und machst dabei zu wenig Schaden. Das ist die größte Baustelle. Deine Aufgabe: Positionen halten statt vorpreschen, erst schießen, dann bewegen.";
     } else {
       title = "Solider Allrounder";
-      text = "Deine Werte liegen nah am Server-Richtwert, ohne große Ausreißer. Eine gute Basis, um gezielt an einer Stelle zuzulegen.";
+      text = "Du bist Durchschnitt, ohne klare Stärke. Durchschnitt gewinnt keine Gefechte. Deine Aufgabe: Nimm dir die Baustelle unten vor und arbeite 50 Gefechte nur daran.";
     }
     var keys = Object.keys(r).filter(function (k) { return r[k] !== null; });
     keys.sort(function (x, y) { return r[x] - r[y]; });
@@ -306,7 +339,7 @@
   var api = {
     BENCH: BENCH, DAY: DAY, AREA: AREA, AREA_TIP: AREA_TIP,
     aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
-    historyEntry: historyEntry, addHistory: addHistory, series: series, between: between,
+    historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,
     trend: trend, progress: progress, vehicleInsights: vehicleInsights, ratios: ratios, classify: classify,
     dayKey: dayKey
   };

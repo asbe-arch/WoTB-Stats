@@ -158,17 +158,19 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .psum-vs { font-size: .78rem; font-weight: 500; color: var(--muted); }
 .psum-extra { font-size: .8rem; margin-top: .15rem; }
 .ptip { font-size: .85rem; background: var(--soft); border-left: 3px solid var(--good); border-radius: 8px; padding: .55rem .7rem; }
-.ptip::before { content: "Tipp: "; font-weight: 700; color: var(--good); }
+.ptip::before { content: "Deine Aufgabe"; display: block; margin-bottom: .1rem; font-weight: 700; color: var(--good); }
 
 .pcharts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
 .kpis { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-bottom: .6rem; }
 .kpi-label { font-size: .82rem; color: var(--muted); }
 .kpi-value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .kpi-vs { font-size: .78rem; color: var(--muted); }
+.seg-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .4rem; }
+.seg-row .seg { margin-bottom: 0; }
 .seg { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 2px; margin-bottom: .4rem; }
 .seg-btn { background: transparent; border: 0; padding: .25rem .7rem; font-size: .8rem; color: var(--muted); border-radius: 6px; }
 .seg-btn.active { background: var(--accent); color: #08122a; }
-.seg-spacer { height: 2rem; }
+.seg-spacer { height: 2.2rem; }
 .chart { position: relative; }
 .chart-svg { width: 100%; height: auto; display: block; }
 .chart-svg .grid { stroke: var(--line); stroke-width: 1; }
@@ -214,3 +216,15 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .improve.polish { background: var(--good-soft); border-left-color: var(--good); }
 .improve-title { font-weight: 700; font-size: .8rem; margin-bottom: .15rem; color: var(--mid); }
 .improve.polish .improve-title { color: var(--good); }
+
+.chart-sub { margin: 0 0 .5rem; }
+.chart-svg .rbar.win { fill: var(--good); opacity: .75; }
+.chart-svg .rbar.loss { fill: var(--bad); opacity: .75; }
+.chart-svg .rbar.mixed { fill: var(--mid); opacity: .75; }
+.chart-svg .rbar.dim { opacity: .3; }
+.chart-svg .avgline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .3rem; }
+.legend-item { display: inline-flex; align-items: center; gap: .35rem; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.sw.win { background: var(--good); } .sw.loss { background: var(--bad); } .sw.mixed { background: var(--mid); }
+.sw.avg { height: 3px; width: 14px; background: var(--accent); }
