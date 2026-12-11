@@ -52,6 +52,8 @@
     return d;
   }
 
+  function narrow() { return window.innerWidth <= 560; }
+
   /** Liniendiagramm mit Fadenkreuz und Tooltip beim Überfahren. */
   function lineChart(points, format, emptyText, xfmt) {
     xfmt = xfmt || dateStr;
@@ -60,7 +62,8 @@
       wrap.appendChild(el("p", "chart-empty muted", emptyText || "Hier erscheint ab morgen eine Kurve, wie sich deine Werte über die Tage entwickeln. Die App speichert dafür bei jedem Besuch einen Stand pro Tag."));
       return wrap;
     }
-    var W = 460, H = 170, L = 50, R = 12, T = 12, B = 26;
+    // Auf dem Handy schmaler zeichnen, damit die Beschriftung nicht winzig wird
+    var W = narrow() ? 340 : 460, H = 170, L = 50, R = 12, T = 12, B = 26;
     var xs = points.map(function (p) { return p.t; });
     var ys = points.map(function (p) { return p.v; });
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
@@ -80,7 +83,7 @@
       tl.textContent = format(gv);
       s.appendChild(tl);
     }
-    var ticks = Math.min(5, points.length);
+    var ticks = Math.min(narrow() ? 4 : 5, points.length);
     for (var j = 0; j < ticks; j++) {
       var tt = x0 + (x1 - x0) * j / (ticks - 1);
       var xl = svg("text", { x: X(tt), y: H - 6, class: "axis", "text-anchor": j === 0 ? "start" : j === ticks - 1 ? "end" : "middle" });
@@ -132,7 +135,7 @@
    */
   function roundsChart(rounds, key, format) {
     var wrap = el("div", "chart");
-    var W = 460, H = 180, L = 50, R = 10, T = 12, B = 26;
+    var W = narrow() ? 340 : 460, H = 180, L = 50, R = 10, T = 12, B = 26;
     var vals = rounds.map(function (p) { return p[key]; });
     var max = Math.max.apply(null, vals.concat([1])) * 1.1;
     var n = rounds.length;

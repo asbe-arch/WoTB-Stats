@@ -228,3 +228,33 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 .sw.win { background: var(--good); } .sw.loss { background: var(--bad); } .sw.mixed { background: var(--mid); }
 .sw.avg { height: 3px; width: 14px; background: var(--accent); }
+
+/* ---------- Smartphone ---------- */
+@media (max-width: 560px) {
+  .topbar { padding: .75rem 1rem; gap: .8rem; }
+  h1 { font-size: 1.1rem; }
+  .player { font-size: .85rem; text-align: right; }
+  main { padding: .6rem; }
+  .card, .battle { padding: .9rem 1rem; border-radius: 10px; }
+  .profile { gap: .7rem; margin-bottom: .7rem; }
+  .pgrid, .pcharts { gap: .7rem; }
+  .card { margin-bottom: .7rem; }
+
+  /* Bedienleiste: zwei Knöpfe pro Zeile statt einer */
+  .toolbar { gap: .5rem; }
+  .toolbar button { flex: 1 1 calc(50% - .5rem); padding: .65rem .3rem; font-size: .85rem; }
+  .toolbar .autonote { flex-basis: 100%; order: 1; }
+  .toolbar #btnCheck { order: 0; flex-basis: 100%; }
+  .toolbar #btnSession, .toolbar #btnWidget, .toolbar #btnWidgetCopy, .toolbar #btnSettings { order: 2; }
+  .toolbar .status, .toolbar #lastCheck { order: 3; }
+
+  /* Rundenwerte: 4 Spalten, damit keine Lücken bleiben */
+  .stats.compact { grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+  .stats.compact .stat { padding: .4rem .35rem; }
+  .stats.compact .stat-value { font-size: .95rem; white-space: nowrap; }
+  .stats.compact .stat-label { font-size: .7rem; line-height: 1.25; }
+
+  /* Diagramm-Umschalter gut antippbar */
+  .seg-btn { padding: .45rem .7rem; font-size: .82rem; }
+  .bar-row { grid-template-columns: 82px 1fr; }
+}
