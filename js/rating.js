@@ -55,6 +55,7 @@
         frags: Math.max(avg.frags, 0.3),
         spotted: Math.max(avg.spotted, 0.3),
         hitRate: avg.hitRate || 0.75,
+        damageReceived: Math.max(avg.damageReceived, 1),
         battles: avg.battles
       };
     }
@@ -64,6 +65,7 @@
       frags: 0.8,
       spotted: 0.8,
       hitRate: 0.75,
+      damageReceived: Math.max((tankHp || 1000) * 0.8, 1),
       battles: avg ? avg.battles : 0
     };
   }
@@ -91,6 +93,7 @@
     var winRate = delta.wins / n;
     var survival = delta.survived_battles / n;
     var hitRate = delta.shots ? delta.hits / delta.shots : null;
+    var received = delta.damage_received / n;
 
     var parts = {
       damage: rel(dmg, ref.damage),
@@ -98,7 +101,9 @@
       spotted: rel(spotted, ref.spotted),
       hitRate: hitRate === null ? 0.5 : rel(hitRate, ref.hitRate),
       win: winRate,
-      survival: survival
+      survival: survival,
+      // Nur zur Anzeige, fließt nicht in die Note ein: weniger erhaltener Schaden = besser
+      received: ref.damageReceived ? (received ? clamp(ref.damageReceived / received, 0, 2) / 2 : 1) : 0.5
     };
     var score = 0;
     Object.keys(WEIGHTS).forEach(function (k) { score += WEIGHTS[k] * parts[k]; });
@@ -111,7 +116,7 @@
       parts: parts,
       values: {
         damage: dmg,
-        damageReceived: delta.damage_received / n,
+        damageReceived: received,
         damageRatio: delta.damage_received ? delta.damage_dealt / delta.damage_received : null,
         hpRatio: tankHp ? dmg / tankHp : null,
         frags: frags,
@@ -121,7 +126,7 @@
         hitRate: hitRate,
         xp: delta.xp / n
       },
-      feedback: feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n)
+      feedback: feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received)
     };
   }
 
@@ -135,7 +140,7 @@
 
   function pct(x) { return Math.round(x * 100); }
 
-  function feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n) {
+  function feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received) {
     var tips = [];
     var refName = ref.source === "career" ? "deinem Schnitt auf diesem Panzer" : "der HP deines Panzers";
     var dRatio = dmg / ref.damage;
@@ -143,6 +148,12 @@
     else if (dRatio <= 0.7) tips.push({ type: "bad", text: "Schaden " + pct(1 - dRatio) + " % unter " + refName + "." });
     else tips.push({ type: "neutral", text: "Schaden im Bereich von " + refName + "." });
 
+    if (ref.damageReceived && received !== undefined) {
+      var rRatio = received / ref.damageReceived;
+      var refRecName = ref.source === "career" ? "deinem Schnitt" : "einem typischen Gefecht";
+      if (rRatio <= 0.7) tips.push({ type: "good", text: "Wenig Schaden erhalten: " + pct(1 - rRatio) + " % weniger als in " + refRecName + "." });
+      else if (rRatio >= 1.3) tips.push({ type: "bad", text: "Viel Schaden erhalten: " + pct(rRatio - 1) + " % mehr als in " + refRecName + ". Nach dem Schuss schneller in Deckung." });
+    }
     if (tankHp && dmg >= tankHp * 1.5) tips.push({ type: "good", text: "Mehr als das 1,5-fache deiner eigenen HP an Schaden verursacht." });
     if (frags / ref.frags >= 1.5 && frags >= 1) tips.push({ type: "good", text: "Starke Abschussquote." });
     if (hitRate !== null && hitRate < ref.hitRate - 0.1) tips.push({ type: "bad", text: "Trefferquote " + pct(hitRate) + " %: Zielen lohnt sich (Schwachstellen, Schuss abwarten)." });

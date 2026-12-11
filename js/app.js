@@ -278,7 +278,8 @@
     var grid = el("div", "stats");
     grid.appendChild(stat("Runden", fmt(s.battles)));
     grid.appendChild(stat("Siegquote", pct(s.avg.winRate)));
-    grid.appendChild(stat("Ø Schaden", fmt(s.avg.damage)));
+    grid.appendChild(stat("Ø verursacht", fmt(s.avg.damage)));
+    grid.appendChild(stat("Ø erhalten", fmt(s.avg.damageReceived)));
     grid.appendChild(stat("Ø Abschüsse", fmt(s.avg.frags, 2)));
     grid.appendChild(stat("Überlebt", pct(s.avg.survival)));
     grid.appendChild(stat("Trefferquote", pct(s.avg.hitRate)));
@@ -286,7 +287,7 @@
     box.appendChild(info);
   }
 
-  var PART_LABEL = { damage: "Schaden", frags: "Abschüsse", spotted: "Aufklärung", hitRate: "Treffer", win: "Sieg", survival: "Überleben" };
+  var PART_LABEL = { damage: "Verursacht", received: "Erhalten", frags: "Abschüsse", spotted: "Aufklärung", hitRate: "Treffer", win: "Sieg", survival: "Überleben" };
 
   function renderList(container, recs, emptyText) {
     container.innerHTML = "";
@@ -323,8 +324,8 @@
 
     var x = res.values;
     var grid = el("div", "stats compact");
-    grid.appendChild(stat("Schaden", fmt(x.damage)));
-    grid.appendChild(stat("Erhalten", fmt(x.damageReceived)));
+    grid.appendChild(stat("Schaden verursacht", fmt(x.damage)));
+    grid.appendChild(stat("Schaden erhalten", fmt(x.damageReceived)));
     grid.appendChild(stat("Abschüsse", fmt(x.frags, r.battles > 1 ? 1 : 0)));
     grid.appendChild(stat("Aufgeklärt", fmt(x.spotted, r.battles > 1 ? 1 : 0)));
     grid.appendChild(stat("Treffer", x.hitRate === null ? "–" : pct(x.hitRate)));
@@ -339,6 +340,7 @@
       row.appendChild(el("span", "bar-label", PART_LABEL[k]));
       var track = el("div", "bar-track");
       var fill = el("div", "bar-fill");
+      if (res.parts[k] === undefined) return; // ältere gespeicherte Runden
       var val = Math.round(res.parts[k] * 100);
       fill.style.width = val + "%";
       fill.className = "bar-fill " + (val >= 60 ? "hi" : val >= 40 ? "mid" : "lo");
@@ -356,6 +358,7 @@
     var refText = r.ref.source === "career"
       ? "Maßstab: dein Schnitt aus " + fmt(r.ref.battles) + " Gefechten auf diesem Panzer (Ø " + fmt(r.ref.damage) + " Schaden)."
       : "Maßstab: HP des Panzers (" + fmt(r.ref.damage) + "), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte damit hast.";
+    if (r.ref.source === "career" && r.ref.damageReceived) refText = refText.replace(" Schaden).", " verursacht, Ø " + fmt(r.ref.damageReceived) + " erhalten).");
     c.appendChild(el("div", "ref muted", refText));
     return c;
   }

@@ -166,13 +166,16 @@
   // ---------- Textbausteine ----------
 
   function damageTexts(m, b, vi, cl) {
-    var t = "Dein Schadensverhältnis (ausgeteilt zu eingesteckt) liegt bei " + ratio(m.damageRatio) +
-      ", der Richtwert bei " + ratio(b.damageRatio) + ". Pro Gefecht machst du " + fmt(m.damage) +
-      " Schaden, für deine Panzer typisch wären etwa " + fmt(b.damage) + ".";
+    var t = "Pro Gefecht verursachst du " + fmt(m.damage) + " Schaden (Richtwert für deine Panzer etwa " + fmt(b.damage) +
+      ") und erhältst " + fmt(m.damageReceived) + " (Richtwert etwa " + fmt(b.damageReceived) + "). " +
+      "Daraus ergibt sich dein Schadensverhältnis von " + ratio(m.damageRatio) + ", der Richtwert liegt bei " + ratio(b.damageRatio) + ".";
+    var dealtC = cmp(m.damage, b.damage), recC = cmp(m.damageReceived, b.damageReceived, true);
     var tip;
-    if (cmp(m.damage, b.damage) === "lo") tip = Profile.AREA_TIP.damage;
+    if (dealtC === "lo" && recC === "lo") tip = "Du machst wenig Schaden und steckst dabei viel ein. Bleib länger in Deckung und schieß erst, wenn du sicher triffst.";
+    else if (dealtC === "lo") tip = Profile.AREA_TIP.damage;
+    else if (recC === "lo") tip = Profile.AREA_TIP.received;
     else if (cmp(m.accuracy, b.accuracy) === "lo") tip = Profile.AREA_TIP.accuracy;
-    else tip = "Dein Schaden passt. Halte das Niveau, indem du vor allem in den Panzern spielst, die dir liegen" +
+    else tip = "Dein Schaden passt in beide Richtungen. Halte das Niveau, indem du vor allem in den Panzern spielst, die dir liegen" +
       (vi.best.length ? ", zum Beispiel " + vi.best.map(tankLabel).join(" und ") : "") + ".";
     return { text: t, tip: tip };
   }
@@ -289,7 +292,7 @@
     var dT = damageTexts(m, b, vi, cl), wT = winTexts(m, b, vi), bT = battleTexts(m, b), sT = styleTexts(m, b, cl);
     [
       { title: "Schaden", value: ratio(m.damageRatio), vs: "Richtwert " + ratio(b.damageRatio), cls: cmp(m.damageRatio, b.damageRatio),
-        extra: fmt(m.dmgPerHit) + " pro Treffer · " + fmt(m.xp) + " EP/Gefecht", t: dT },
+        extra: fmt(m.damage) + " verursacht · " + fmt(m.damageReceived) + " erhalten pro Gefecht", t: dT },
       { title: "Siege", value: pct(m.winRate, 2), vs: "Richtwert " + pct(b.winRate), cls: cmp(m.winRate, b.winRate),
         extra: fmt(m.battles) + " Gefechte insgesamt", t: wT },
       { title: "Gefechte", value: m.battlesPerYear ? fmt(m.battlesPerYear) + "/Jahr" : fmt(m.battles), vs: m.battlesPerYear ? "Richtwert " + fmt(b.battlesPerYear) + "/Jahr" : "",
@@ -313,13 +316,15 @@
     var charts = el("div", "pcharts");
     var dc = card("", "Schaden");
     var kp = el("div", "kpis");
+    kp.appendChild(kpi("Verursacht pro Gefecht", fmt(m.damage), "Richtwert " + fmt(b.damage), "c-" + cmp(m.damage, b.damage)));
+    kp.appendChild(kpi("Erhalten pro Gefecht", fmt(m.damageReceived), "Richtwert " + fmt(b.damageReceived), "c-" + cmp(m.damageReceived, b.damageReceived, true)));
     kp.appendChild(kpi("Schadensverhältnis", ratio(m.damageRatio), "Richtwert " + ratio(b.damageRatio), "c-" + cmp(m.damageRatio, b.damageRatio)));
-    kp.appendChild(kpi("Schaden pro Gefecht", fmt(m.damage), "Richtwert " + fmt(b.damage), "c-" + cmp(m.damage, b.damage)));
     kp.appendChild(kpi("EP pro Gefecht", fmt(m.xp), "Richtwert " + fmt(b.xp), "c-" + cmp(m.xp, b.xp)));
     dc.appendChild(kp);
     var opts = [
       { key: "damageRatio", label: "Verhältnis", f: function (v) { return fmt(v, 3); } },
-      { key: "damage", label: "Schaden", f: function (v) { return fmt(v); } },
+      { key: "damage", label: "Verursacht", f: function (v) { return fmt(v); } },
+      { key: "damageReceived", label: "Erhalten", f: function (v) { return fmt(v); } },
       { key: "xp", label: "EP", f: function (v) { return fmt(v); } }
     ];
     var seg = el("div", "seg");
@@ -352,7 +357,7 @@
     container.appendChild(charts);
 
     // Spielstil-Balken
-    var sc = card("", "Spielstil im Detail");
+    var sc = card("", "Alle Werte im Detail");
     sc.appendChild(el("p", "muted small", "Die Mitte jedes Balkens ist der Server-Richtwert. Nach rechts (grün) bist du besser, nach links (rot) schlechter, ganz außen sind 50 % Abweichung."));
     function group(title, rows) {
       var g = el("div", "pgroup");
@@ -365,6 +370,11 @@
     }
     group("Aktivität", [
       m.battlesPerYear ? bar("Gefechte pro Jahr", m.battlesPerYear, b.battlesPerYear, fmt(m.battlesPerYear), fmt(b.battlesPerYear)) : null
+    ]);
+    group("Schaden", [
+      bar("Verursacht pro Gefecht", m.damage, b.damage, fmt(m.damage), fmt(b.damage)),
+      bar("Erhalten pro Gefecht", m.damageReceived, b.damageReceived, fmt(m.damageReceived), fmt(b.damageReceived), true),
+      bar("Schadensverhältnis", m.damageRatio, b.damageRatio, ratio(m.damageRatio), ratio(b.damageRatio))
     ]);
     group("Im Gefecht", [
       bar("Aufgeklärt pro Gefecht", m.spotted, b.spotted, fmt(m.spotted, 2), fmt(b.spotted, 2)),
@@ -388,7 +398,7 @@
     }
     sc.appendChild(el("p", "muted small pnote",
       "Richtwerte sind Näherungen für einen typischen aktiven Spieler, weil Wargaming keine Serverdurchschnitte veröffentlicht. " +
-      "Schaden und EP sind an deine Panzer angepasst (Richtwert ≈ " + fmt(Profile.BENCH.dmgPerHp * 100) + " % der HP deiner Panzer, gewichtet nach Gefechten). " +
+      "Schaden und EP sind an deine Panzer angepasst (verursacht ≈ " + fmt(Profile.BENCH.dmgPerHp * 100) + " % der HP deiner Panzer, gewichtet nach Gefechten; erhalten = verursacht geteilt durch das Richtwert-Verhältnis). " +
       "Rest-HP, Lebenszeit und Feuerrate werden aus deiner Panzerstatistik berechnet."));
     container.appendChild(sc);
   }

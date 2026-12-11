@@ -66,6 +66,7 @@
     var avgHp = agg && agg.hpBattles ? agg.hpSum / agg.hpBattles : null;
     b.damage = avgHp ? avgHp * BENCH.dmgPerHp : BENCH.dmgFallback;
     b.xp = b.damage * BENCH.xpPerDmg;
+    b.damageReceived = b.damage / BENCH.damageRatio;
     b.avgHp = avgHp;
     return b;
   }
@@ -82,6 +83,7 @@
       battles: battles,
       damageRatio: div(num(o.damage_dealt), num(o.damage_received)),
       damage: o.damage_dealt / battles,
+      damageReceived: num(o.damage_received) / battles,
       xp: num(o.xp) / battles,
       dmgPerHit: div(num(o.damage_dealt), num(o.hits)),
       winRate: num(o.wins) / battles,
@@ -128,6 +130,7 @@
       battles: b,
       damageRatio: div(s.damage_dealt, s.damage_received),
       damage: s.damage_dealt / b,
+      damageReceived: s.damage_received / b,
       xp: s.xp / b,
       winRate: s.wins / b,
       survival: s.survived_battles / b,
@@ -232,6 +235,7 @@
     function r(v, ref, lowerBetter) { if (v === null || v === undefined || !ref) return null; return lowerBetter ? ref / v : v / ref; }
     return {
       damage: r(m.damage, b.damage),
+      received: r(m.damageReceived, b.damageReceived, true),
       winRate: r(m.winRate, b.winRate),
       spotted: r(m.spotted, b.spotted),
       accuracy: r(m.accuracy, b.accuracy),
@@ -244,12 +248,13 @@
   }
 
   var AREA = {
-    damage: "Schaden", winRate: "Siegquote", spotted: "Aufklärung", accuracy: "Trefferquote",
+    damage: "Schaden verursacht", received: "Schaden erhalten", winRate: "Siegquote", spotted: "Aufklärung", accuracy: "Trefferquote",
     frags: "Abschüsse", survival: "Überleben", hpLeft: "Rest-HP", rof: "Feuerrate", shots: "Schüsse"
   };
 
   var AREA_TIP = {
     damage: "Such dir vor jedem Schuss eine Schwachstelle oder eine Flanke. Ein sauberer Durchschlag bringt mehr als drei Abpraller.",
+    received: "Du steckst viel ein. Zeig dem Gegner nur deine starke Panzerung oder bleib nach dem Schuss in Deckung, bis du wieder geladen hast.",
     winRate: "Achte mehr auf die Karte als auf den eigenen Schaden: Wo steht dein Team zu dünn? Dort hilfst du am meisten.",
     spotted: "Fahr am Anfang kurz an eine Ecke mit gutem Blick und zieh dich wieder zurück. Früh aufgeklärte Gegner gewinnen Gefechte.",
     accuracy: "Warte nach dem Bewegen einen Moment, bis das Zielkreuz klein ist. Lieber ein Schuss weniger, dafür ein Treffer mehr.",
