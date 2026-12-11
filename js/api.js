@@ -54,15 +54,23 @@
   WgApi.prototype.playerInfo = function (accountId) {
     return this.call("account/info", {
       account_id: accountId,
-      fields: "nickname,last_battle_time,statistics.all"
+      fields: "nickname,created_at,last_battle_time,statistics.all"
     }).then(function (data) { return data[accountId]; });
   };
 
   WgApi.prototype.tankStats = function (accountId) {
     return this.call("tanks/stats", {
       account_id: accountId,
-      fields: "tank_id,last_battle_time,all"
+      fields: "tank_id,last_battle_time,battle_life_time,mark_of_mastery,all"
     }).then(function (data) { return data[accountId] || []; });
+  };
+
+  /** Meisterschaftsabzeichen und andere Auszeichnungen (Anzahl je Abzeichen). */
+  WgApi.prototype.achievements = function (accountId) {
+    return this.call("account/achievements", {
+      account_id: accountId,
+      fields: "achievements"
+    }).then(function (data) { return (data[accountId] && data[accountId].achievements) || {}; });
   };
 
   /** Lädt Panzerinfos (Name, Stufe, HP) für bis zu 100 IDs pro Anfrage. */

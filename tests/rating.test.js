@@ -60,3 +60,20 @@ test("Keine Änderung, keine Runde", () => {
   const s = Tracker.toSnapshot([{ tank_id: 1, last_battle_time: 1, all: career }]);
   assert.strictEqual(Tracker.detect(s, [{ tank_id: 1, last_battle_time: 1, all: career }], {}, 0).records.length, 0);
 });
+
+test("Jede Runde bekommt einen Verbesserungshinweis", () => {
+  const ref = Rating.reference(career, 1600);
+  // schwache Runde: wenig Schaden, zerstört, viele Fehlschüsse
+  const bad = Rating.rate(Rating.diffStats(career, all({ battles: 101, wins: 50, losses: 51, damage_dealt: 150300,
+    damage_received: 121600, frags: 100, spotted: 100, survived_battles: 40, hits: 603, shots: 808, xp: 100500 })), ref, 1600);
+  const i1 = Rating.improve(bad, ref, "heavyTank");
+  assert.strictEqual(i1.type, "improve");
+  assert.ok(i1.text.length > 20);
+  // starke Runde: Sieg, überlebt, viel Schaden, gute Treffer
+  const good = Rating.rate(Rating.diffStats(career, all({ battles: 101, wins: 51, losses: 50, damage_dealt: 153500,
+    damage_received: 120300, frags: 103, spotted: 102, survived_battles: 41, hits: 608, shots: 808, xp: 102000 })), ref, 1600);
+  const i2 = Rating.improve(good, ref, "mediumTank");
+  assert.strictEqual(i2.type, "polish");
+  // ohne Klasse trotzdem ein Hinweis
+  assert.ok(Rating.improve(bad, ref, undefined).text);
+});

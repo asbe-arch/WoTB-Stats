@@ -3,7 +3,7 @@
   "use strict";
 
   var STORE_KEY = "wotb-stats-v2";
-  var POLL_MS = 60 * 1000;
+  var POLL_MS = 20 * 1000; // automatische Prüfung, immer aktiv
   var CONFIG = window.WOTB_CONFIG || {};
 
   var TYPE_LABEL = { lightTank: "Leichter Panzer", mediumTank: "Mittlerer Panzer", heavyTank: "Schwerer Panzer", "AT-SPG": "Jagdpanzer" };
@@ -38,7 +38,7 @@
   function playerKey(realm, accountId) { return STORE_KEY + ":player:" + realm + ":" + accountId; }
 
   function emptyState(player, realm) {
-    return { player: player, realm: realm, snapshot: null, records: [], sessionStart: Date.now(), vehicles: global.vehicles };
+    return { player: player, realm: realm, snapshot: null, records: [], history: [], sessionStart: Date.now(), vehicles: global.vehicles };
   }
 
   function loadPlayer(player, realm) {
@@ -106,7 +106,6 @@
 
   function openPlayer(nick, realm) {
     setAuto(false);
-    $("#auto").checked = false;
     api = new WgApi(appId(), realm);
     status("Suche Spieler „" + nick + "“ …");
     return api.findPlayer(nick).then(function (p) {
@@ -138,10 +137,14 @@
     status("Lade Daten von Wargaming …");
     var accountId = state.player.account_id;
     var info, tanks;
-    return Promise.all([api.playerInfo(accountId), api.tankStats(accountId)]).then(function (res) {
+    // Abzeichen sind nur für das Profil nötig; ein Fehler dort soll den Rest nicht aufhalten.
+    var ach = api.achievements ? api.achievements(accountId).catch(function () { return null; }) : Promise.resolve(null);
+    return Promise.all([api.playerInfo(accountId), api.tankStats(accountId), ach]).then(function (res) {
       info = res[0];
       tanks = res[1];
       state.player.overall = info && info.statistics ? info.statistics.all : null;
+      state.player.createdAt = info && info.created_at || state.player.createdAt || null;
+      if (res[2]) state.player.achievements = res[2];
       var missing = tanks.map(function (t) { return t.tank_id; }).filter(function (id) { return !state.vehicles[id]; });
       return missing.length ? api.vehicles(missing) : {};
     }).then(function (newVehicles) {
@@ -154,6 +157,10 @@
       var fresh = result.records.filter(function (r) { return !known[r.id]; });
       state.records = fresh.concat(state.records).slice(0, 500);
       state.lastCheck = Date.now();
+      if (state.player.overall) {
+        if (state.demo && !state.history.length && api.fakeHistory) state.history = api.fakeHistory(state.player.overall, Date.now());
+        state.history = Profile.addHistory(state.history, Profile.historyEntry(state.player.overall, state.player.achievements, Date.now()));
+      }
       save();
       render();
       if (!hadSnapshot) status("Startpunkt gespeichert. Spiel jetzt ein paar Runden, die App erkennt sie automatisch.");
@@ -176,7 +183,8 @@
 
   function setAuto(on) {
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = on ? setInterval(function () { check(false); }, state.demo ? 8000 : POLL_MS) : null;
+    // Im Hintergrund-Tab wird nicht abgefragt, beim Zurückkehren sofort geprüft (siehe init).
+    pollTimer = on ? setInterval(function () { if (!document.hidden) check(false); }, POLL_MS) : null;
   }
 
   function showSettings() {
@@ -188,7 +196,6 @@
     $("#nickname").focus();
     renderRecent();
     setAuto(false);
-    $("#auto").checked = false;
     status("");
   }
 
@@ -207,13 +214,14 @@
   function showMain() {
     $("#setup").hidden = true;
     $("#main").hidden = false;
+    setAuto(true);
     render();
   }
 
   // ---------- Darstellung ----------
   function render() {
     $("#playerName").textContent = state.player ? state.player.nickname + (state.demo ? " (Demo)" : " · " + state.realm.toUpperCase()) : "";
-    renderOverall();
+    renderProfile();
     var sessionRecs = state.records.filter(function (r) { return r.detectedAt >= state.sessionStart; });
     renderSession(sessionRecs);
     renderList($("#sessionList"), sessionRecs, "Noch keine Runden in dieser Session.");
@@ -223,15 +231,21 @@
     $("#lastCheck").textContent = state.lastCheck ? "Zuletzt geprüft: " + timeStr(state.lastCheck) : "";
   }
 
-  function renderOverall() {
-    var box = $("#overall");
-    box.innerHTML = "";
+  /** Panzerliste aus dem gespeicherten Snapshot (für Profilwerte wie Lebenszeit und Rest-HP). */
+  function tankList() {
+    var snap = state.snapshot || {};
+    return Object.keys(snap).map(function (id) {
+      return { tank_id: Number(id), all: snap[id].all, battle_life_time: snap[id].battle_life_time };
+    });
+  }
+
+  function renderProfile() {
+    var box = $("#profile");
     var o = state.player && state.player.overall;
-    var a = Rating.averages(o);
-    if (!a) return;
-    [["Gefechte", fmt(a.battles)], ["Siegquote", pct(a.winRate)], ["Ø Schaden", fmt(a.damage)],
-     ["Ø Abschüsse", fmt(a.frags, 2)], ["Überlebensrate", pct(a.survival)], ["Trefferquote", pct(a.hitRate)]
-    ].forEach(function (kv) { box.appendChild(stat(kv[0], kv[1])); });
+    var tanks = tankList();
+    var metrics = o ? Profile.metrics(o, tanks, state.vehicles, state.player.achievements, state.player.createdAt, Date.now()) : null;
+    if (!metrics) { box.innerHTML = ""; return; }
+    ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles });
   }
 
   function stat(label, value, cls) {
@@ -264,7 +278,8 @@
     var grid = el("div", "stats");
     grid.appendChild(stat("Runden", fmt(s.battles)));
     grid.appendChild(stat("Siegquote", pct(s.avg.winRate)));
-    grid.appendChild(stat("Ø Schaden", fmt(s.avg.damage)));
+    grid.appendChild(stat("Ø verursacht", fmt(s.avg.damage)));
+    grid.appendChild(stat("Ø erhalten", fmt(s.avg.damageReceived)));
     grid.appendChild(stat("Ø Abschüsse", fmt(s.avg.frags, 2)));
     grid.appendChild(stat("Überlebt", pct(s.avg.survival)));
     grid.appendChild(stat("Trefferquote", pct(s.avg.hitRate)));
@@ -272,7 +287,7 @@
     box.appendChild(info);
   }
 
-  var PART_LABEL = { damage: "Schaden", frags: "Abschüsse", spotted: "Aufklärung", hitRate: "Treffer", win: "Sieg", survival: "Überleben" };
+  var PART_LABEL = { damage: "Verursacht", received: "Erhalten", frags: "Abschüsse", spotted: "Aufklärung", hitRate: "Treffer", win: "Sieg", survival: "Überleben" };
 
   function renderList(container, recs, emptyText) {
     container.innerHTML = "";
@@ -309,8 +324,8 @@
 
     var x = res.values;
     var grid = el("div", "stats compact");
-    grid.appendChild(stat("Schaden", fmt(x.damage)));
-    grid.appendChild(stat("Erhalten", fmt(x.damageReceived)));
+    grid.appendChild(stat("Schaden verursacht", fmt(x.damage)));
+    grid.appendChild(stat("Schaden erhalten", fmt(x.damageReceived)));
     grid.appendChild(stat("Abschüsse", fmt(x.frags, r.battles > 1 ? 1 : 0)));
     grid.appendChild(stat("Aufgeklärt", fmt(x.spotted, r.battles > 1 ? 1 : 0)));
     grid.appendChild(stat("Treffer", x.hitRate === null ? "–" : pct(x.hitRate)));
@@ -325,6 +340,7 @@
       row.appendChild(el("span", "bar-label", PART_LABEL[k]));
       var track = el("div", "bar-track");
       var fill = el("div", "bar-fill");
+      if (res.parts[k] === undefined) return; // ältere gespeicherte Runden
       var val = Math.round(res.parts[k] * 100);
       fill.style.width = val + "%";
       fill.className = "bar-fill " + (val >= 60 ? "hi" : val >= 40 ? "mid" : "lo");
@@ -334,14 +350,25 @@
     });
     c.appendChild(bars);
 
+    var imp = Rating.improve(res, r.ref, v.type);
+    if (imp) {
+      var ib = el("div", "improve " + imp.type);
+      ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "Feinschliff" : "Das hätte besser laufen können"));
+      ib.appendChild(el("div", null, imp.text));
+      c.appendChild(ib);
+    }
     if (res.feedback.length) {
       var ul = el("ul", "tips");
-      res.feedback.forEach(function (t) { ul.appendChild(el("li", "tip " + t.type, t.text)); });
+      res.feedback.forEach(function (t) {
+        if (imp && imp.key && (t.key === imp.key || (imp.key === "died" && t.key === "damage"))) return; // steht schon im Hinweis
+        ul.appendChild(el("li", "tip " + t.type, t.text));
+      });
       c.appendChild(ul);
     }
     var refText = r.ref.source === "career"
       ? "Maßstab: dein Schnitt aus " + fmt(r.ref.battles) + " Gefechten auf diesem Panzer (Ø " + fmt(r.ref.damage) + " Schaden)."
       : "Maßstab: HP des Panzers (" + fmt(r.ref.damage) + "), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte damit hast.";
+    if (r.ref.source === "career" && r.ref.damageReceived) refText = refText.replace(" Schaden).", " verursacht, Ø " + fmt(r.ref.damageReceived) + " erhalten).");
     c.appendChild(el("div", "ref muted", refText));
     return c;
   }
@@ -359,7 +386,9 @@
     $("#btnCheck").addEventListener("click", function () { check(false); });
     $("#btnSession").addEventListener("click", newSession);
     $("#btnSettings").addEventListener("click", showSettings);
-    $("#auto").addEventListener("change", function (e) { setAuto(e.target.checked); });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && pollTimer) check(false);
+    });
 
     // Link wie ?spieler=Name&server=eu öffnet direkt einen Spieler
     var q = new URLSearchParams(location.search);
