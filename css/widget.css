@@ -30,7 +30,7 @@ body {
 .no-bg .value, .no-bg .label {
   text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.8);
 }
-.stats { display: grid; grid-template-columns: repeat(4, auto); gap: 28px; }
+.stats { display: grid; grid-template-columns: repeat(5, auto); gap: 28px; }
 .stat { text-align: center; }
 .vertical .stats { grid-template-columns: 1fr; gap: 8px; }
 .vertical .stat { text-align: left; display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
@@ -51,4 +51,5 @@ body {
 /* Schmale Bildschirme (Handy): Werte 2 × 2 statt abgeschnitten in einer Zeile */
 @media (max-width: 420px) {
   body:not(.vertical) .stats { grid-template-columns: repeat(2, auto); gap: 14px 28px; }
+  body:not(.vertical) .stat:last-child { grid-column: 1 / -1; }
 }
