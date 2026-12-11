@@ -48,7 +48,7 @@ Eine Wargaming Application-ID (Typ „Mobile“) ist in `index.html` hinterlegt 
 
 ## Stream-Widget für OBS
 
-Eine eigene Seite `widget.html` zeigt Battles, Winrate, Damage AVG und Damage Ratio der aktuellen Session (seit Streambeginn) mit durchsichtigem Hintergrund, passend als Browserquelle in OBS. Aktualisiert sich alle 20 Sekunden.
+Eine eigene Seite `widget.html` zeigt Battles, Winrate, Damage AVG und Damage Ratio der aktuellen Session (seit Streambeginn), passend als Browserquelle in OBS. Aktualisiert sich alle 10 Sekunden.
 
 Link: `https://asbe-arch.github.io/WoTB-Stats/widget.html?spieler=Name&server=eu`. In der App öffnen die Knöpfe „Stream-Widget öffnen“ und „Widget-Link kopieren“ den Link für den gewählten Spieler.
 
@@ -61,7 +61,7 @@ Link: `https://asbe-arch.github.io/WoTB-Stats/widget.html?spieler=Name&server=eu
 | `neu=1` | Session beim Laden auf 0 setzen |
 | `demo=1` | Testdaten ohne Wargaming-Verbindung |
 
-Die Session beginnt automatisch neu, wenn das Widget 3 Stunden lang nicht offen war.
+Zurücksetzen: Maus über das Widget, dann erscheint oben rechts „Zurücksetzen“ (in OBS: Quelle rechtsklicken → „Interagieren“). Außerdem beginnt die Session automatisch neu, wenn das Widget 3 Stunden lang nicht offen war.
 
 ## Starten
 

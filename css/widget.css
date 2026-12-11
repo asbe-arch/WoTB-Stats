@@ -1,7 +1,7 @@
 /* Stream-Widget für OBS: durchsichtiger Hintergrund, gut lesbar über dem Spielbild */
 :root {
-  --panel: rgba(14, 22, 39, .82);
-  --line: rgba(91, 157, 255, .35);
+  --panel: #0e1627; /* gleiche Hintergrundfarbe wie die App */
+  --line: #26344f;
   --text: #f1f5fc;
   --muted: #a9b6cc;
   --accent: #5b9dff;
@@ -16,6 +16,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .widget {
+  position: relative;
   display: inline-block;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -35,3 +36,12 @@ body {
 .value.flash { animation: flash 1.6s ease-out; }
 @keyframes flash { 0% { color: var(--accent); } 100% { color: var(--text); } }
 .error { margin-top: 8px; font-size: 13px; color: var(--bad); }
+/* Zurücksetzen: nur sichtbar, wenn die Maus über dem Widget ist (in OBS über "Interagieren") */
+.reset {
+  position: absolute; top: 6px; right: 6px;
+  font: inherit; font-size: 12px; color: var(--text);
+  background: #22304d; border: 1px solid var(--line); border-radius: 6px;
+  padding: 2px 8px; cursor: pointer; opacity: 0; transition: opacity .2s;
+}
+.widget:hover .reset, .reset:focus { opacity: 1; }
+.reset:hover { border-color: var(--accent); }
