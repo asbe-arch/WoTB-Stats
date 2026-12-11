@@ -3,7 +3,7 @@
   "use strict";
 
   var STORE_KEY = "wotb-stats-v2";
-  var POLL_MS = 20 * 1000; // automatische Prüfung, immer aktiv
+  var POLL_MS = 10 * 1000; // automatische Prüfung, immer aktiv
   var CONFIG = window.WOTB_CONFIG || {};
 
   var TYPE_LABEL = { lightTank: "Leichter Panzer", mediumTank: "Mittlerer Panzer", heavyTank: "Schwerer Panzer", "AT-SPG": "Jagdpanzer" };
