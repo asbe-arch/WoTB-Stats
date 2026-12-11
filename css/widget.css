@@ -47,3 +47,7 @@ body {
 }
 .widget:hover .reset, .reset:focus { opacity: 1; }
 .reset:hover { border-color: var(--accent); }
+/* Schmale Bildschirme (Handy): Werte 2 × 2 statt abgeschnitten in einer Zeile */
+@media (max-width: 420px) {
+  body:not(.vertical) .stats { grid-template-columns: repeat(2, auto); gap: 14px 28px; }
+}
