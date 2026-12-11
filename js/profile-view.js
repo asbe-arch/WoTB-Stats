@@ -54,6 +54,13 @@
 
   function narrow() { return window.innerWidth <= 560; }
 
+  /** Antippen und mit dem Finger seitlich ziehen zeigt die Werte wie Überfahren mit der Maus. */
+  function bindTouch(hit, move) {
+    function t(e) { if (e.touches && e.touches[0]) move(e.touches[0]); }
+    hit.addEventListener("touchstart", t, { passive: true });
+    hit.addEventListener("touchmove", t, { passive: true });
+  }
+
   /** Liniendiagramm mit Fadenkreuz und Tooltip beim Überfahren. */
   function lineChart(points, format, emptyText, xfmt) {
     xfmt = xfmt || dateStr;
@@ -62,8 +69,9 @@
       wrap.appendChild(el("p", "chart-empty muted", emptyText || "Hier erscheint ab morgen eine Kurve, wie sich deine Werte über die Tage entwickeln. Die App speichert dafür bei jedem Besuch einen Stand pro Tag."));
       return wrap;
     }
-    // Auf dem Handy schmaler zeichnen, damit die Beschriftung nicht winzig wird
-    var W = narrow() ? 340 : 460, H = 170, L = 50, R = 12, T = 12, B = 26;
+    // Auf dem Handy schmaler, aber höher zeichnen: gleiche Beschriftung wie am PC, gut lesbar
+    var nw = narrow();
+    var W = nw ? 340 : 460, H = nw ? 230 : 170, L = 50, R = nw ? 30 : 12, T = 12, B = 26;
     var xs = points.map(function (p) { return p.t; });
     var ys = points.map(function (p) { return p.v; });
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
@@ -83,10 +91,10 @@
       tl.textContent = format(gv);
       s.appendChild(tl);
     }
-    var ticks = Math.min(narrow() ? 4 : 5, points.length);
+    var ticks = Math.min(5, points.length);
     for (var j = 0; j < ticks; j++) {
       var tt = x0 + (x1 - x0) * j / (ticks - 1);
-      var xl = svg("text", { x: X(tt), y: H - 6, class: "axis", "text-anchor": j === 0 ? "start" : j === ticks - 1 ? "end" : "middle" });
+      var xl = svg("text", { x: X(tt), y: H - 6, class: "axis", "text-anchor": nw ? "middle" : j === 0 ? "start" : j === ticks - 1 ? "end" : "middle" });
       xl.textContent = xfmt(Math.round(tt));
       s.appendChild(xl);
     }
@@ -124,7 +132,7 @@
     }
     function leave() { cross.setAttribute("visibility", "hidden"); hdot.setAttribute("visibility", "hidden"); tip.hidden = true; }
     hit.addEventListener("mousemove", move);
-    hit.addEventListener("touchstart", function (e) { move(e.touches[0]); }, { passive: true });
+    bindTouch(hit, move);
     hit.addEventListener("mouseleave", leave);
     return wrap;
   }
@@ -135,12 +143,12 @@
    */
   function roundsChart(rounds, key, format) {
     var wrap = el("div", "chart");
-    var W = narrow() ? 340 : 460, H = 180, L = 50, R = 10, T = 12, B = 26;
+    var W = narrow() ? 340 : 460, H = narrow() ? 240 : 180, L = 50, R = 10, T = 12, B = 26;
     var vals = rounds.map(function (p) { return p[key]; });
     var max = Math.max.apply(null, vals.concat([1])) * 1.1;
     var n = rounds.length;
     var slot = (W - L - R) / n;
-    var bw = Math.max(2, slot - 2);
+    var bw = Math.max(2, slot - (narrow() ? 1 : 2));
     function X(i) { return L + i * slot + (slot - bw) / 2; }
     function Y(v) { return T + (1 - v / max) * (H - T - B); }
     var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "chart-svg", role: "img" });
@@ -190,7 +198,7 @@
     }
     function leave() { bars.forEach(function (b) { b.classList.remove("dim"); }); tip.hidden = true; }
     hit.addEventListener("mousemove", move);
-    hit.addEventListener("touchstart", function (e) { move(e.touches[0]); }, { passive: true });
+    bindTouch(hit, move);
     hit.addEventListener("mouseleave", leave);
     var legend = el("div", "legend muted small");
     var hasMixed = rounds.some(function (p) { return p.winRate > 0.01 && p.winRate < 0.99; });
