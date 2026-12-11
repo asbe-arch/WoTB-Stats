@@ -218,6 +218,29 @@
     render();
   }
 
+  // ---------- Stream-Widget ----------
+  function widgetUrl() {
+    var u = new URL("widget.html", location.href);
+    u.search = "";
+    u.hash = "";
+    if (state.demo) u.searchParams.set("demo", "1");
+    else {
+      u.searchParams.set("spieler", state.player.nickname);
+      u.searchParams.set("server", state.realm);
+    }
+    return u.toString();
+  }
+
+  function copyWidgetLink() {
+    var url = widgetUrl();
+    var done = function () { status("Widget-Link kopiert. In OBS als Browserquelle einfügen."); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt("Widget-Link:", url); });
+    } else {
+      window.prompt("Widget-Link:", url);
+    }
+  }
+
   // ---------- Darstellung ----------
   function render() {
     $("#playerName").textContent = state.player ? state.player.nickname + (state.demo ? " (Demo)" : " · " + state.realm.toUpperCase()) : "";
@@ -386,6 +409,8 @@
     $("#btnCheck").addEventListener("click", function () { check(false); });
     $("#btnSession").addEventListener("click", newSession);
     $("#btnSettings").addEventListener("click", showSettings);
+    $("#btnWidget").addEventListener("click", function () { window.open(widgetUrl(), "_blank", "noopener"); });
+    $("#btnWidgetCopy").addEventListener("click", copyWidgetLink);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && pollTimer) check(false);
     });
