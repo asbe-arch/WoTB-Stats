@@ -158,7 +158,7 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .psum-vs { font-size: .78rem; font-weight: 500; color: var(--muted); }
 .psum-extra { font-size: .8rem; margin-top: .15rem; }
 .ptip { font-size: .85rem; background: var(--soft); border-left: 3px solid var(--good); border-radius: 8px; padding: .55rem .7rem; }
-.ptip::before { content: "Tipp: "; font-weight: 700; color: var(--good); }
+.ptip::before { content: "Deine Aufgabe"; display: block; margin-bottom: .1rem; font-weight: 700; color: var(--good); }
 
 .pcharts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
 .kpis { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-bottom: .6rem; }

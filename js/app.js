@@ -376,14 +376,15 @@
     var imp = Rating.improve(res, r.ref, v.type);
     if (imp) {
       var ib = el("div", "improve " + imp.type);
-      ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "Feinschliff" : "Das hätte besser laufen können"));
+      ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "Nächstes Mal" : "Das musst du besser machen"));
       ib.appendChild(el("div", null, imp.text));
       c.appendChild(ib);
     }
     if (res.feedback.length) {
       var ul = el("ul", "tips");
       res.feedback.forEach(function (t) {
-        if (imp && imp.key && (t.key === imp.key || (imp.key === "died" && t.key === "damage"))) return; // steht schon im Hinweis
+        var ks = (imp && imp.keys) || [];
+        if (t.key && (ks.indexOf(t.key) >= 0 || (ks.indexOf("died") >= 0 && t.key === "damage"))) return; // steht schon im Hinweis
         ul.appendChild(el("li", "tip " + t.type, t.text));
       });
       c.appendChild(ul);

@@ -146,7 +146,7 @@
     var dRatio = dmg / ref.damage;
     if (dRatio >= 1.3) tips.push({ type: "good", text: "Schaden " + pct(dRatio - 1) + " % über " + refName + "." });
     else if (dRatio <= 0.7) tips.push({ type: "bad", key: "damage", text: "Schaden " + pct(1 - dRatio) + " % unter " + refName + "." });
-    else tips.push({ type: "neutral", text: "Schaden im Bereich von " + refName + "." });
+    else tips.push({ type: "neutral", text: "Schaden im Bereich von " + refName + ", nicht darüber." });
 
     if (ref.damageReceived && received !== undefined) {
       var rRatio = received / ref.damageReceived;
@@ -164,54 +164,59 @@
   }
 
   // Klassen-Zusatz für Hinweise
+  // Klassen-Anweisungen für Hinweise
   var TYPE_HINT = {
-    heavyTank: { cover: "Zeig dem Gegner nur deine Frontpanzerung, schräg angewinkelt.", dmg: "Als Schwerer gehörst du an die wichtigste Front, nicht ganz nach hinten." },
-    mediumTank: { cover: "Nutz deine Beweglichkeit: schießen, zurückziehen, Position wechseln.", dmg: "Such die offene Flanke und schieß auf Gegner, die gerade mit anderen kämpfen." },
-    lightTank: { cover: "Bleib in Bewegung und weg von der Frontlinie, sonst bist du schnell weg.", dmg: "Klär zuerst auf und schieß dann auf Gegner, die dich nicht sehen." },
-    "AT-SPG": { cover: "Bleib in der zweiten Reihe hinter Deckung, dein Panzer verträgt wenig.", dmg: "Such dir früh eine Position mit langer Schusslinie auf die Hauptroute der Gegner." }
+    heavyTank: { cover: "Zeig nur die Front, schräg angewinkelt, und nie die Seite.", dmg: "Fahr an die wichtigste Front und halte sie. Ein Schwerer hinten im Team ist verschenkt." },
+    mediumTank: { cover: "Schieß, zieh dich zurück und wechsle die Position. Bleib nie zweimal an derselben Stelle stehen.", dmg: "Geh auf die Flanke und schieß Gegnern in die Seite, die gerade mit deinem Team kämpfen." },
+    lightTank: { cover: "Bleib in Bewegung und halte Abstand zur Front. Stehenbleiben heißt sterben.", dmg: "Klär zuerst auf, dann schieß auf Gegner, die dich nicht sehen." },
+    "AT-SPG": { cover: "Bleib in der zweiten Reihe hinter Deckung. Zeig dich nur zum Schießen.", dmg: "Bezieh in der ersten Minute eine Position mit langer Schusslinie auf die Hauptroute und bleib dort." }
   };
 
   function n0(x) { return Math.round(x).toLocaleString("de-DE"); }
 
   /**
-   * Ein konkreter Hinweis, was in dieser Runde besser gegangen wäre.
+   * Konkrete Anweisungen, was in dieser Runde besser laufen muss (bis zu zwei).
    * Arbeitet nur mit gespeicherten Werten, funktioniert also auch für ältere Runden.
    */
   function improve(result, ref, tankType) {
     if (!result) return null;
     var v = result.values, p = result.parts, n = result.battles;
-    var hint = TYPE_HINT[tankType] || { cover: "Nach jedem Schuss zurück in Deckung, bis du wieder geladen hast.", dmg: "Schieß auf Schwachstellen statt auf die stärkste Panzerung." };
+    var hint = TYPE_HINT[tankType] || { cover: "Fahr nach jedem Schuss zurück in Deckung, bis du wieder geladen hast.", dmg: "Schieß auf Schwachstellen, nie auf die stärkste Panzerung." };
     var cands = [];
     var many = n > 1;
     var died = v.survival < 0.5;
+    var per = many ? " pro Runde" : "";
     function add(key, gap, text) { cands.push({ key: key, gap: gap, text: text }); }
 
     if (p.damage < 0.45) {
-      add("damage", 0.5 - p.damage, "Zu wenig Schaden: " + n0(v.damage) + " statt sonst etwa " + n0(ref.damage) + (many ? " pro Runde" : "") + ". " + hint.dmg);
+      add("damage", 0.5 - p.damage, "Zu wenig Schaden: " + n0(v.damage) + per + ", dein Ziel auf diesem Panzer sind mindestens " + n0(ref.damage) + ". " + hint.dmg);
     }
     if (p.received !== undefined && p.received < 0.4 && ref.damageReceived) {
-      add("received", 0.5 - p.received, "Viel eingesteckt: " + n0(v.damageReceived) + " Schaden erhalten, sonst etwa " + n0(ref.damageReceived) + ". " + hint.cover);
+      add("received", 0.5 - p.received, "Zu viel eingesteckt: " + n0(v.damageReceived) + per + " statt höchstens " + n0(ref.damageReceived) + ". " + hint.cover);
     }
     if (v.hitRate !== null && v.hitRate !== undefined && ref.hitRate && v.hitRate < ref.hitRate - 0.08) {
-      add("hitRate", (ref.hitRate - v.hitRate) * 2, "Viele Fehlschüsse: nur " + Math.round(v.hitRate * 100) + " % getroffen (sonst " + Math.round(ref.hitRate * 100) + " %). Warte, bis das Zielkreuz klein ist, bevor du schießt.");
+      add("hitRate", (ref.hitRate - v.hitRate) * 2, "Zu viele Fehlschüsse: " + Math.round(v.hitRate * 100) + " % getroffen, Ziel " + Math.round(ref.hitRate * 100) + " %. Schieß nie aus der Fahrt, warte, bis das Zielkreuz ganz klein ist.");
     }
     if (died && p.damage < 0.5) {
-      add("died", 0.3 + (0.5 - p.damage), (many ? "Oft zerstört worden, bevor du deinen Schaden machen konntest. " : "Du wurdest zerstört, bevor du deinen üblichen Schaden machen konntest. ") + "Geh am Anfang nicht zu weit nach vorne und such dir erst eine sichere Position.");
+      add("died", 0.3 + (0.5 - p.damage), (many ? "Zu oft früh zerstört, " : "Zu früh zerstört, ") + "bevor du deinen Schaden gemacht hast. Geh in den ersten 2 Minuten nie als Erster um eine Ecke und bezieh erst eine sichere Position.");
     } else if (died && !many) {
-      add("died", 0.12, "Du hast guten Schaden gemacht, wurdest aber zerstört. Mit deinen restlichen HP hättest du am Ende noch mehr bewirken können: lieber kurz zurückziehen als den letzten Tausch erzwingen.");
+      add("died", 0.12, "Du wurdest zerstört, obwohl dein Schaden stimmte. Zieh dich unter 30 % HP zurück und erzwinge keinen letzten Tausch: Am Ende entscheiden deine HP das Gefecht.");
     }
     if (ref.spotted && v.spotted < ref.spotted * 0.5 && (tankType === "lightTank" || tankType === "mediumTank")) {
-      add("spotted", 0.2, "Kaum aufgeklärt (" + (many ? v.spotted.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : Math.round(v.spotted)) + "). Gerade in deinem Panzer hilft es dem Team viel, früh Gegner sichtbar zu machen.");
+      add("spotted", 0.2, "Zu wenig aufgeklärt (" + (many ? v.spotted.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : Math.round(v.spotted)) + ", Ziel mindestens " + Math.max(1, Math.round(ref.spotted)) + "). Fahr in den ersten 30 Sekunden an eine Ecke mit Blick auf die Gegnerrouten.");
     }
     if (ref.frags && v.frags < ref.frags * 0.4 && p.damage >= 0.45) {
-      add("frags", 0.1, "Guter Schaden, aber kaum Abschüsse. Schieß bevorzugt auf angeschlagene Gegner, damit sie nicht weiter auf dein Team feuern.");
+      add("frags", 0.1, "Schaden ohne Abschüsse bringt wenig. Schieß immer zuerst auf den Gegner mit den wenigsten HP in Reichweite.");
     }
     cands.sort(function (a, b) { return b.gap - a.gap; });
-    if (cands.length) return { type: "improve", key: cands[0].key, text: cands[0].text };
-    if (v.winRate < 0.5) {
-      return { type: "improve", text: "Deine Werte waren gut, die Runde ging trotzdem verloren. Schau öfter auf die Minikarte: Wo bricht dein Team ein, und kannst du dort rechtzeitig helfen oder die Basis verteidigen?" };
+    if (cands.length) {
+      var text = cands[0].text + (cands[1] ? " Außerdem: " + cands[1].text : "");
+      return { type: "improve", key: cands[0].key, keys: cands.slice(0, 2).map(function (c) { return c.key; }), text: text };
     }
-    return { type: "polish", text: "Starke Runde, kaum etwas zu verbessern. Für noch mehr: " + (p.damage < 0.6 ? hint.dmg : hint.cover) };
+    if (v.winRate < 0.5) {
+      return { type: "improve", keys: [], text: "Deine Werte reichen, aber die Runde ging verloren. Schau alle 10 Sekunden auf die Minikarte und fahr rechtzeitig dorthin, wo dein Team einbricht, oder verteidige die Basis." };
+    }
+    return { type: "polish", keys: [], text: "Nächstes Mal mehr: Ziel sind " + n0(Math.max(v.damage, ref.damage) * 1.1) + " Schaden. " + (p.damage < 0.6 ? hint.dmg : hint.cover) };
   }
 
   var api = {

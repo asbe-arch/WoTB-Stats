@@ -242,57 +242,87 @@
 
   // ---------- Textbausteine ----------
 
-  function damageTexts(m, b, vi, cl) {
-    var t = "Pro Gefecht verursachst du " + fmt(m.damage) + " Schaden (Richtwert für deine Panzer etwa " + fmt(b.damage) +
-      ") und erhältst " + fmt(m.damageReceived) + " (Richtwert etwa " + fmt(b.damageReceived) + "). " +
-      "Daraus ergibt sich dein Schadensverhältnis von " + ratio(m.damageRatio) + ", der Richtwert liegt bei " + ratio(b.damageRatio) + ".";
+  /** Zielwert: unter dem Richtwert → Richtwert, sonst 5 % besser als jetzt. */
+  function target(v, ref, lowerBetter) {
+    if (v === null || v === undefined || !ref) return null;
+    if (lowerBetter) return v > ref ? ref : v / 1.05;
+    return v < ref ? ref : v * 1.05;
+  }
+
+  function damageTexts(m, b, vi) {
+    var t = "Du verursachst " + fmt(m.damage) + " Schaden pro Gefecht (Richtwert " + fmt(b.damage) + ") und erhältst " +
+      fmt(m.damageReceived) + " (Richtwert " + fmt(b.damageReceived) + "). Schadensverhältnis " + ratio(m.damageRatio) + " bei Richtwert " + ratio(b.damageRatio) + ".";
     var dealtC = cmp(m.damage, b.damage), recC = cmp(m.damageReceived, b.damageReceived, true);
     var tip;
-    if (dealtC === "lo" && recC === "lo") tip = "Du machst wenig Schaden und steckst dabei viel ein. Bleib länger in Deckung und schieß erst, wenn du sicher triffst.";
-    else if (dealtC === "lo") tip = Profile.AREA_TIP.damage;
-    else if (recC === "lo") tip = Profile.AREA_TIP.received;
-    else if (cmp(m.accuracy, b.accuracy) === "lo") tip = Profile.AREA_TIP.accuracy;
-    else tip = "Dein Schaden passt in beide Richtungen. Halte das Niveau, indem du vor allem in den Panzern spielst, die dir liegen" +
-      (vi.best.length ? ", zum Beispiel " + vi.best.map(tankLabel).join(" und ") : "") + ".";
+    if (dealtC === "lo" && recC === "lo") {
+      t += " Du machst zu wenig und steckst zu viel ein.";
+      tip = "Ziel: " + fmt(target(m.damage, b.damage)) + " verursacht und höchstens " + fmt(target(m.damageReceived, b.damageReceived, true)) + " erhalten. " +
+        "Bleib in Deckung, bis du sicher triffst, schieß und zieh dich sofort zurück.";
+    } else if (dealtC === "lo") {
+      t += " Dein Schaden ist zu niedrig.";
+      tip = "Ziel: mindestens " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. " + Profile.AREA_TIP.damage;
+    } else if (recC === "lo") {
+      t += " Du steckst zu viel ein.";
+      tip = "Ziel: höchstens " + fmt(target(m.damageReceived, b.damageReceived, true)) + " erhalten pro Gefecht. " + Profile.AREA_TIP.received;
+    } else if (cmp(m.accuracy, b.accuracy) === "lo") {
+      tip = "Ziel: Trefferquote " + pct(target(m.accuracy, b.accuracy), 0) + ". " + Profile.AREA_TIP.accuracy;
+    } else {
+      tip = "Nächstes Ziel: " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. Spiel die nächsten 50 Gefechte vor allem " +
+        (vi.best.length ? vi.best.map(tankLabel).join(" und ") : "deine stärksten Panzer") + " und schieß jede Nachladung ab.";
+    }
     return { text: t, tip: tip };
   }
 
   function winTexts(m, b, vi) {
-    var t = "Deine Siegquote liegt bei " + pct(m.winRate) + ", " + word(m.winRate, b.winRate) + " dem Richtwert von " + pct(b.winRate) + ".";
+    var t = "Siegquote " + pct(m.winRate) + ", Richtwert " + pct(b.winRate) + ".";
     var tiers = vi.tiers.slice().sort(function (x, y) { return y.winRate - x.winRate; });
     var tip;
     if (tiers.length >= 2) {
       var top = tiers[0], low = tiers[tiers.length - 1];
-      t += " Am besten läuft es auf Stufe " + ROMAN[top.tier] + " (" + pct(top.winRate) + "), am schwächsten auf Stufe " + ROMAN[low.tier] + " (" + pct(low.winRate) + ").";
+      t += " Stärkste Stufe " + ROMAN[top.tier] + " (" + pct(top.winRate) + "), schwächste Stufe " + ROMAN[low.tier] + " (" + pct(low.winRate) + ").";
       tip = low.winRate < 0.5
-        ? "Auf Stufe " + ROMAN[low.tier] + " verlierst du öfter als du gewinnst. Wenn du eine Siegesserie willst, spiel Stufe " + ROMAN[top.tier] + ". Auf Stufe " + ROMAN[low.tier] + " hilft ein klarer Plan: erst Position, dann Schaden."
-        : Profile.AREA_TIP.winRate;
+        ? "Spiel Stufe " + ROMAN[low.tier] + " vorerst nicht mehr, dort verlierst du mehr als du gewinnst. Spiel Stufe " + ROMAN[top.tier] + ", bis deine Siegquote " + pct(target(m.winRate, b.winRate), 1) + " erreicht."
+        : "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.AREA_TIP.winRate;
     } else {
-      tip = Profile.AREA_TIP.winRate;
+      tip = "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.AREA_TIP.winRate;
     }
     return { text: t, tip: tip };
   }
 
   function battleTexts(m, b) {
     if (!m.battlesPerYear) return { text: "Du hast " + fmt(m.battles) + " Gefechte gespielt.", tip: "" };
-    var t = "Du spielst etwa " + fmt(m.battlesPerYear) + " Gefechte pro Jahr, der Richtwert liegt bei " + fmt(b.battlesPerYear) + ". Insgesamt sind es " + fmt(m.battles) + " Gefechte.";
+    var t = "Etwa " + fmt(m.battlesPerYear) + " Gefechte pro Jahr, Richtwert " + fmt(b.battlesPerYear) + ". Insgesamt " + fmt(m.battles) + " Gefechte.";
     var tip = m.battlesPerYear >= b.battlesPerYear
-      ? "Die Menge passt. Mehr Gefechte bringen dich jetzt weniger weiter als bewusstere Gefechte."
-      : "Mehr Übung hilft: Schon ein paar Runden am Tag machen dich sicherer, vor allem auf den Panzern, die du verbessern willst.";
+      ? "Mehr spielen bringt dich nicht weiter. Hör nach 3 Niederlagen in Folge auf und spiel lieber weniger, dafür konzentriert."
+      : "Spiel regelmäßig, mindestens 5 Gefechte an 4 Tagen pro Woche, und zwar immer mit demselben Panzer, bis er sitzt.";
     return { text: t, tip: tip };
   }
 
+  var STYLE_GOAL = {
+    spotted: ["aufgeklärte Gegner pro Gefecht", function (v) { return fmt(v, 2); }],
+    accuracy: ["Trefferquote", function (v) { return pct(v, 0); }],
+    frags: ["Abschüsse pro Gefecht", function (v) { return fmt(v, 2); }],
+    survival: ["Überlebensrate", function (v) { return pct(v, 0); }],
+    hpLeft: ["Rest-HP pro Gefecht", function (v) { return pct(v, 0); }],
+    rof: ["Schüsse pro Minute", function (v) { return fmt(v, 1); }],
+    shots: ["Schüsse pro Gefecht", function (v) { return fmt(v, 1); }]
+  };
+
   function styleTexts(m, b, cl) {
-    var parts = [];
-    parts.push("Du klärst " + word(m.spotted, b.spotted) + " Richtwert auf (" + fmt(m.spotted, 2) + " vs. " + fmt(b.spotted, 2) + " pro Gefecht)");
-    parts.push("überlebst " + pct(m.survival, 0) + " deiner Gefechte (Richtwert " + pct(b.survival, 0) + ")");
-    var t = parts.join(" und ") + ".";
-    if (m.accuracy !== null) t += " Deine Trefferquote liegt bei " + pct(m.accuracy) + " (Richtwert " + pct(b.accuracy) + ")" +
-      (m.rof ? ", du schießt " + fmt(m.rof, 2) + "-mal pro Minute (Richtwert " + fmt(b.rof, 1) + ")." : ".");
-    // Tipp zur schwächsten Spielstil-Kennzahl (Schaden und Siege haben eigene Karten)
-    var keys = ["spotted", "accuracy", "frags", "survival", "hpLeft", "rof", "shots"].filter(function (k) { return cl.ratios[k] !== null; });
+    var t = "Aufklärung " + fmt(m.spotted, 2) + " (Richtwert " + fmt(b.spotted, 2) + "), überlebt " + pct(m.survival, 0) + " (Richtwert " + pct(b.survival, 0) + ")";
+    if (m.accuracy !== null) t += ", Treffer " + pct(m.accuracy) + " (Richtwert " + pct(b.accuracy) + ")";
+    if (m.rof) t += ", " + fmt(m.rof, 2) + " Schüsse pro Minute (Richtwert " + fmt(b.rof, 1) + ")";
+    t += ".";
+    // Anweisung zur schwächsten Spielstil-Kennzahl (Schaden und Siege haben eigene Karten)
+    var keys = Object.keys(STYLE_GOAL).filter(function (k) { return cl.ratios[k] !== null; });
     keys.sort(function (a, c) { return cl.ratios[a] - cl.ratios[c]; });
-    var tip = keys.length && cl.ratios[keys[0]] < 0.99 ? Profile.AREA_TIP[keys[0]] : "Dein Spielstil ist ausgewogen. Bleib dabei und achte weiter auf gute Positionen.";
+    var k = keys[0];
+    var tip = "";
+    if (k) {
+      var g = STYLE_GOAL[k];
+      tip = (cl.ratios[k] < 0.99 ? "Ziel: " : "Nächstes Ziel: ") + g[0] + " " + g[1](target(m[k], b[k])) + ". " + Profile.AREA_TIP[k];
+      if (cl.ratios[k] < 0.99) t += " Schwächster Punkt: " + g[0] + ".";
+    }
     return { text: t, tip: tip };
   }
 
@@ -366,7 +396,7 @@
 
     // Vier Übersichtskarten mit Tipp
     var grid = el("div", "pgrid");
-    var dT = damageTexts(m, b, vi, cl), wT = winTexts(m, b, vi), bT = battleTexts(m, b), sT = styleTexts(m, b, cl);
+    var dT = damageTexts(m, b, vi), wT = winTexts(m, b, vi), bT = battleTexts(m, b), sT = styleTexts(m, b, cl);
     [
       { title: "Schaden", value: ratio(m.damageRatio), vs: "Richtwert " + ratio(b.damageRatio), cls: cmp(m.damageRatio, b.damageRatio),
         extra: fmt(m.damage) + " verursacht · " + fmt(m.damageReceived) + " erhalten pro Gefecht", t: dT },
