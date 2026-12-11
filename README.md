@@ -1,4 +1,4 @@
-# WoT Blitz Rundenauswertung
+# World of Tanks Blitz – Stats
 
 Web-App, die deine gespielten Runden in **World of Tanks Blitz** erkennt, auswertet und mit einer Note (S/A/B/C/D, 0–100 Punkte) bewertet.
 
