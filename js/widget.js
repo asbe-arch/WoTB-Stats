@@ -6,7 +6,7 @@
   "use strict";
 
   var CONFIG = window.WOTB_CONFIG || {};
-  var REFRESH_MS = 20000;
+  var REFRESH_MS = 10000;
   var SESSION_GAP_MS = 3 * 60 * 60 * 1000; // nach 3 Std. ohne Widget beginnt ein neuer Stream
   var params = new URLSearchParams(location.search);
   var nickname = (params.get("spieler") || params.get("player") || "").trim();
