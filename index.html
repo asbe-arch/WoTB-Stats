@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WoT Blitz Rundenauswertung</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>WoT Blitz <span>Rundenauswertung</span></h1>
+    <div id="playerName" class="player"></div>
+  </header>
+
+  <main>
+    <section id="setup" class="card" hidden>
+      <h2>Einrichten</h2>
+      <p>Die App liest deine Statistik über die offizielle Wargaming-API. Dafür brauchst du eine kostenlose
+        <strong>Application-ID</strong>: auf <a href="https://developers.wargaming.net/applications/" target="_blank" rel="noopener">developers.wargaming.net</a>
+        mit deinem Wargaming-Konto anmelden, „Add application“ wählen und als Typ <strong>Browser</strong> angeben.</p>
+      <form id="setupForm" class="form">
+        <label>Application-ID
+          <input id="appId" autocomplete="off" placeholder="z. B. 0123456789abcdef0123456789abcdef">
+        </label>
+        <label>Server
+          <select id="realm"></select>
+        </label>
+        <label>Spielername
+          <input id="nickname" autocomplete="off" placeholder="Dein Name im Spiel">
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary">Verbinden</button>
+          <button type="button" id="btnDemo">Demo ausprobieren</button>
+        </div>
+      </form>
+      <p class="muted small">Alle Daten bleiben in deinem Browser (localStorage). Es werden nur öffentliche Statistiken abgefragt.</p>
+    </section>
+
+    <section id="main" hidden>
+      <div class="toolbar card">
+        <button id="btnCheck" class="primary">Jetzt prüfen</button>
+        <label class="toggle"><input type="checkbox" id="auto"> Automatisch prüfen (jede Minute)</label>
+        <button id="btnSession">Neue Session</button>
+        <button id="btnSettings" class="ghost">Einstellungen</button>
+        <div id="status" class="status"></div>
+        <div id="lastCheck" class="muted small"></div>
+      </div>
+
+      <section class="card">
+        <h2>Gesamtstatistik</h2>
+        <div id="overall" class="stats"></div>
+      </section>
+
+      <section class="card">
+        <h2>Aktuelle Session <span id="sessionSince" class="muted small"></span></h2>
+        <div id="sessionSummary" class="summary"></div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Runden dieser Session</h2>
+        <div id="sessionList" class="list"></div>
+      </section>
+
+      <section id="historyBox" hidden>
+        <h2 class="section-title">Frühere Runden</h2>
+        <div id="historyList" class="list"></div>
+      </section>
+
+      <details class="card help">
+        <summary>So funktioniert die Bewertung</summary>
+        <p>Die App merkt sich bei jeder Prüfung deine Panzerstatistik. Hat ein Panzer danach ein Gefecht mehr,
+          ist das genau eine Runde, und die Werte dieser Runde lassen sich exakt berechnen. Wurden seit der letzten
+          Prüfung mehrere Runden mit demselben Panzer gespielt, werden sie zusammengefasst. Mit „Automatisch prüfen“
+          bekommst du meist jede Runde einzeln.</p>
+        <p>Die Note (0–100) setzt sich so zusammen: Schaden 45 %, Abschüsse 15 %, Sieg 15 %, Überleben 10 %,
+          Trefferquote 8 %, Aufklärung 7 %. Schaden, Abschüsse, Aufklärung und Treffer werden mit deinem eigenen
+          Schnitt auf diesem Panzer verglichen (ab 10 Gefechten), sonst mit den HP des Panzers. 50 Punkte bedeuten
+          „so gut wie sonst“, mehr ist besser.</p>
+        <p>S ab 80 · A ab 65 · B ab 50 · C ab 35 · D darunter.</p>
+        <p class="muted small">Wargaming aktualisiert die Statistik meist einige Minuten nach Gefechtsende.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="muted small">Nicht mit Wargaming verbunden. Daten: Wargaming.net Public API.</footer>
+
+  <script src="js/rating.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
