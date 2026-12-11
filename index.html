@@ -14,25 +14,33 @@
 
   <main>
     <section id="setup" class="card" hidden>
-      <h2>Einrichten</h2>
-      <p>Die App liest deine Statistik über die offizielle Wargaming-API. Dafür brauchst du eine kostenlose
-        <strong>Application-ID</strong>: auf <a href="https://developers.wargaming.net/applications/" target="_blank" rel="noopener">developers.wargaming.net</a>
-        mit deinem Wargaming-Konto anmelden, „Add application“ wählen und als Typ <strong>Browser</strong> angeben.</p>
+      <h2>Spieler auswählen</h2>
+      <p>Gib den Namen ein, wie er im Spiel steht. Die App funktioniert für jeden Spieler, jeder Spieler hat seinen eigenen Verlauf.</p>
       <form id="setupForm" class="form">
-        <label>Application-ID
-          <input id="appId" autocomplete="off" placeholder="z. B. 0123456789abcdef0123456789abcdef">
+        <label>Spielername
+          <input id="nickname" autocomplete="off" placeholder="Name im Spiel" required minlength="3">
         </label>
         <label>Server
           <select id="realm"></select>
         </label>
-        <label>Spielername
-          <input id="nickname" autocomplete="off" placeholder="Dein Name im Spiel">
-        </label>
+        <details class="advanced">
+          <summary>Erweitert</summary>
+          <label>Application-ID
+            <input id="appId" autocomplete="off" placeholder="Eigene Wargaming Application-ID">
+          </label>
+          <p class="muted small">Ist bereits hinterlegt. Nur ändern, wenn du eine eigene ID von
+            <a href="https://developers.wargaming.net/applications/" target="_blank" rel="noopener">developers.wargaming.net</a> nutzen willst.</p>
+        </details>
         <div class="actions">
-          <button type="submit" class="primary">Verbinden</button>
+          <button type="submit" class="primary">Auswerten</button>
           <button type="button" id="btnDemo">Demo ausprobieren</button>
         </div>
+        <div id="setupStatus" class="status"></div>
       </form>
+      <div id="recentBox" hidden>
+        <h3 class="small muted">Zuletzt angesehen</h3>
+        <div id="recent" class="chips"></div>
+      </div>
       <p class="muted small">Alle Daten bleiben in deinem Browser (localStorage). Es werden nur öffentliche Statistiken abgefragt.</p>
     </section>
 
@@ -41,7 +49,7 @@
         <button id="btnCheck" class="primary">Jetzt prüfen</button>
         <label class="toggle"><input type="checkbox" id="auto"> Automatisch prüfen (jede Minute)</label>
         <button id="btnSession">Neue Session</button>
-        <button id="btnSettings" class="ghost">Einstellungen</button>
+        <button id="btnSettings" class="ghost">Spieler wechseln</button>
         <div id="status" class="status"></div>
         <div id="lastCheck" class="muted small"></div>
       </div>
@@ -84,6 +92,14 @@
 
   <footer class="muted small">Nicht mit Wargaming verbunden. Daten: Wargaming.net Public API.</footer>
 
+  <script>
+    // Wargaming Application-ID (Typ "Mobile") für alle Nutzer dieser App.
+    // Kann in der App unter "Erweitert" durch eine eigene ID ersetzt werden.
+    window.WOTB_CONFIG = {
+      appId: "e83b9d9b29c1fe2e8850c8256f63cd8c",
+      defaultRealm: "eu"
+    };
+  </script>
   <script src="js/rating.js"></script>
   <script src="js/tracker.js"></script>
   <script src="js/api.js"></script>
