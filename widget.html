@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WoT Blitz Stream-Widget</title>
-  <link rel="stylesheet" href="css/widget.css?v=1">
+  <link rel="stylesheet" href="css/widget.css?v=2">
 </head>
 <body>
   <!--
@@ -13,19 +13,15 @@
       server=eu|com|asia  Server (Standard eu)
       hintergrund=aus     ganz durchsichtig, ohne Kasten
       layout=senkrecht    Werte untereinander statt nebeneinander
-      neu=1               Stream-Werte beim Laden auf 0 setzen
+      neu=1               Session beim Laden auf 0 setzen
       demo=1              Testdaten ohne Wargaming-Verbindung
   -->
   <div id="widget" class="widget">
-    <div class="head">
-      <span id="wName" class="name"></span>
-      <span id="wSession" class="since"></span>
-    </div>
     <div class="stats">
-      <div class="stat" data-key="battles"><div class="label">Gefechte</div><div class="value">–</div><div class="sub"></div></div>
-      <div class="stat" data-key="winrate"><div class="label">Siegquote</div><div class="value">–</div><div class="sub"></div></div>
-      <div class="stat" data-key="avgDmg"><div class="label">Ø Schaden</div><div class="value">–</div><div class="sub"></div></div>
-      <div class="stat" data-key="ratio"><div class="label">Schadensverh.</div><div class="value">–</div><div class="sub"></div></div>
+      <div class="stat" data-key="battles"><div class="label">Battles</div><div class="value">–</div></div>
+      <div class="stat" data-key="winrate"><div class="label">Winrate</div><div class="value">–</div></div>
+      <div class="stat" data-key="avgDmg"><div class="label">Damage AVG</div><div class="value">–</div></div>
+      <div class="stat" data-key="ratio"><div class="label">Damage Ratio</div><div class="value">–</div></div>
     </div>
     <div id="wError" class="error" hidden></div>
   </div>
@@ -37,6 +33,6 @@
     };
   </script>
   <script src="js/api.js?v=8"></script>
-  <script src="js/widget.js?v=1"></script>
+  <script src="js/widget.js?v=2"></script>
 </body>
 </html>

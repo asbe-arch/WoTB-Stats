@@ -53,24 +53,17 @@
     return store;
   }
 
-  function setStat(key, value, sub) {
-    var el = $('.stat[data-key="' + key + '"]');
-    var v = el.querySelector(".value");
+  function setStat(key, value) {
+    var v = $('.stat[data-key="' + key + '"] .value');
     if (lastValues[key] !== undefined && lastValues[key] !== value) {
       v.classList.remove("flash"); void v.offsetWidth; v.classList.add("flash");
     }
     lastValues[key] = value;
     v.textContent = value;
-    el.querySelector(".sub").innerHTML = sub;
   }
 
-  function cmp(sessionVal, totalVal, text) {
-    var cls = sessionVal > totalVal ? "good" : sessionVal < totalVal ? "bad" : "";
-    return 'Stream: <b class="' + cls + '">' + text + "</b>";
-  }
-
-  function render(name, stats, store) {
-    var t = derive(stats);
+  /* Zeigt nur die Werte der aktuellen Session (seit Streambeginn). */
+  function render(stats, store) {
     var base = store.base;
     var diff = {
       battles: stats.battles - base.battles,
@@ -80,16 +73,10 @@
     };
     var s = derive(diff);
     var has = diff.battles > 0;
-    var none = 'Stream: <b>–</b>';
-
-    $("#wName").textContent = name;
-    var since = new Date(store.start);
-    $("#wSession").textContent = "Stream seit " + since.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr";
-
-    setStat("battles", fmtInt(t.battles), "Stream: <b>+" + fmtInt(diff.battles) + "</b>");
-    setStat("winrate", fmtDec(t.winrate, 2) + " %", has ? cmp(s.winrate, t.winrate, fmtDec(s.winrate, 1) + " %") : none);
-    setStat("avgDmg", fmtInt(t.avgDmg), has ? cmp(s.avgDmg, t.avgDmg, fmtInt(s.avgDmg)) : none);
-    setStat("ratio", fmtDec(t.ratio, 2), has && diff.damage_received ? cmp(s.ratio, t.ratio, fmtDec(s.ratio, 2)) : none);
+    setStat("battles", fmtInt(diff.battles));
+    setStat("winrate", has ? fmtDec(s.winrate, 1) + " %" : "–");
+    setStat("avgDmg", has ? fmtInt(s.avgDmg) : "–");
+    setStat("ratio", has && diff.damage_received ? fmtDec(s.ratio, 2) : "–");
     showError("");
   }
 
@@ -126,7 +113,7 @@
   function refresh() {
     (demo ? demoFetch() : liveFetch()).then(function (r) {
       var store = sessionBase("wotb-widget:" + realm + ":" + r.id, r.stats);
-      render(r.name, r.stats, store);
+      render(r.stats, store);
     }).catch(function (err) {
       showError(err.message || String(err));
     });
