@@ -20,6 +20,7 @@
   var api = window.WgApi ? new WgApi(CONFIG.appId, realm) : null;
   var accountId = null;
   var lastValues = {};
+  var resetRequested = false;
 
   function fmtInt(n) { return Math.round(n).toLocaleString("de-DE"); }
   function fmtDec(n, d) { return n.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }); }
@@ -43,10 +44,11 @@
     var store = {};
     try { store = JSON.parse(localStorage.getItem(key) || "null") || {}; } catch (e) { store = {}; }
     var now = Date.now();
-    if (!store.base || params.get("neu") === "1" && !sessionBase.resetDone || now - (store.last || 0) > SESSION_GAP_MS ||
+    if (!store.base || resetRequested || params.get("neu") === "1" && !sessionBase.resetDone || now - (store.last || 0) > SESSION_GAP_MS ||
         (stats.battles || 0) < (store.base.battles || 0)) {
       store = { start: now, base: pick(stats) };
       sessionBase.resetDone = true;
+      resetRequested = false;
     }
     store.last = now;
     try { localStorage.setItem(key, JSON.stringify(store)); } catch (e) { /* ohne Speicher: nur diese Sitzung */ }
@@ -123,6 +125,12 @@
     showError("Spielername fehlt. Beispiel: widget.html?spieler=DeinName&server=eu");
     return;
   }
+  $("#wReset").addEventListener("click", function () {
+    resetRequested = true;
+    if (demo) demoFetch.n = 0;
+    refresh();
+  });
+
   refresh();
   setInterval(refresh, demo ? 4000 : REFRESH_MS);
 })();
