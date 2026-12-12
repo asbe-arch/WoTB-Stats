@@ -87,6 +87,15 @@
   function timeStr(ms) {
     return new Date(ms).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
+  /** Verbindungspunkt: true = Wargaming erreichbar, false = Fehler (msg als Hinweis), null = noch unbekannt. */
+  function setConn(ok, msg) {
+    var c = $("#conn");
+    c.className = "conn" + (ok === true ? " ok" : ok === false ? " err" : "");
+    c.title = ok === true ? "Verbindung zu Wargaming steht"
+      : ok === false ? "Keine Verbindung zu Wargaming" + (msg ? ": " + msg : "")
+      : "Verbindung zu Wargaming wird geprüft …";
+  }
+
   function status(msg, isError) {
     ["#status", "#setupStatus"].forEach(function (sel) {
       var s = $(sel);
@@ -144,6 +153,7 @@
 
   function openPlayer(nick, realm, fromUrl) {
     setAuto(false);
+    setConn(null);
     api = new WgApi(appId(), realm);
     var myApi = api;
     status("Suche Spieler „" + nick + "“ …");
@@ -187,6 +197,8 @@
     var info, tanks;
     // Abzeichen sind nur für das Profil nötig; ein Fehler dort soll den Rest nicht aufhalten.
     var ach = api.achievements ? api.achievements(accountId).catch(function () { return null; }) : Promise.resolve(null);
+    var myApi = api;
+    var fetched = false; // alle Abrufe bei Wargaming erfolgreich?
     running = Promise.all([api.playerInfo(accountId), api.tankStats(accountId), ach]).then(function (res) {
       info = res[0];
       tanks = res[1];
@@ -196,6 +208,8 @@
       var missing = tanks.map(function (t) { return t.tank_id; }).filter(function (id) { return !state.vehicles[id]; });
       return missing.length ? api.vehicles(missing) : {};
     }).then(function (newVehicles) {
+      fetched = true;
+      if (api === myApi) setConn(true);
       Object.assign(state.vehicles, newVehicles);
       var hadSnapshot = !!state.snapshot;
       var result = Tracker.detect(state.snapshot, tanks, state.vehicles, Date.now());
@@ -214,6 +228,8 @@
       else if (fresh.length) status(fresh.length === 1 ? "1 neue Runde erkannt." : fresh.length + " neue Einträge erkannt.");
       else status("Keine neuen Runden. Hinweis: Wargaming aktualisiert die Statistik oft erst einige Minuten nach dem Gefecht.");
     }).catch(function (e) {
+      // Nur Fehler beim Abruf färben den Punkt rot, nicht Fehler beim Anzeigen.
+      if (!fetched && api === myApi) setConn(false, e.message);
       status(e.message || String(e), true);
     }).then(function () {
       busy = false;
@@ -237,7 +253,8 @@
 
   function showSettings(prefillName, prefillRealm) {
     api = null; // laufende Suche/Prüfung verwerfen
-    $("#playerName").textContent = "";
+    $("#playerBox").hidden = true;
+    setConn(null);
     document.title = APP_TITLE;
     $("#setup").hidden = false;
     $("#main").hidden = true;
@@ -291,6 +308,7 @@
   // ---------- Darstellung ----------
   function render() {
     $("#playerName").textContent = state.player ? state.player.nickname + " · " + state.realm.toUpperCase() : "";
+    $("#playerBox").hidden = !state.player;
     renderProfile();
     var sessionRecs = state.records.filter(function (r) { return r.detectedAt >= state.sessionStart; });
     renderSession(sessionRecs);
