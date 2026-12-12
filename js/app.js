@@ -5,6 +5,9 @@
   var STORE_KEY = "wotb-stats-v2";
   var POLL_MS = 10 * 1000; // automatische Prüfung, immer aktiv
   var CONFIG = window.WOTB_CONFIG || {};
+  // Basisadresse der App (z. B. "/WoTB-Stats/"), abgeleitet vom Ort dieses Skripts in js/.
+  var BASE = new URL("../", document.currentScript ? document.currentScript.src : location.href).pathname;
+  var APP_TITLE = document.title;
 
   var TYPE_LABEL = { lightTank: "Leichter Panzer", mediumTank: "Mittlerer Panzer", heavyTank: "Schwerer Panzer", "AT-SPG": "Jagdpanzer" };
   var ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
@@ -105,21 +108,76 @@
     openPlayer(nick, realm);
   }
 
-  function openPlayer(nick, realm) {
+  // ---------- Adressen: /WoTB-Stats/ = Spielerauswahl, /WoTB-Stats/Name = Spieler ----------
+  function playerPath(nick, realm) {
+    return BASE + encodeURIComponent(nick) + (realm && realm !== "eu" ? "?server=" + realm : "");
+  }
+
+  /** Setzt die Adresse in der Browserzeile, ohne die Seite neu zu laden. */
+  function setUrl(url, replace) {
+    if (location.pathname + location.search === url) return;
+    try { history[replace ? "replaceState" : "pushState"](null, "", url); } catch (e) { /* z. B. file:// */ }
+  }
+
+  /** Liest Spieler und Server aus der Adresse (/Name, ?spieler=Name, ?server=eu). */
+  function playerFromUrl() {
+    var q = new URLSearchParams(location.search);
+    var name = null;
+    if (location.pathname.indexOf(BASE) === 0) {
+      var seg = location.pathname.slice(BASE.length).split("/")[0];
+      if (seg && !/\.html?$/i.test(seg)) {
+        try { name = decodeURIComponent(seg); } catch (e) { name = seg; }
+      }
+    }
+    name = (name || q.get("spieler") || q.get("player") || "").trim();
+    var realm = WG_REALMS[q.get("server")] ? q.get("server") : "eu";
+    return name ? { nickname: name, realm: realm } : null;
+  }
+
+  /** Zeigt passend zur Adresse die Spielerauswahl oder einen Spieler. */
+  function route() {
+    var p = playerFromUrl();
+    if (p && appId()) {
+      setUrl(playerPath(p.nickname, p.realm), true);
+      openPlayer(p.nickname, p.realm, true);
+    } else {
+      setUrl(BASE, true);
+      showSettings();
+    }
+  }
+
+  function openPlayer(nick, realm, fromUrl) {
     setAuto(false);
     api = new WgApi(appId(), realm);
+    var myApi = api;
     status("Suche Spieler „" + nick + "“ …");
     return api.findPlayer(nick).then(function (p) {
+      if (api !== myApi) return; // inzwischen anderer Spieler gewählt
       var player = { account_id: p.account_id, nickname: p.nickname };
       rememberPlayer(player, realm);
       state = loadPlayer(player, realm);
+      setUrl(playerPath(player.nickname, realm), fromUrl);
+      document.title = player.nickname + " – " + APP_TITLE;
       showMain();
       return check(true);
-    }).catch(function (e) { showSettings(); status(e.message, true); });
+    }).catch(function (e) {
+      if (api !== myApi) return;
+      if (fromUrl) setUrl(BASE, true);
+      showSettings(nick, realm);
+      status(e.message, true);
+    });
+  }
+
+  /** Knopf „Spieler wechseln“: zurück zur Spielerauswahl unter der Startadresse. */
+  function switchPlayer() {
+    setUrl(BASE, false);
+    showSettings();
   }
 
   function startDemo() {
     setAuto(false);
+    setUrl(BASE, false);
+    document.title = APP_TITLE;
     state = emptyState({ account_id: 1, nickname: "Demo_Spieler" }, "eu");
     state.vehicles = {};
     state.demo = true;
@@ -196,12 +254,15 @@
     pollTimer = on ? setInterval(function () { if (!document.hidden) check(false); }, POLL_MS) : null;
   }
 
-  function showSettings() {
+  function showSettings(prefillName, prefillRealm) {
+    api = null; // laufende Suche/Prüfung verwerfen
+    $("#playerName").textContent = "";
+    document.title = APP_TITLE;
     $("#setup").hidden = false;
     $("#main").hidden = true;
     $("#appId").value = appId();
-    $("#realm").value = global.realm || "eu";
-    $("#nickname").value = "";
+    $("#realm").value = prefillRealm || global.realm || "eu";
+    $("#nickname").value = prefillName || "";
     $("#nickname").focus();
     renderRecent();
     setAuto(false);
@@ -229,7 +290,7 @@
 
   // ---------- Stream-Widget ----------
   function widgetUrl() {
-    var u = new URL("widget.html", location.href);
+    var u = new URL(BASE + "widget.html", location.href);
     u.search = "";
     u.hash = "";
     if (state.demo) u.searchParams.set("demo", "1");
@@ -418,24 +479,17 @@
     $("#btnDemo").addEventListener("click", startDemo);
     $("#btnCheck").addEventListener("click", manualCheck);
     $("#btnSession").addEventListener("click", newSession);
-    $("#btnSettings").addEventListener("click", showSettings);
+    $("#btnSettings").addEventListener("click", switchPlayer);
     $("#btnWidget").addEventListener("click", function () { window.open(widgetUrl(), "_blank", "noopener"); });
     $("#btnWidgetCopy").addEventListener("click", copyWidgetLink);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && pollTimer) check(false);
     });
 
-    // Link wie ?spieler=Name&server=eu öffnet direkt einen Spieler
-    var q = new URLSearchParams(location.search);
-    var qName = q.get("spieler") || q.get("player");
-    var qRealm = WG_REALMS[q.get("server")] ? q.get("server") : null;
-    if (qName && appId()) {
-      openPlayer(qName, qRealm || global.realm || "eu");
-    } else if (global.last && appId()) {
-      openPlayer(global.last.nickname, global.last.realm);
-    } else {
-      showSettings();
-    }
+    // Vor/Zurück im Browser wechselt zwischen Spielerauswahl und Spielern.
+    window.addEventListener("popstate", route);
+    // Startadresse zeigt immer die Spielerauswahl; /WoTB-Stats/Name (oder ?spieler=Name) öffnet direkt diesen Spieler.
+    route();
   }
 
   document.addEventListener("DOMContentLoaded", init);
