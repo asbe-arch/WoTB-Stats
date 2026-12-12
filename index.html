@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body>
   <header class="topbar">
@@ -69,10 +69,17 @@
           ist das genau eine Runde, und die Werte dieser Runde lassen sich exakt berechnen. Wurden seit der letzten
           Prüfung mehrere Runden mit demselben Panzer gespielt, werden sie zusammengefasst. Da die App alle 10 Sekunden
           automatisch prüft, bekommst du meist jede Runde einzeln.</p>
-        <p>Die Note (0–100) setzt sich so zusammen: Schaden 45 %, Abschüsse 15 %, Sieg 15 %, Überleben 10 %,
-          Trefferquote 8 %, Aufklärung 7 %. Schaden, Abschüsse, Aufklärung und Treffer werden mit deinem eigenen
-          Schnitt auf diesem Panzer verglichen (ab 10 Gefechten), sonst mit den HP des Panzers. 50 Punkte bedeuten
-          „so gut wie sonst“, mehr ist besser.</p>
+        <p>Die Note (0–100) hängt vom Panzertyp ab, weil jede Klasse eine andere Aufgabe hat:</p>
+        <ul class="small">
+          <li><b>Leichter Panzer:</b> Schaden 34 %, Aufklärung 20 %, Sieg 15 %, Überleben 14 %, Abschüsse 11 %, Treffer 6 %</li>
+          <li><b>Mittlerer Panzer:</b> Schaden 43 %, Sieg 15 %, Abschüsse 14 %, Überleben 11 %, Aufklärung 9 %, Treffer 8 %</li>
+          <li><b>Schwerer Panzer:</b> Schaden 48 %, Abschüsse 15 %, Sieg 15 %, Überleben 11 %, Treffer 8 %, Aufklärung 3 %</li>
+          <li><b>Jagdpanzer:</b> Schaden 50 %, Abschüsse 15 %, Sieg 15 %, Treffer 10 %, Überleben 8 %, Aufklärung 2 %</li>
+        </ul>
+        <p>Schaden, Abschüsse, Aufklärung und Treffer werden mit deinem eigenen Schnitt auf diesem Panzer verglichen
+          (ab 10 Gefechten), sonst mit dem Richtwert für Stufe und Typ des Panzers. Bei Leichten Panzern gilt für die
+          Aufklärung mindestens 80 % des Klassen-Richtwerts, auch wenn dein eigener Schnitt niedriger ist.
+          50 Punkte bedeuten „so gut wie sonst“, mehr ist besser.</p>
         <p>S ab 80 · A ab 65 · B ab 50 · C ab 35 · D darunter.</p>
         <p class="muted small">Wargaming aktualisiert die Statistik meist einige Minuten nach Gefechtsende.</p>
       </details>
@@ -88,11 +95,12 @@
       defaultRealm: "eu"
     };
   </script>
-  <script src="js/rating.js?v=15"></script>
-  <script src="js/tracker.js?v=15"></script>
-  <script src="js/profile.js?v=15"></script>
-  <script src="js/profile-view.js?v=15"></script>
+  <script src="js/classes.js?v=23"></script>
+  <script src="js/rating.js?v=23"></script>
+  <script src="js/tracker.js?v=23"></script>
+  <script src="js/profile.js?v=23"></script>
+  <script src="js/profile-view.js?v=23"></script>
   <script src="js/api.js?v=18"></script>
-  <script src="js/app.js?v=22"></script>
+  <script src="js/app.js?v=23"></script>
 </body>
 </html>

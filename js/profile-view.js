@@ -3,6 +3,7 @@
   "use strict";
 
   var ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  var Classes = root.Classes;
   var SVGNS = "http://www.w3.org/2000/svg";
 
   function el(tag, cls, text) {
@@ -271,12 +272,12 @@
         "Bleib in Deckung, bis du sicher triffst, schieß und zieh dich sofort zurück.";
     } else if (dealtC === "lo") {
       t += " Dein Schaden ist zu niedrig.";
-      tip = "Ziel: mindestens " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. " + Profile.AREA_TIP.damage;
+      tip = "Ziel: mindestens " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. " + Profile.areaTip("damage", b);
     } else if (recC === "lo") {
       t += " Du steckst zu viel ein.";
-      tip = "Ziel: höchstens " + fmt(target(m.damageReceived, b.damageReceived, true)) + " erhalten pro Gefecht. " + Profile.AREA_TIP.received;
+      tip = "Ziel: höchstens " + fmt(target(m.damageReceived, b.damageReceived, true)) + " erhalten pro Gefecht. " + Profile.areaTip("received", b);
     } else if (cmp(m.accuracy, b.accuracy) === "lo") {
-      tip = "Ziel: Trefferquote " + pct(target(m.accuracy, b.accuracy), 0) + ". " + Profile.AREA_TIP.accuracy;
+      tip = "Ziel: Trefferquote " + pct(target(m.accuracy, b.accuracy), 0) + ". " + Profile.areaTip("accuracy", b);
     } else {
       tip = "Nächstes Ziel: " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. Spiel die nächsten 50 Gefechte vor allem " +
         (vi.best.length ? vi.best.map(tankLabel).join(" und ") : "deine stärksten Panzer") + " und schieß jede Nachladung ab.";
@@ -293,9 +294,9 @@
       t += " Stärkste Stufe " + ROMAN[top.tier] + " (" + pct(top.winRate) + "), schwächste Stufe " + ROMAN[low.tier] + " (" + pct(low.winRate) + ").";
       tip = low.winRate < 0.5
         ? "Spiel Stufe " + ROMAN[low.tier] + " vorerst nicht mehr, dort verlierst du mehr als du gewinnst. Spiel Stufe " + ROMAN[top.tier] + ", bis deine Siegquote " + pct(target(m.winRate, b.winRate), 1) + " erreicht."
-        : "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.AREA_TIP.winRate;
+        : "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.areaTip("winRate", b);
     } else {
-      tip = "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.AREA_TIP.winRate;
+      tip = "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.areaTip("winRate", b);
     }
     return { text: t, tip: tip };
   }
@@ -331,10 +332,325 @@
     var tip = "";
     if (k) {
       var g = STYLE_GOAL[k];
-      tip = (cl.ratios[k] < 0.99 ? "Ziel: " : "Nächstes Ziel: ") + g[0] + " " + g[1](target(m[k], b[k])) + ". " + Profile.AREA_TIP[k];
+      tip = (cl.ratios[k] < 0.99 ? "Ziel: " : "Nächstes Ziel: ") + g[0] + " " + g[1](target(m[k], b[k])) + ". " + Profile.areaTip(k, b);
       if (cl.ratios[k] < 0.99) t += " Schwächster Punkt: " + g[0] + ".";
     }
     return { text: t, tip: tip };
+  }
+
+  // ---------- Werte nach Stufe, Nation, Typ ----------
+
+  var NATION_SHORT = { ussr: "UdSSR", germany: "DE", usa: "USA", france: "FR", uk: "GB", japan: "JP", china: "CN", european: "EU", other: "Hybrid", czech: "CZ", sweden: "SE", poland: "PL", italy: "IT" };
+
+  var GROUP_BY = [
+    { key: "tier", label: "Stufe" },
+    { key: "nation", label: "Nation" },
+    { key: "type", label: "Typ" }
+  ];
+
+  // Kennzahlen für die Linie. bench: Name des Richtwerts der Gruppe (Stufe und Klasse), falls vorhanden.
+  var GROUP_METRICS = [
+    { key: "winRate", label: "Siegquote", f: function (v) { return pct(v, 1); }, axis: function (v) { return pct(v, 0); } },
+    { key: "battles", label: "Gefechte", f: function (v) { return fmt(v); } },
+    { key: "damageRatio", label: "Schadensverhältnis", f: function (v) { return fmt(v, 2); }, bench: "damageRatio" },
+    { key: "kd", label: "Abschüsse pro Tod (K/D)", f: function (v) { return fmt(v, 2); }, frags: true },
+    { key: "damage", label: "Schaden pro Gefecht", f: function (v) { return fmt(v); }, bench: "damage" },
+    { key: "frags", label: "Abschüsse pro Gefecht", f: function (v) { return fmt(v, 2); }, frags: true },
+    { key: "hits", label: "Treffer pro Gefecht", f: function (v) { return fmt(v, 1); } },
+    { key: "spotted", label: "Aufklärung pro Gefecht", f: function (v) { return fmt(v, 2); }, bench: "spotted" },
+    { key: "accuracy", label: "Trefferquote", f: function (v) { return pct(v, 1); }, axis: function (v) { return pct(v, 0); } },
+    { key: "survival", label: "Überlebensrate", f: function (v) { return pct(v, 1); }, axis: function (v) { return pct(v, 0); }, bench: "survival" },
+    { key: "xp", label: "Ø EP", f: function (v) { return fmt(v); } }
+  ];
+
+  var TYPE_AXIS = { lightTank: "Leicht", mediumTank: "Mittel", heavyTank: "Schwer", "AT-SPG": "JgPz" };
+
+  function groupName(by, key, short) {
+    if (key === "?") return short && narrow() ? "Unbek." : "Unbekannt";
+    if (by === "type" && short) return TYPE_AXIS[key] || key;
+    if (by === "tier") return short ? ROMAN[key] : "Stufe " + ROMAN[key];
+    if (by === "nation") return short ? (NATION_SHORT[key] || key) : (Classes.NATION_LABEL[key] || key);
+    return short ? (Classes.TYPE_SHORT[key] || key) : (Classes.TYPE_PLURAL[key] || key);
+  }
+
+  function niceMax(v) {
+    if (v <= 0) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(v)));
+    var steps = [1, 2, 2.5, 5, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * p >= v) return steps[i] * p;
+    return 10 * p;
+  }
+
+  /** Gestapelte Säulen (Siege, Niederlagen, Unentschieden) je Gruppe plus Linie für die gewählte Kennzahl, rechte Achse. */
+  function groupChart(gs, by, metric) {
+    var wrap = el("div", "chart");
+    var groups = gs.groups;
+    var n = groups.length;
+    // Viele Gruppen auf schmalem Bildschirm: Beschriftung schräg, damit nichts überlappt
+    var tilt = narrow() && n > 6 && by !== "tier";
+    var W = narrow() ? 340 : 720, H = (narrow() ? 260 : 250) + (tilt ? 22 : 0), L = 46, R = 46, T = 12, B = tilt ? 48 : 26;
+    var maxB = niceMax(Math.max.apply(null, groups.map(function (g) { return g.battles; }).concat([1])));
+    var hasLine = metric.key !== "battles";
+    var vals = groups.map(function (g) { return g[metric.key]; }).filter(function (v) { return v !== null && v !== undefined; });
+    var benchVals = metric.bench ? groups.map(function (g) { return g.bench ? g.bench[metric.bench] : null; }).filter(function (v) { return v !== null; }) : [];
+    var all = vals.concat(benchVals);
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (!all.length) { lo = 0; hi = 1; }
+    var pad = (hi - lo) * 0.15 || Math.abs(hi) * 0.1 || 0.1;
+    var y0 = Math.max(0, lo - pad), y1 = hi + pad;
+    var slot = (W - L - R) / Math.max(n, 1);
+    var bw = Math.min(46, slot * 0.62);
+    function X(i) { return L + i * slot + slot / 2; }
+    function YB(v) { return T + (1 - v / maxB) * (H - T - B); }
+    function YL(v) { return T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B); }
+    var axisF = metric.axis || metric.f;
+    var s = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "chart-svg", role: "img" });
+    for (var g = 0; g <= 4; g++) {
+      var gy = T + g / 4 * (H - T - B);
+      s.appendChild(svg("line", { x1: L, x2: W - R, y1: gy, y2: gy, class: "grid" }));
+      var tl = svg("text", { x: L - 6, y: gy + 4, class: "axis", "text-anchor": "end" });
+      tl.textContent = fmt(maxB * (1 - g / 4));
+      s.appendChild(tl);
+      if (hasLine) {
+        var tr = svg("text", { x: W - R + 6, y: gy + 4, class: "axis axis-line", "text-anchor": "start" });
+        tr.textContent = axisF(y1 - (y1 - y0) * g / 4);
+        s.appendChild(tr);
+      }
+    }
+    var cols = [];
+    groups.forEach(function (gr, i) {
+      var x = X(i) - bw / 2, base = H - B, grp = svg("g", { class: "gcol" + (gr.unknown ? " unknown" : "") });
+      [["win", gr.wins], ["loss", gr.losses], ["draw", gr.draws]].forEach(function (p) {
+        if (!p[1]) return;
+        var h = (H - T - B) * p[1] / maxB;
+        grp.appendChild(svg("rect", { x: x, y: base - h, width: bw, height: Math.max(h, 0.5), class: "gbar " + p[0] }));
+        base -= h;
+      });
+      s.appendChild(grp);
+      cols.push(grp);
+      var xl = tilt
+        ? svg("text", { x: X(i) + 4, y: H - B + 14, class: "axis", "text-anchor": "end", transform: "rotate(-40 " + (X(i) + 4) + " " + (H - B + 14) + ")" })
+        : svg("text", { x: X(i), y: H - 8, class: "axis", "text-anchor": "middle" });
+      xl.textContent = groupName(by, gr.key, true);
+      s.appendChild(xl);
+    });
+    if (hasLine) {
+      if (benchVals.length) {
+        var bp = [];
+        groups.forEach(function (gr, i) { if (gr.bench) bp.push((bp.length ? "L" : "M") + X(i).toFixed(1) + " " + YL(gr.bench[metric.bench]).toFixed(1)); });
+        if (bp.length) s.appendChild(svg("path", { d: bp.join(" "), class: "benchline" }));
+      }
+      var lp = [];
+      groups.forEach(function (gr, i) { var v = gr[metric.key]; if (v !== null && v !== undefined) lp.push((lp.length ? "L" : "M") + X(i).toFixed(1) + " " + YL(v).toFixed(1)); });
+      if (lp.length > 1) s.appendChild(svg("path", { d: lp.join(" "), class: "line" }));
+      groups.forEach(function (gr, i) { var v = gr[metric.key]; if (v !== null && v !== undefined) s.appendChild(svg("circle", { cx: X(i), cy: YL(v), r: 4, class: "dot" })); });
+    }
+    var hit = svg("rect", { x: L, y: 0, width: W - L - R, height: H, fill: "transparent" });
+    s.appendChild(hit);
+    wrap.appendChild(s);
+    var tip = el("div", "chart-tip gtip");
+    tip.hidden = true;
+    wrap.appendChild(tip);
+    function move(ev) {
+      var rect = s.getBoundingClientRect();
+      var px = (ev.clientX - rect.left) / rect.width * W;
+      var i = Math.max(0, Math.min(n - 1, Math.floor((px - L) / slot)));
+      var gr = groups[i];
+      cols.forEach(function (c, k) { c.classList.toggle("dim", k !== i); });
+      tip.hidden = false;
+      tip.innerHTML = "";
+      tip.appendChild(el("b", null, groupName(by, gr.key) + (gr.unknown ? " (" + gr.tanks + " Panzer ohne Eintrag bei Wargaming)" : "")));
+      tip.appendChild(el("div", null, fmt(gr.battles) + " Gefechte: " + fmt(gr.wins) + " Siege, " + fmt(gr.losses) + " Niederlagen" + (gr.draws ? ", " + fmt(gr.draws) + " unentschieden" : "")));
+      if (hasLine) {
+        var v = gr[metric.key];
+        var line = metric.label + ": " + (v === null || v === undefined ? "–" : metric.f(v));
+        if (metric.bench && gr.bench) line += " (Richtwert " + metric.f(gr.bench[metric.bench]) + ")";
+        tip.appendChild(el("div", null, line));
+      }
+      tip.style.left = Math.max(110, Math.min(rect.width - 110, X(i) / W * rect.width)) + "px";
+      tip.style.top = "4px";
+    }
+    function leave() { cols.forEach(function (c) { c.classList.remove("dim"); }); tip.hidden = true; }
+    hit.addEventListener("mousemove", move);
+    bindTouch(hit, move);
+    hit.addEventListener("mouseleave", leave);
+    var legend = el("div", "legend muted small");
+    [["win", "Siege"], ["loss", "Niederlagen"], ["draw", "Unentschieden"], hasLine ? ["avg", metric.label + " (rechte Achse)"] : null,
+      hasLine && benchVals.length ? ["bench", "Richtwert für Stufe und Typ"] : null].filter(Boolean).forEach(function (x) {
+      var it = el("span", "legend-item");
+      it.appendChild(el("i", "sw " + x[0]));
+      it.appendChild(document.createTextNode(x[1]));
+      legend.appendChild(it);
+    });
+    wrap.appendChild(legend);
+    return wrap;
+  }
+
+  /** Tabelle je Gruppe: deine Werte neben dem Richtwert für Stufe und Typ. */
+  function groupTable(gs, by) {
+    var box = el("div", "gtable-wrap");
+    var t = el("table", "gtable");
+    var head = el("tr");
+    ["", "Gefechte", "Siege", "Ø Schaden", "Richtwert", "Aufklärung", "Richtwert", "Überlebt", "Verhältnis"].forEach(function (h, i) {
+      head.appendChild(el("th", null, i === 0 ? ({ tier: "Stufe", nation: "Nation", type: "Typ" })[by] : h));
+    });
+    var thead = el("thead"); thead.appendChild(head); t.appendChild(thead);
+    var tb = el("tbody");
+    gs.groups.forEach(function (g) {
+      var tr = el("tr", g.unknown ? "unknown" : "");
+      var b = g.bench || {};
+      [
+        [groupName(by, g.key), ""],
+        [fmt(g.battles), ""],
+        [pct(g.winRate, 1), "c-" + cmp(g.winRate, 0.5)],
+        [fmt(g.damage), b.damage ? "c-" + cmp(g.damage, b.damage) : ""],
+        [b.damage ? fmt(b.damage) : "–", "muted"],
+        [fmt(g.spotted, 2), b.spotted ? "c-" + cmp(g.spotted, b.spotted) : ""],
+        [b.spotted ? fmt(b.spotted, 2) : "–", "muted"],
+        [pct(g.survival, 0), b.survival ? "c-" + cmp(g.survival, b.survival) : ""],
+        [fmt(g.damageRatio, 2), b.damageRatio ? "c-" + cmp(g.damageRatio, b.damageRatio) : ""]
+      ].forEach(function (c) { tr.appendChild(el("td", c[1], c[0])); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    box.appendChild(t);
+    return box;
+  }
+
+  function groupCard(data) {
+    var c = card("pgroups", "Werte nach Stufe, Nation und Typ");
+    var state = { by: "tier", metric: GROUP_METRICS[0] };
+    var cache = {};
+    function gsFor(by) { return cache[by] || (cache[by] = Profile.groupStats(data.tanks, data.vehicles, by)); }
+    if (!gsFor("tier").groups.length) {
+      c.appendChild(el("p", "muted", "Sobald deine Panzerstatistik geladen ist, siehst du hier deine Werte nach Stufe, Nation und Typ."));
+      return c;
+    }
+    c.appendChild(el("p", "chart-sub muted small", "Säulen: deine Gefechte, aufgeteilt in Siege, Niederlagen und Unentschieden. Linie: die gewählte Kennzahl. " +
+      "Gestrichelt: was ein typischer Spieler mit Panzern dieser Stufe und dieses Typs schafft."));
+    var row = el("div", "seg-row");
+    row.appendChild(el("span", "seg-label muted small", "Aufteilen nach:"));
+    var seg = el("div", "seg");
+    GROUP_BY.forEach(function (o) {
+      var btn = el("button", "seg-btn", o.label);
+      btn.type = "button";
+      btn.dataset.key = o.key;
+      btn.addEventListener("click", function () { state.by = o.key; draw(); });
+      seg.appendChild(btn);
+    });
+    row.appendChild(seg);
+    row.appendChild(el("span", "seg-label muted small", "Kennzahl:"));
+    var sel = el("select", "gselect");
+    var hasFrags = gsFor("tier").hasFrags;
+    GROUP_METRICS.forEach(function (m, i) {
+      var o = el("option", null, m.label + (m.frags && !hasFrags ? " (nicht verfügbar)" : ""));
+      o.value = String(i);
+      if (m.frags && !hasFrags) o.disabled = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", function () { state.metric = GROUP_METRICS[Number(sel.value)]; draw(); });
+    row.appendChild(sel);
+    c.appendChild(row);
+    var holder = el("div");
+    c.appendChild(holder);
+    var note = el("p", "muted small pnote");
+    c.appendChild(note);
+    function draw() {
+      Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle("active", b.dataset.key === state.by); });
+      var gs = gsFor(state.by);
+      holder.innerHTML = "";
+      holder.appendChild(groupChart(gs, state.by, state.metric));
+      holder.appendChild(groupTable(gs, state.by));
+      var unk = gs.groups.filter(function (g) { return g.unknown; })[0];
+      var txt = "Richtwerte sind Näherungen, weil Wargaming keine Serverdurchschnitte veröffentlicht. Sie hängen von Stufe und Typ ab: Leichte Panzer sollen viel aufklären, Schwere und Jagdpanzer viel Schaden machen.";
+      if (unk) txt += " „Unbekannt“: " + unk.tanks + " Panzer mit " + fmt(unk.battles) + " Gefechten fehlen in der Panzerliste von Wargaming, deshalb kennt die App ihre Stufe, Nation und ihren Typ nicht.";
+      if (!gs.hasFrags) txt += " Abschüsse pro Panzer liefert Wargaming nicht, deshalb fehlen K/D und Abschüsse pro Gefecht in dieser Ansicht.";
+      note.textContent = txt;
+    }
+    draw();
+
+    // Kritische Hinweise je Klasse
+    var tips = Profile.classTips(data.tanks, data.vehicles);
+    if (tips.length) {
+      var tb = el("div", "ctips");
+      tb.appendChild(el("div", "eyebrow", "Das musst du je Panzertyp besser machen"));
+      tips.forEach(function (t) {
+        var it = el("div", "ctip " + (t.bad ? "bad" : "ok"));
+        it.appendChild(el("div", "ctip-title", Classes.TYPE_PLURAL[t.type] + " · " + fmt(t.battles) + " Gefechte"));
+        it.appendChild(el("div", null, t.text));
+        tb.appendChild(it);
+      });
+      c.appendChild(tb);
+    }
+    return c;
+  }
+
+  // ---------- Zeiträume ----------
+
+  var PERIOD_ROWS = [
+    { key: "winRate", label: "Siegquote", f: function (v) { return pct(v, 2); }, d: function (x) { return sign(x * 100, 2) + " %"; } },
+    { key: "avgTier", label: "Ø Stufe", f: function (v) { return fmt(v, 2); }, d: function (x) { return sign(x, 2); }, neutral: true },
+    { key: "damage", label: "Ø Schaden", f: function (v) { return fmt(v); }, d: function (x) { return sign(x, 0); } },
+    { key: "damageRatio", label: "Schadensverhältnis", f: function (v) { return fmt(v, 2); }, d: function (x) { return sign(x, 2); } },
+    { key: "kd", label: "K/D", f: function (v) { return fmt(v, 2); }, d: function (x) { return sign(x, 2); } },
+    { key: "spotted", label: "Aufklärung", f: function (v) { return fmt(v, 2); }, d: function (x) { return sign(x, 2); } },
+    { key: "survival", label: "Überlebensrate", f: function (v) { return pct(v, 1); }, d: function (x) { return sign(x * 100, 2) + " %"; } },
+    { key: "accuracy", label: "Trefferquote", f: function (v) { return pct(v, 1); }, d: function (x) { return sign(x * 100, 2) + " %"; } },
+    { key: "xp", label: "Ø EP", f: function (v) { return fmt(v); }, d: function (x) { return sign(x, 0); } },
+    { key: "battles", label: "Gefechte", f: function (v) { return fmt(v); }, count: true }
+  ];
+
+  function sign(x, d) { return (x > 0 ? "+" : x < 0 ? "−" : "±") + fmt(Math.abs(x), d); }
+
+  function periodCard(history) {
+    var c = card("pperiod", "Veränderung in 30, 60 und 90 Tagen");
+    var p = Profile.periods(history, [30, 60, 90]);
+    c.appendChild(el("p", "chart-sub muted small",
+      "Deine Werte nur aus dem Zeitraum, darunter die Abweichung von deinem Gesamtschnitt. Wargaming speichert keinen Verlauf: " +
+      "Die App legt bei jedem Besuch einen Stand pro Tag an und kann nur so weit zurückrechnen" +
+      (p.oldest ? ", wie sie Stände hat. Ältester Stand: " + dateLong(p.oldest) + " (vor " + p.spanDays + (p.spanDays === 1 ? " Tag)." : " Tagen).") : ".")));
+    if (!p.columns.some(function (col) { return col.stats; })) {
+      c.appendChild(el("p", "muted", "Noch kein Zeitraum verfügbar. Ab morgen siehst du hier die ersten Werte, nach 30, 60 und 90 Tagen jeweils den vollen Zeitraum."));
+      return c;
+    }
+    var box = el("div", "gtable-wrap");
+    var t = el("table", "gtable ptable");
+    var hr = el("tr");
+    hr.appendChild(el("th", null, "Wert"));
+    hr.appendChild(el("th", null, "Gesamt"));
+    p.columns.forEach(function (col) {
+      var th = el("th", null, col.days + " Tage");
+      if (col.partial) th.appendChild(el("div", "muted small", "bisher " + col.realDays + (col.realDays === 1 ? " Tag" : " Tage")));
+      hr.appendChild(th);
+    });
+    var th0 = el("thead"); th0.appendChild(hr); t.appendChild(th0);
+    var tb = el("tbody");
+    PERIOD_ROWS.forEach(function (r) {
+      var ov = p.overall[r.key];
+      if ((ov === null || ov === undefined) && !p.columns.some(function (col) { return col.stats && col.stats[r.key] !== null && col.stats[r.key] !== undefined; })) return;
+      var tr = el("tr");
+      tr.appendChild(el("td", null, r.label));
+      tr.appendChild(el("td", "muted", (ov === null || ov === undefined ? "–" : r.f(ov))));
+      p.columns.forEach(function (col) {
+        var td = el("td");
+        var v = col.stats ? col.stats[r.key] : null;
+        if (v === null || v === undefined) { td.textContent = "–"; td.className = "muted"; }
+        else {
+          td.appendChild(el("div", null, r.f(v)));
+          if (!r.count && ov !== null && ov !== undefined) {
+            var diff = v - ov;
+            var cls = r.neutral ? "plain" : (Math.abs(diff) < Math.abs(ov) * 0.005 ? "mid" : diff > 0 ? "hi" : "lo");
+            td.appendChild(el("div", "pdiff c-" + cls, r.d(diff)));
+          }
+        }
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    box.appendChild(t);
+    c.appendChild(box);
+    return c;
   }
 
   // ---------- Hauptfunktion ----------
@@ -499,6 +815,11 @@
     charts.appendChild(wc);
     container.appendChild(charts);
 
+    // Werte nach Stufe, Nation und Typ (wie Gefechte und Kennzahlen sich auf deine Panzer verteilen)
+    container.appendChild(groupCard(data));
+    // Zeiträume aus dem gespeicherten Tagesverlauf
+    container.appendChild(periodCard(data.history));
+
     // Spielstil-Balken
     var sc = card("", "Alle Werte im Detail");
     sc.appendChild(el("p", "muted small", "Die Mitte jedes Balkens ist der Server-Richtwert. Nach rechts (grün) bist du besser, nach links (rot) schlechter, ganz außen sind 50 % Abweichung."));
@@ -541,7 +862,10 @@
     }
     sc.appendChild(el("p", "muted small pnote",
       "Richtwerte sind Näherungen für einen typischen aktiven Spieler, weil Wargaming keine Serverdurchschnitte veröffentlicht. " +
-      "Schaden und EP sind an deine Panzer angepasst (verursacht ≈ " + fmt(Profile.BENCH.dmgPerHp * 100) + " % der HP deiner Panzer, gewichtet nach Gefechten; erhalten = verursacht geteilt durch das Richtwert-Verhältnis). " +
+      (b.byClass
+        ? "Schaden, EP, Aufklärung, Abschüsse, Überleben und Treffer hängen von Stufe und Typ deiner Panzer ab und sind nach deinen Gefechten gewichtet (Ø Stufe " + fmt(b.avgTier, 1) + "). " +
+          "Ein Leichter Panzer muss mehr aufklären als ein Schwerer oder ein Jagdpanzer, und auf Stufe X wird mehr Schaden erwartet als auf Stufe V. "
+        : "Schaden und EP sind an deine Panzer angepasst (verursacht ≈ " + fmt(Profile.BENCH.dmgPerHp * 100) + " % der HP deiner Panzer, gewichtet nach Gefechten). ") +
       "Rest-HP, Lebenszeit und Feuerrate werden aus deiner Panzerstatistik berechnet."));
     container.appendChild(sc);
   }

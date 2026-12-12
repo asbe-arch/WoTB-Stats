@@ -4,6 +4,7 @@
  */
 (function (root) {
   "use strict";
+  var Classes = root.Classes || (typeof require !== "undefined" ? require("./classes.js") : null);
 
   var STAT_FIELDS = [
     "battles", "wins", "losses", "damage_dealt", "damage_received", "frags",
@@ -44,12 +45,16 @@
   /**
    * Vergleichswerte für einen Panzer:
    * - mit >= 10 Gefechten: dein eigener Karriere-Schnitt auf dem Panzer
-   * - sonst: Faustregel aus der HP des Panzers (1x eigene HP Schaden ist solide)
+   * - sonst: Richtwert für Stufe und Klasse des Panzers (ohne bekannte Stufe: Faustregel aus der HP)
+   * vehicle: {tier, type} (optional). Leichte Panzer werden bei der Aufklärung strenger gemessen.
    */
-  function reference(careerAll, tankHp) {
+  function reference(careerAll, tankHp, vehicle) {
     var avg = averages(careerAll);
+    var type = vehicle && vehicle.type;
+    var cls = vehicle ? Classes.expect(vehicle.tier, type) : null;
+    var ref;
     if (avg && avg.battles >= MIN_CAREER_BATTLES) {
-      return {
+      ref = {
         source: "career",
         damage: Math.max(avg.damage, 1),
         frags: Math.max(avg.frags, 0.3),
@@ -58,16 +63,33 @@
         damageReceived: Math.max(avg.damageReceived, 1),
         battles: avg.battles
       };
+      // Als Leichter Panzer reicht ein schwacher eigener Aufklärungsschnitt nicht als Maßstab.
+      if (cls && type === "lightTank") ref.spotted = Math.max(ref.spotted, cls.spotted * 0.8);
+    } else if (cls) {
+      ref = {
+        source: "class",
+        damage: cls.damage,
+        frags: cls.frags,
+        spotted: cls.spotted,
+        hitRate: cls.accuracy,
+        damageReceived: cls.damageReceived,
+        battles: avg ? avg.battles : 0
+      };
+    } else {
+      ref = {
+        source: "hp",
+        damage: Math.max(tankHp || 1000, 1),
+        frags: 0.8,
+        spotted: 0.8,
+        hitRate: 0.75,
+        damageReceived: Math.max((tankHp || 1000) * 0.8, 1),
+        battles: avg ? avg.battles : 0
+      };
     }
-    return {
-      source: "hp",
-      damage: Math.max(tankHp || 1000, 1),
-      frags: 0.8,
-      spotted: 0.8,
-      hitRate: 0.75,
-      damageReceived: Math.max((tankHp || 1000) * 0.8, 1),
-      battles: avg ? avg.battles : 0
-    };
+    if (type) ref.type = type;
+    if (vehicle && vehicle.tier) ref.tier = vehicle.tier;
+    if (cls) ref.classDamage = cls.damage;
+    return ref;
   }
 
   function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
@@ -78,13 +100,14 @@
     return clamp(value / ref, 0, 2) / 2;
   }
 
-  var WEIGHTS = { damage: 0.45, frags: 0.15, spotted: 0.07, hitRate: 0.08, win: 0.15, survival: 0.10 };
+  var WEIGHTS = Classes.DEFAULT_WEIGHTS;
 
   /**
    * Bewertet eine Runde (oder mehrere zusammengefasste Runden eines Panzers).
    * delta: Ergebnis von diffStats, ref: Ergebnis von reference.
+   * Die Gewichte hängen von der Panzerklasse ab (ref.type oder type).
    */
-  function rate(delta, ref, tankHp) {
+  function rate(delta, ref, tankHp, type) {
     var n = delta.battles;
     if (!n || n < 1) return null;
     var dmg = delta.damage_dealt / n;
@@ -105,8 +128,9 @@
       // Nur zur Anzeige, fließt nicht in die Note ein: weniger erhaltener Schaden = besser
       received: ref.damageReceived ? (received ? clamp(ref.damageReceived / received, 0, 2) / 2 : 1) : 0.5
     };
+    var w = Classes.weights(type || ref.type);
     var score = 0;
-    Object.keys(WEIGHTS).forEach(function (k) { score += WEIGHTS[k] * parts[k]; });
+    Object.keys(w).forEach(function (k) { score += w[k] * parts[k]; });
     score = Math.round(score * 100);
 
     return {
@@ -126,7 +150,7 @@
         hitRate: hitRate,
         xp: delta.xp / n
       },
-      feedback: feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received)
+      feedback: feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received, spotted, type || ref.type)
     };
   }
 
@@ -140,9 +164,9 @@
 
   function pct(x) { return Math.round(x * 100); }
 
-  function feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received) {
+  function feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received, spotted, type) {
     var tips = [];
-    var refName = ref.source === "career" ? "deinem Schnitt auf diesem Panzer" : "der HP deines Panzers";
+    var refName = ref.source === "career" ? "deinem Schnitt auf diesem Panzer" : ref.source === "class" ? "dem Richtwert für " + Classes.label(ref.tier, ref.type) : "der HP deines Panzers";
     var dRatio = dmg / ref.damage;
     if (dRatio >= 1.3) tips.push({ type: "good", text: "Schaden " + pct(dRatio - 1) + " % über " + refName + "." });
     else if (dRatio <= 0.7) tips.push({ type: "bad", key: "damage", text: "Schaden " + pct(1 - dRatio) + " % unter " + refName + "." });
@@ -159,6 +183,14 @@
     if (hitRate !== null && hitRate < ref.hitRate - 0.1) tips.push({ type: "bad", key: "hitRate", text: "Trefferquote " + pct(hitRate) + " %: Zielen lohnt sich (Schwachstellen, Schuss abwarten)." });
     if (survival < 0.34 && n >= 1 && dRatio < 1) tips.push({ type: "bad", key: "died", text: "Zerstört, bevor du deinen üblichen Schaden gemacht hast: vorsichtiger positionieren und HP gezielt tauschen." });
     if (survival >= 0.99 && dRatio < 0.6) tips.push({ type: "bad", text: "Überlebt, aber kaum Schaden: aktiver ins Gefecht eingreifen." });
+    if (ref.classDamage && ref.source === "career") {
+      var cRatio = dmg / ref.classDamage;
+      if (cRatio >= 1.3) tips.push({ type: "good", text: "Schaden " + pct(cRatio - 1) + " % über dem Richtwert für " + Classes.label(ref.tier, ref.type) + " (" + n0(ref.classDamage) + ")." });
+      else if (cRatio <= 0.7) tips.push({ type: "bad", key: "classDamage", text: "Schaden " + pct(1 - cRatio) + " % unter dem Richtwert für " + Classes.label(ref.tier, ref.type) + " (" + n0(ref.classDamage) + ")." });
+    }
+    if (type === "lightTank" && spotted !== undefined && ref.spotted) {
+      if (spotted >= ref.spotted * 1.5 && spotted >= 2) tips.push({ type: "good", text: "Starke Aufklärung für einen Leichten Panzer." });
+    }
     if (n >= 3 && winRate >= 0.7) tips.push({ type: "good", text: "Siegquote " + pct(winRate) + " % in dieser Serie." });
     return tips;
   }
@@ -180,6 +212,7 @@
    */
   function improve(result, ref, tankType) {
     if (!result) return null;
+    tankType = tankType || (ref && ref.type);
     var v = result.values, p = result.parts, n = result.battles;
     var hint = TYPE_HINT[tankType] || { cover: "Fahr nach jedem Schuss zurück in Deckung, bis du wieder geladen hast.", dmg: "Schieß auf Schwachstellen, nie auf die stärkste Panzerung." };
     var cands = [];
@@ -189,7 +222,8 @@
     function add(key, gap, text) { cands.push({ key: key, gap: gap, text: text }); }
 
     if (p.damage < 0.45) {
-      add("damage", 0.5 - p.damage, "Zu wenig Schaden: " + n0(v.damage) + per + ", dein Ziel auf diesem Panzer sind mindestens " + n0(ref.damage) + ". " + hint.dmg);
+      var dGoal = ref.source === "class" ? ", Richtwert für " + Classes.label(ref.tier, ref.type) + " sind " : ", dein Ziel auf diesem Panzer sind mindestens ";
+      add("damage", 0.5 - p.damage, "Zu wenig Schaden: " + n0(v.damage) + per + dGoal + n0(ref.damage) + ". " + hint.dmg);
     }
     if (p.received !== undefined && p.received < 0.4 && ref.damageReceived) {
       add("received", 0.5 - p.received, "Zu viel eingesteckt: " + n0(v.damageReceived) + per + " statt höchstens " + n0(ref.damageReceived) + ". " + hint.cover);
@@ -202,8 +236,13 @@
     } else if (died && !many) {
       add("died", 0.12, "Du wurdest zerstört, obwohl dein Schaden stimmte. Zieh dich unter 30 % HP zurück und erzwinge keinen letzten Tausch: Am Ende entscheiden deine HP das Gefecht.");
     }
-    if (ref.spotted && v.spotted < ref.spotted * 0.5 && (tankType === "lightTank" || tankType === "mediumTank")) {
-      add("spotted", 0.2, "Zu wenig aufgeklärt (" + (many ? v.spotted.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : Math.round(v.spotted)) + ", Ziel mindestens " + Math.max(1, Math.round(ref.spotted)) + "). Fahr in den ersten 30 Sekunden an eine Ecke mit Blick auf die Gegnerrouten.");
+    var spotTxt = many ? v.spotted.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : String(Math.round(v.spotted));
+    if (tankType === "lightTank" && ref.spotted && v.spotted < ref.spotted * 0.75) {
+      // Beim Leichten ist Aufklärung die Hauptaufgabe und wiegt so schwer wie fehlender Schaden.
+      add("spotted", 0.15 + (1 - v.spotted / ref.spotted) * 0.4, "Als Leichter Panzer zu wenig aufgeklärt (" + spotTxt + ", Ziel mindestens " +
+        Math.max(2, Math.round(ref.spotted)) + "). " + Classes.ROLE.lightTank.spotted);
+    } else if (tankType === "mediumTank" && ref.spotted && v.spotted < ref.spotted * 0.5) {
+      add("spotted", 0.12, "Zu wenig aufgeklärt (" + spotTxt + ", Ziel mindestens " + Math.max(1, Math.round(ref.spotted)) + "). " + Classes.ROLE.mediumTank.spotted);
     }
     if (ref.frags && v.frags < ref.frags * 0.4 && p.damage >= 0.45) {
       add("frags", 0.1, "Schaden ohne Abschüsse bringt wenig. Schieß immer zuerst auf den Gegner mit den wenigsten HP in Reichweite.");
@@ -227,7 +266,8 @@
     averages: averages,
     reference: reference,
     rate: rate,
-    grade: grade
+    grade: grade,
+    WEIGHTS: WEIGHTS
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;

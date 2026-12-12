@@ -220,7 +220,7 @@
       state.records = fresh.concat(state.records).slice(0, 500);
       state.lastCheck = Date.now();
       if (state.player.overall) {
-        state.history = Profile.addHistory(state.history, Profile.historyEntry(state.player.overall, state.player.achievements, Date.now()));
+        state.history = Profile.addHistory(state.history, Profile.historyEntry(state.player.overall, state.player.achievements, Date.now(), tanks, state.vehicles));
       }
       save();
       render();
@@ -470,8 +470,11 @@
     }
     var refText = r.ref.source === "career"
       ? "Maßstab: dein Schnitt aus " + fmt(r.ref.battles) + " Gefechten auf diesem Panzer (Ø " + fmt(r.ref.damage) + " Schaden)."
-      : "Maßstab: HP des Panzers (" + fmt(r.ref.damage) + "), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte damit hast.";
+      : r.ref.source === "class"
+        ? "Maßstab: Richtwert für " + Classes.label(r.ref.tier, r.ref.type) + " (" + fmt(r.ref.damage) + " Schaden, " + fmt(r.ref.spotted, 1) + " aufgeklärt), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte mit dem Panzer hast."
+        : "Maßstab: HP des Panzers (" + fmt(r.ref.damage) + "), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte damit hast.";
     if (r.ref.source === "career" && r.ref.damageReceived) refText = refText.replace(" Schaden).", " verursacht, Ø " + fmt(r.ref.damageReceived) + " erhalten).");
+    if (r.ref.source === "career" && r.ref.classDamage) refText += " Richtwert für " + Classes.label(r.ref.tier, r.ref.type) + ": " + fmt(r.ref.classDamage) + " Schaden.";
     c.appendChild(el("div", "ref muted", refText));
     return c;
   }
