@@ -12,7 +12,7 @@
   var TYPE_LABEL = { lightTank: "Leichter Panzer", mediumTank: "Mittlerer Panzer", heavyTank: "Schwerer Panzer", "AT-SPG": "Jagdpanzer" };
   var ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
-  // Gemeinsame Einstellungen (App-ID, zuletzt genutzte Spieler, Panzer-Cache)
+  // Gemeinsame Einstellungen (zuletzt genutzte Spieler, Panzer-Cache)
   var global = loadGlobal();
   // Daten des gerade angezeigten Spielers
   var state = null;
@@ -25,7 +25,7 @@
     var g = null;
     try { g = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { /* ignorieren */ }
     g = g || {};
-    g.appId = g.appId || "";
+    delete g.appId; // früher änderbare eigene ID wird nicht mehr genutzt
     g.realm = g.realm || CONFIG.defaultRealm || "eu";
     g.recent = g.recent || [];
     g.vehicles = g.vehicles || {};
@@ -36,8 +36,8 @@
     localStorage.setItem(STORE_KEY, JSON.stringify(global));
   }
 
-  /** Eigene Application-ID aus den Einstellungen, sonst die in index.html hinterlegte. */
-  function appId() { return global.appId || CONFIG.appId || ""; }
+  /** Die in index.html hinterlegte Application-ID (für Nutzer nicht sichtbar/änderbar). */
+  function appId() { return CONFIG.appId || ""; }
 
   function playerKey(realm, accountId) { return STORE_KEY + ":player:" + realm + ":" + accountId; }
 
@@ -100,11 +100,7 @@
     if (ev) ev.preventDefault();
     var realm = $("#realm").value;
     var nick = $("#nickname").value.trim();
-    var ownId = $("#appId").value.trim();
-    if (ownId !== (CONFIG.appId || "")) global.appId = ownId;
-    else global.appId = "";
     if (!nick) { status("Bitte einen Spielernamen eingeben.", true); return; }
-    if (!appId()) { status("Bitte unter „Erweitert“ eine Application-ID eintragen.", true); return; }
     openPlayer(nick, realm);
   }
 
@@ -245,7 +241,6 @@
     document.title = APP_TITLE;
     $("#setup").hidden = false;
     $("#main").hidden = true;
-    $("#appId").value = appId();
     $("#realm").value = prefillRealm || global.realm || "eu";
     $("#nickname").value = prefillName || "";
     $("#nickname").focus();
