@@ -39,9 +39,10 @@ body {
 .value.flash { animation: flash 1.6s ease-out; }
 @keyframes flash { 0% { color: var(--accent); } 100% { color: var(--text); } }
 .error { margin-top: 8px; font-size: 13px; color: var(--bad); }
-/* Zurücksetzen: nur sichtbar, wenn die Maus über dem Widget ist (in OBS über "Interagieren") */
+/* Neue Session: nur sichtbar, wenn die Maus über dem Widget ist (in OBS über "Interagieren").
+   Sitzt mittig auf dem unteren Rand, damit er keine Werte verdeckt. */
 .reset {
-  position: absolute; top: 6px; right: 6px;
+  position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); white-space: nowrap;
   font: inherit; font-size: 12px; color: var(--text);
   background: #22304d; border: 1px solid var(--line); border-radius: 6px;
   padding: 2px 8px; cursor: pointer; opacity: 0; transition: opacity .2s;

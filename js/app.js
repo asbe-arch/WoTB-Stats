@@ -238,9 +238,14 @@
     return running;
   }
 
-  function newSession() {
-    state.sessionStart = Date.now();
-    save();
+  /* „Neue Session“ sitzt im Stream-Widget. Startet es dort eine neue Session, schreibt es den
+     neuen Startzeitpunkt in die Spielerdaten; hier wird er übernommen und die Ansicht aktualisiert. */
+  function onStorage(e) {
+    if (!state || !e.key || e.key !== playerKey(state.realm, state.player.account_id) || !e.newValue) return;
+    var s = null;
+    try { s = JSON.parse(e.newValue); } catch (err) { return; }
+    if (!s || !s.sessionStart || s.sessionStart === state.sessionStart) return;
+    state.sessionStart = s.sessionStart;
     render();
     status("Neue Session gestartet. Alle früheren Runden bleiben im Verlauf.");
   }
@@ -472,7 +477,6 @@
     });
     $("#setupForm").addEventListener("submit", connect);
     $("#btnCheck").addEventListener("click", manualCheck);
-    $("#btnSession").addEventListener("click", newSession);
     $("#btnSettings").addEventListener("click", switchPlayer);
     $("#btnWidget").addEventListener("click", function () { window.open(widgetUrl(), "_blank", "noopener"); });
     $("#btnWidgetCopy").addEventListener("click", copyWidgetLink);
@@ -482,6 +486,7 @@
 
     // Vor/Zurück im Browser wechselt zwischen Spielerauswahl und Spielern.
     window.addEventListener("popstate", route);
+    window.addEventListener("storage", onStorage);
     // Startadresse zeigt immer die Spielerauswahl; /WoTB-Stats/Name (oder ?spieler=Name) öffnet direkt diesen Spieler.
     route();
   }

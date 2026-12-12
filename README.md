@@ -60,7 +60,7 @@ Link: `https://asbe-arch.github.io/WoTB-Stats/widget.html?spieler=Name&server=eu
 | `neu=1` | Session beim Laden auf 0 setzen |
 | `demo=1` | Testdaten ohne Wargaming-Verbindung |
 
-Zurücksetzen: Maus über das Widget, dann erscheint oben rechts „Zurücksetzen“ (in OBS: Quelle rechtsklicken → „Interagieren“). Außerdem beginnt die Session automatisch neu, wenn das Widget 3 Stunden lang nicht offen war.
+Neue Session: Maus über das Widget, dann erscheint oben rechts „Neue Session“ (in OBS: Quelle rechtsklicken → „Interagieren“). Ist das Widget über „Stream-Widget öffnen“ im selben Browser offen, startet der Knopf auch in der App eine neue Session. Außerdem beginnt die Widget-Session automatisch neu, wenn das Widget 3 Stunden lang nicht offen war.
 
 ## Starten
 
