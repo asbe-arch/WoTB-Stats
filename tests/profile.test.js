@@ -158,6 +158,19 @@ test("Werte nach Stufe, Nation und Typ inklusive unbekannter Panzer", () => {
   const tips = Profile.classTips(tk, veh);
   const lt = tips.find(t => t.type === "lightTank");
   assert.ok(lt.bad && lt.text.includes("Gegner pro Gefecht auf"));
+  // Schaden-Ziele je Stufe statt einer Zahl für den ganzen Typ
+  const veh2 = { 1: { tier: 8, type: "heavyTank" }, 2: { tier: 9, type: "heavyTank" } };
+  const tk2 = [
+    { tank_id: 1, all: { battles: 200, wins: 110, losses: 90, damage_dealt: 200 * 1700, damage_received: 200 * 1400, spotted: 120, survived_battles: 80, hits: 1000, shots: 1200, xp: 1 } },
+    { tank_id: 2, all: { battles: 100, wins: 50, losses: 50, damage_dealt: 100 * 1500, damage_received: 100 * 1400, spotted: 60, survived_battles: 40, hits: 500, shots: 600, xp: 1 } }
+  ];
+  const ht = Profile.classTips(tk2, veh2).find(t => t.type === "heavyTank");
+  assert.deepStrictEqual(ht.tiers.map(x => x.tier), [8, 9]);
+  const t9 = ht.tiers[1];
+  assert.strictEqual(t9.bench, Classes.expect(9, "heavyTank").damage);
+  assert.strictEqual(t9.target, t9.bench);                  // unter Richtwert: Ziel = Richtwert der Stufe
+  assert.ok(Math.abs(ht.tiers[0].target - 1700 * 1.05) < 1e-9); // über Richtwert: 5 % mehr als jetzt
+  assert.ok(ht.text.includes("Stufe IX"));
 });
 
 test("Zeiträume 30/60/90 Tage aus dem Tagesverlauf", () => {
