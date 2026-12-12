@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body>
   <header class="topbar">
@@ -46,17 +46,17 @@
         <div id="lastCheck" class="muted small"></div>
       </div>
 
-      <div id="profile" class="profile"></div>
-
       <section class="card">
         <h2>Aktuelle Session <span id="sessionSince" class="muted small"></span></h2>
         <div id="sessionSummary" class="summary"></div>
       </section>
 
-      <section>
+      <section class="session-rounds">
         <h2 class="section-title">Runden dieser Session</h2>
-        <div id="sessionList" class="list"></div>
+        <div id="sessionList" class="list chat-box"></div>
       </section>
+
+      <div id="profile" class="profile"></div>
 
       <section id="historyBox" hidden>
         <h2 class="section-title">Frühere Runden</h2>
@@ -101,6 +101,6 @@
   <script src="js/profile.js?v=23"></script>
   <script src="js/profile-view.js?v=23"></script>
   <script src="js/api.js?v=18"></script>
-  <script src="js/app.js?v=23"></script>
+  <script src="js/app.js?v=24"></script>
 </body>
 </html>
