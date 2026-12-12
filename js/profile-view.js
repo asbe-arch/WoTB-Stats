@@ -261,28 +261,34 @@
     return v < ref ? ref : v * 1.05;
   }
 
-  function damageTexts(m, b, vi) {
-    var t = "Du verursachst " + fmt(m.damage) + " Schaden pro Gefecht (Richtwert " + fmt(b.damage) + ") und erhältst " +
-      fmt(m.damageReceived) + " (Richtwert " + fmt(b.damageReceived) + "). Schadensverhältnis " + ratio(m.damageRatio) + " bei Richtwert " + ratio(b.damageRatio) + ".";
-    var dealtC = cmp(m.damage, b.damage), recC = cmp(m.damageReceived, b.damageReceived, true);
-    var tip;
-    if (dealtC === "lo" && recC === "lo") {
-      t += " Du machst zu wenig und steckst zu viel ein.";
-      tip = "Ziel: " + fmt(target(m.damage, b.damage)) + " verursacht und höchstens " + fmt(target(m.damageReceived, b.damageReceived, true)) + " erhalten. " +
-        "Bleib in Deckung, bis du sicher triffst, schieß und zieh dich sofort zurück.";
-    } else if (dealtC === "lo") {
-      t += " Dein Schaden ist zu niedrig.";
-      tip = "Ziel: mindestens " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. " + Profile.areaTip("damage", b);
-    } else if (recC === "lo") {
-      t += " Du steckst zu viel ein.";
-      tip = "Ziel: höchstens " + fmt(target(m.damageReceived, b.damageReceived, true)) + " erhalten pro Gefecht. " + Profile.areaTip("received", b);
-    } else if (cmp(m.accuracy, b.accuracy) === "lo") {
-      tip = "Ziel: Trefferquote " + pct(target(m.accuracy, b.accuracy), 0) + ". " + Profile.areaTip("accuracy", b);
-    } else {
-      tip = "Nächstes Ziel: " + fmt(target(m.damage, b.damage)) + " Schaden pro Gefecht. Spiel die nächsten 50 Gefechte vor allem " +
-        (vi.best.length ? vi.best.map(tankLabel).join(" und ") : "deine stärksten Panzer") + " und schieß jede Nachladung ab.";
-    }
-    return { text: t, tip: tip };
+  function cellText(w) {
+    var v = w.area === "survival" ? pct(w.value, 0) + " überlebt" : w.area === "spotted" ? fmt(w.value, 2) + " aufgeklärt" : fmt(w.value) + " Schaden";
+    var r = w.area === "survival" ? pct(w.bench, 0) : w.area === "spotted" ? fmt(w.bench, 2) : fmt(w.bench);
+    return Classes.TYPE_PLURAL[w.type] + ", Stufe " + ROMAN[w.tier] + " (" + v + ", Richtwert " + r + ")";
+  }
+
+  function stepsBox(list) {
+    var u = el("ul", "steps");
+    list.forEach(function (x) { u.appendChild(el("li", null, x)); });
+    return u;
+  }
+
+  /*
+   * Schaden: nur deine eigenen Werte, Richtwerte ausschließlich je Typ und Stufe (keine Mischwerte).
+   */
+  function damageTexts(m, cs) {
+    var t = "Du verursachst " + fmt(m.damage) + " und erhältst " + fmt(m.damageReceived) + " Schaden pro Gefecht, Schadensverhältnis " + ratio(m.damageRatio) + ".";
+    var w = Profile.weakestCell(cs, ["damage"]);
+    var steps;
+    if (w) {
+      t += " Am meisten Schaden fehlt dir hier: " + cellText(w) + ".";
+      steps = Classes.steps(w.type, "damage", 3);
+    } else if (cs.length) {
+      t += " Auf allen Stufen und Typen liegst du beim Schaden über dem Richtwert.";
+      var main = cs.slice().sort(function (x, y) { return y.battles - x.battles; })[0];
+      steps = Classes.steps(main.type, "damage", 2);
+    } else steps = Classes.steps(null, "damage", 2);
+    return { text: t, steps: steps };
   }
 
   function winTexts(m, b, vi) {
@@ -320,22 +326,17 @@
     shots: ["Schüsse pro Gefecht", function (v) { return fmt(v, 1); }]
   };
 
-  function styleTexts(m, b, cl) {
-    var t = "Aufklärung " + fmt(m.spotted, 2) + " (Richtwert " + fmt(b.spotted, 2) + "), überlebt " + pct(m.survival, 0) + " (Richtwert " + pct(b.survival, 0) + ")";
-    if (m.accuracy !== null) t += ", Treffer " + pct(m.accuracy) + " (Richtwert " + pct(b.accuracy) + ")";
-    if (m.rof) t += ", " + fmt(m.rof, 2) + " Schüsse pro Minute (Richtwert " + fmt(b.rof, 1) + ")";
-    t += ".";
-    // Anweisung zur schwächsten Spielstil-Kennzahl (Schaden und Siege haben eigene Karten)
-    var keys = Object.keys(STYLE_GOAL).filter(function (k) { return cl.ratios[k] !== null; });
-    keys.sort(function (a, c) { return cl.ratios[a] - cl.ratios[c]; });
-    var k = keys[0];
-    var tip = "";
-    if (k) {
-      var g = STYLE_GOAL[k];
-      tip = (cl.ratios[k] < 0.99 ? "Ziel: " : "Nächstes Ziel: ") + g[0] + " " + g[1](target(m[k], b[k])) + ". " + Profile.areaTip(k, b);
-      if (cl.ratios[k] < 0.99) t += " Schwächster Punkt: " + g[0] + ".";
+  function styleTexts(m, cs) {
+    var t = "Aufklärung " + fmt(m.spotted, 2) + ", überlebt " + pct(m.survival, 0);
+    if (m.accuracy !== null) t += ", Treffer " + pct(m.accuracy);
+    t += " (über alle Panzer, ohne Richtwert, weil der vom Typ abhängt).";
+    var w = Profile.weakestCell(cs, ["spotted", "survival"]);
+    var steps = [];
+    if (w) {
+      t += " Schwächster Punkt: " + cellText(w) + ".";
+      steps = Classes.steps(w.type, w.area, 3);
     }
-    return { text: t, tip: tip };
+    return { text: t, steps: steps };
   }
 
   // ---------- Werte nach Stufe, Nation, Typ ----------
@@ -348,18 +349,18 @@
     { key: "type", label: "Typ" }
   ];
 
-  // Kennzahlen für die Linie. bench: Name des Richtwerts der Gruppe (Stufe und Klasse), falls vorhanden.
+  // Kennzahlen für die Linie. Ohne Richtwert: eine Gruppe (Stufe, Nation oder Typ) mischt immer Typen oder Stufen.
   var GROUP_METRICS = [
     { key: "winRate", label: "Siegquote", f: function (v) { return pct(v, 1); }, axis: function (v) { return pct(v, 0); } },
     { key: "battles", label: "Gefechte", f: function (v) { return fmt(v); } },
-    { key: "damageRatio", label: "Schadensverhältnis", f: function (v) { return fmt(v, 2); }, bench: "damageRatio" },
+    { key: "damageRatio", label: "Schadensverhältnis", f: function (v) { return fmt(v, 2); } },
     { key: "kd", label: "Abschüsse pro Tod (K/D)", f: function (v) { return fmt(v, 2); }, frags: true },
-    { key: "damage", label: "Schaden pro Gefecht", f: function (v) { return fmt(v); }, bench: "damage" },
+    { key: "damage", label: "Schaden pro Gefecht", f: function (v) { return fmt(v); } },
     { key: "frags", label: "Abschüsse pro Gefecht", f: function (v) { return fmt(v, 2); }, frags: true },
     { key: "hits", label: "Treffer pro Gefecht", f: function (v) { return fmt(v, 1); } },
-    { key: "spotted", label: "Aufklärung pro Gefecht", f: function (v) { return fmt(v, 2); }, bench: "spotted" },
+    { key: "spotted", label: "Aufklärung pro Gefecht", f: function (v) { return fmt(v, 2); } },
     { key: "accuracy", label: "Trefferquote", f: function (v) { return pct(v, 1); }, axis: function (v) { return pct(v, 0); } },
-    { key: "survival", label: "Überlebensrate", f: function (v) { return pct(v, 1); }, axis: function (v) { return pct(v, 0); }, bench: "survival" },
+    { key: "survival", label: "Überlebensrate", f: function (v) { return pct(v, 1); }, axis: function (v) { return pct(v, 0); } },
     { key: "xp", label: "Ø EP", f: function (v) { return fmt(v); } }
   ];
 
@@ -486,29 +487,27 @@
     return wrap;
   }
 
-  /** Tabelle je Gruppe: deine Werte neben dem Richtwert für Stufe und Typ. */
+  /** Tabelle je Gruppe: nur deine Werte. Richtwerte gibt es nur je Typ und Stufe (unten bei den Panzertypen). */
   function groupTable(gs, by) {
     var box = el("div", "gtable-wrap");
     var t = el("table", "gtable");
     var head = el("tr");
-    ["", "Gefechte", "Siege", "Ø Schaden", "Richtwert", "Aufklärung", "Richtwert", "Überlebt", "Verhältnis"].forEach(function (h, i) {
-      head.appendChild(el("th", null, i === 0 ? ({ tier: "Stufe", nation: "Nation", type: "Typ" })[by] : h));
+    [({ tier: "Stufe", nation: "Nation", type: "Typ" })[by], "Gefechte", "Siege", "Ø Schaden", "Aufklärung", "Überlebt", "Verhältnis", "Treffer"].forEach(function (h) {
+      head.appendChild(el("th", null, h));
     });
     var thead = el("thead"); thead.appendChild(head); t.appendChild(thead);
     var tb = el("tbody");
     gs.groups.forEach(function (g) {
       var tr = el("tr", g.unknown ? "unknown" : "");
-      var b = g.bench || {};
       [
         [groupName(by, g.key), ""],
         [fmt(g.battles), ""],
         [pct(g.winRate, 1), "c-" + cmp(g.winRate, 0.5)],
-        [fmt(g.damage), b.damage ? "c-" + cmp(g.damage, b.damage) : ""],
-        [b.damage ? fmt(b.damage) : "–", "muted"],
-        [fmt(g.spotted, 2), b.spotted ? "c-" + cmp(g.spotted, b.spotted) : ""],
-        [b.spotted ? fmt(b.spotted, 2) : "–", "muted"],
-        [pct(g.survival, 0), b.survival ? "c-" + cmp(g.survival, b.survival) : ""],
-        [fmt(g.damageRatio, 2), b.damageRatio ? "c-" + cmp(g.damageRatio, b.damageRatio) : ""]
+        [fmt(g.damage), ""],
+        [fmt(g.spotted, 2), ""],
+        [pct(g.survival, 0), ""],
+        [fmt(g.damageRatio, 2), ""],
+        [pct(g.accuracy, 0), ""]
       ].forEach(function (c) { tr.appendChild(el("td", c[1], c[0])); });
       tb.appendChild(tr);
     });
@@ -526,8 +525,7 @@
       c.appendChild(el("p", "muted", "Sobald deine Panzerstatistik geladen ist, siehst du hier deine Werte nach Stufe, Nation und Typ."));
       return c;
     }
-    c.appendChild(el("p", "chart-sub muted small", "Säulen: deine Gefechte, aufgeteilt in Siege, Niederlagen und Unentschieden. Linie: die gewählte Kennzahl. " +
-      "Gestrichelt: was ein typischer Spieler mit Panzern dieser Stufe und dieses Typs schafft."));
+    c.appendChild(el("p", "chart-sub muted small", "Säulen: deine Gefechte, aufgeteilt in Siege, Niederlagen und Unentschieden. Linie: die gewählte Kennzahl."));
     var row = el("div", "seg-row");
     row.appendChild(el("span", "seg-label muted small", "Aufteilen nach:"));
     var seg = el("div", "seg");
@@ -562,7 +560,7 @@
       holder.appendChild(groupChart(gs, state.by, state.metric));
       holder.appendChild(groupTable(gs, state.by));
       var unk = gs.groups.filter(function (g) { return g.unknown; })[0];
-      var txt = "Richtwerte sind Näherungen, weil Wargaming keine Serverdurchschnitte veröffentlicht. Sie hängen von Stufe und Typ ab: Leichte Panzer sollen viel aufklären, Schwere und Jagdpanzer viel Schaden machen.";
+      var txt = "Ohne Richtwerte: Eine Stufe mischt Leichte, Mittlere, Schwere und Jagdpanzer, ein Typ mischt Stufen. Richtwerte vergleicht die App nur je Typ und Stufe, unten bei deinen Panzertypen.";
       if (unk) txt += " „Unbekannt“: " + unk.tanks + " Panzer mit " + fmt(unk.battles) + " Gefechten fehlen in der Panzerliste von Wargaming, deshalb kennt die App ihre Stufe, Nation und ihren Typ nicht.";
       if (!gs.hasFrags) txt += " Abschüsse pro Panzer liefert Wargaming nicht, deshalb fehlen K/D und Abschüsse pro Gefecht in dieser Ansicht.";
       note.textContent = txt;
@@ -573,22 +571,25 @@
     var tips = Profile.classTips(data.tanks, data.vehicles);
     if (tips.length) {
       var tb = el("div", "ctips");
-      tb.appendChild(el("div", "eyebrow", "Das musst du je Panzertyp besser machen"));
+      tb.appendChild(el("div", "eyebrow", "So spielst du deine Panzertypen besser"));
       tips.forEach(function (t) {
         var it = el("div", "ctip " + (t.bad ? "bad" : "ok"));
         it.appendChild(el("div", "ctip-title", Classes.TYPE_PLURAL[t.type] + " · " + fmt(t.battles) + " Gefechte"));
         it.appendChild(el("div", null, t.text));
+        if (t.steps && t.steps.length) it.appendChild(stepsBox(t.steps));
         if (t.tiers && t.tiers.length) {
-          // Schaden hängt von der Stufe ab: eigenes Ziel je Stufe
+          // Richtwerte nur je Stufe dieses Typs
+          var spot = t.type === "lightTank" || t.type === "mediumTank";
           var tt = el("table", "gtable ttable");
           var hr = el("tr");
-          ["Stufe", "Gefechte", "Schaden", "Richtwert", "Ziel"].concat(t.type === "lightTank" ? ["Aufkl.", "Richtwert"] : []).forEach(function (h) { hr.appendChild(el("th", null, h)); });
+          ["Stufe", "Gefechte", "Schaden", "Richtw.", "Ziel"].concat(spot ? ["Aufkl.", "Richtw."] : []).concat(["Überlebt", "Richtw."]).forEach(function (h) { hr.appendChild(el("th", null, h)); });
           var th = el("thead"); th.appendChild(hr); tt.appendChild(th);
           var tbody = el("tbody");
           t.tiers.forEach(function (x) {
             var tr = el("tr");
-            [[ROMAN[x.tier], ""], [fmt(x.battles), ""], [fmt(x.damage), "c-" + cmp(x.damage, x.bench)], [fmt(x.bench), "muted"], [fmt(x.target), ""]]
-              .concat(t.type === "lightTank" ? [[fmt(x.spotted, 2), "c-" + cmp(x.spotted, x.benchSpotted)], [fmt(x.benchSpotted, 2), "muted"]] : [])
+            [[ROMAN[x.tier], ""], [fmt(x.battles), ""], [fmt(x.damage), "c-" + cmp(x.damage, x.bench.damage)], [fmt(x.bench.damage), "muted"], [fmt(x.target), ""]]
+              .concat(spot ? [[fmt(x.spotted, 2), "c-" + cmp(x.spotted, x.bench.spotted)], [fmt(x.bench.spotted, 2), "muted"]] : [])
+              .concat([[pct(x.survival, 0), "c-" + cmp(x.survival, x.bench.survival)], [pct(x.bench.survival, 0), "muted"]])
               .forEach(function (c) { tr.appendChild(el("td", c[1], c[0])); });
             tbody.appendChild(tr);
           });
@@ -683,6 +684,8 @@
     var m = data.metrics.m, b = data.metrics.bench;
     var vi = Profile.vehicleInsights(data.tanks, data.vehicles);
     var cl = Profile.classify(m, b);
+    var cs = Profile.cells(data.tanks, data.vehicles, 20);
+    var weak = Profile.weakestCell(cs);
     var tr = Profile.trend(data.history);
     var pr = Profile.progress(data.history);
 
@@ -692,7 +695,8 @@
     left.appendChild(el("div", "eyebrow", "Dein Spielertyp"));
     var titleRow = el("div", "pclass-title");
     titleRow.appendChild(el("h2", null, cl.title));
-    if (cl.weakest && cl.weakest.ratio < 0.97) titleRow.appendChild(el("span", "tag bad", "Baustelle: " + cl.weakest.label));
+    // Baustelle nur aus einem Vergleich innerhalb von Typ und Stufe, nie aus Mischwerten
+    if (weak) titleRow.appendChild(el("span", "tag bad", "Baustelle: " + weak.label + " (" + Classes.TYPE_PLURAL[weak.type] + ", Stufe " + ROMAN[weak.tier] + ")"));
     if (cl.strongest && cl.strongest.ratio > 1.03) titleRow.appendChild(el("span", "tag good", "Stärke: " + cl.strongest.label));
     left.appendChild(titleRow);
     left.appendChild(el("p", null, cl.text));
@@ -742,9 +746,9 @@
 
     // Vier Übersichtskarten mit Tipp
     var grid = el("div", "pgrid");
-    var dT = damageTexts(m, b, vi), wT = winTexts(m, b, vi), bT = battleTexts(m, b), sT = styleTexts(m, b, cl);
+    var dT = damageTexts(m, cs), wT = winTexts(m, b, vi), bT = battleTexts(m, b), sT = styleTexts(m, cs);
     [
-      { title: "Schaden", value: ratio(m.damageRatio), vs: "Richtwert " + ratio(b.damageRatio), cls: cmp(m.damageRatio, b.damageRatio),
+      { title: "Schaden", value: ratio(m.damageRatio), vs: "Schadensverhältnis", cls: "",
         extra: fmt(m.damage) + " verursacht · " + fmt(m.damageReceived) + " erhalten pro Gefecht", t: dT },
       { title: "Siege", value: pct(m.winRate, 2), vs: "Richtwert " + pct(b.winRate), cls: cmp(m.winRate, b.winRate),
         extra: fmt(m.battles) + " Gefechte insgesamt", t: wT },
@@ -761,6 +765,7 @@
       if (x.extra) c.appendChild(el("div", "psum-extra muted", x.extra));
       c.appendChild(el("p", null, x.t.text));
       if (x.t.tip) c.appendChild(tipBox(x.t.tip));
+      if (x.t.steps && x.t.steps.length) { var tb2 = el("div", "ptip"); tb2.appendChild(stepsBox(x.t.steps)); c.appendChild(tb2); }
       grid.appendChild(c);
     });
     container.appendChild(grid);
@@ -769,10 +774,10 @@
     var charts = el("div", "pcharts");
     var dc = card("", "Schaden");
     var kp = el("div", "kpis");
-    kp.appendChild(kpi("Verursacht pro Gefecht", fmt(m.damage), "Richtwert " + fmt(b.damage), "c-" + cmp(m.damage, b.damage)));
-    kp.appendChild(kpi("Erhalten pro Gefecht", fmt(m.damageReceived), "Richtwert " + fmt(b.damageReceived), "c-" + cmp(m.damageReceived, b.damageReceived, true)));
-    kp.appendChild(kpi("Schadensverhältnis", ratio(m.damageRatio), "Richtwert " + ratio(b.damageRatio), "c-" + cmp(m.damageRatio, b.damageRatio)));
-    kp.appendChild(kpi("EP pro Gefecht", fmt(m.xp), "Richtwert " + fmt(b.xp), "c-" + cmp(m.xp, b.xp)));
+    kp.appendChild(kpi("Verursacht pro Gefecht", fmt(m.damage), ""));
+    kp.appendChild(kpi("Erhalten pro Gefecht", fmt(m.damageReceived), ""));
+    kp.appendChild(kpi("Schadensverhältnis", ratio(m.damageRatio), ""));
+    kp.appendChild(kpi("EP pro Gefecht", fmt(m.xp), ""));
     dc.appendChild(kp);
     var rounds = Profile.lastRounds(data.records, data.vehicles, 50);
     var nBattles = rounds.length ? rounds[rounds.length - 1].idx : 0;
@@ -854,20 +859,11 @@
     group("Aktivität", [
       m.battlesPerYear ? bar("Gefechte pro Jahr", m.battlesPerYear, b.battlesPerYear, fmt(m.battlesPerYear), fmt(b.battlesPerYear)) : null
     ]);
-    group("Schaden", [
-      bar("Verursacht pro Gefecht", m.damage, b.damage, fmt(m.damage), fmt(b.damage)),
-      bar("Erhalten pro Gefecht", m.damageReceived, b.damageReceived, fmt(m.damageReceived), fmt(b.damageReceived), true),
-      bar("Schadensverhältnis", m.damageRatio, b.damageRatio, ratio(m.damageRatio), ratio(b.damageRatio))
-    ]);
     group("Im Gefecht", [
-      bar("Aufgeklärt pro Gefecht", m.spotted, b.spotted, fmt(m.spotted, 2), fmt(b.spotted, 2)),
       bar("Schüsse pro Gefecht", m.shots, b.shots, fmt(m.shots, 2), fmt(b.shots, 2)),
-      m.rof ? bar("Schüsse pro Minute", m.rof, b.rof, fmt(m.rof, 2), fmt(b.rof, 1)) : null,
-      m.accuracy !== null ? bar("Trefferquote", m.accuracy, b.accuracy, pct(m.accuracy, 1), pct(b.accuracy, 1)) : null,
-      bar("Abschüsse pro Gefecht", m.frags, b.frags, fmt(m.frags, 2), fmt(b.frags, 2))
+      m.rof ? bar("Schüsse pro Minute", m.rof, b.rof, fmt(m.rof, 2), fmt(b.rof, 1)) : null
     ]);
     group("Überleben", [
-      bar("Überlebensrate", m.survival, b.survival, pct(m.survival), pct(b.survival)),
       m.hpLeft !== null ? bar("Rest-HP pro Gefecht", m.hpLeft, b.hpLeft, pct(m.hpLeft), pct(b.hpLeft)) : null,
       m.lifetime ? bar("Lebenszeit pro Gefecht", m.lifetime, b.lifetime, mmss(m.lifetime), mmss(b.lifetime)) : null
     ]);
@@ -880,12 +876,9 @@
       }));
     }
     sc.appendChild(el("p", "muted small pnote",
-      "Richtwerte sind Näherungen für einen typischen aktiven Spieler, weil Wargaming keine Serverdurchschnitte veröffentlicht. " +
-      (b.byClass
-        ? "Schaden, EP, Aufklärung, Abschüsse, Überleben und Treffer hängen von Stufe und Typ deiner Panzer ab und sind nach deinen Gefechten gewichtet (Ø Stufe " + fmt(b.avgTier, 1) + "). " +
-          "Ein Leichter Panzer muss mehr aufklären als ein Schwerer oder ein Jagdpanzer, und auf Stufe X wird mehr Schaden erwartet als auf Stufe V. "
-        : "Schaden und EP sind an deine Panzer angepasst (verursacht ≈ " + fmt(Profile.BENCH.dmgPerHp * 100) + " % der HP deiner Panzer, gewichtet nach Gefechten). ") +
-      "Rest-HP, Lebenszeit und Feuerrate werden aus deiner Panzerstatistik berechnet."));
+      "Hier stehen nur Werte, deren Richtwert nicht von Stufe und Typ abhängt. Schaden, Aufklärung, Überleben und Treffer vergleicht die App " +
+      "nur innerhalb eines Panzertyps auf derselben Stufe, siehe „Werte nach Stufe, Nation und Typ“. Ein Richtwert über mehrere Stufen oder Typen hinweg wäre ein Mischwert ohne Aussage. " +
+      "Richtwerte sind Näherungen für einen typischen aktiven Spieler, weil Wargaming keine Serverdurchschnitte veröffentlicht."));
     container.appendChild(sc);
   }
 
