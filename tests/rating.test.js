@@ -92,7 +92,8 @@ test("Leichter Panzer wird an der Aufklärung gemessen, Jagdpanzer kaum", () => 
   assert.ok(rLT.score < rTD.score);                     // fehlende Aufklärung kostet den Leichten mehr
   const imp = Rating.improve(rLT, ref, "lightTank");
   assert.ok(imp.keys.includes("spotted"));
-  assert.ok(imp.text.includes("Leichter Panzer"));
+  assert.ok(imp.text.includes("Als Leichter"));
+  assert.ok(imp.steps.length >= 2 && imp.steps.some(x => x.includes("Busch")));
   assert.ok(!(Rating.improve(rTD, refTD, "AT-SPG").keys || []).includes("spotted"));
   // eigener schwacher Aufklärungsschnitt reicht beim Leichten nicht als Maßstab
   const career = all({ battles: 100, damage_dealt: 100000, damage_received: 80000, spotted: 50, frags: 70, hits: 600, shots: 800, survived_battles: 40 });
