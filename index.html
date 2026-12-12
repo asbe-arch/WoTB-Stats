@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
   <header class="topbar">
@@ -23,17 +23,8 @@
         <label>Server
           <select id="realm"></select>
         </label>
-        <details class="advanced">
-          <summary>Erweitert</summary>
-          <label>Application-ID
-            <input id="appId" autocomplete="off" placeholder="Eigene Wargaming Application-ID">
-          </label>
-          <p class="muted small">Ist bereits hinterlegt. Nur ändern, wenn du eine eigene ID von
-            <a href="https://developers.wargaming.net/applications/" target="_blank" rel="noopener">developers.wargaming.net</a> nutzen willst.</p>
-        </details>
         <div class="actions">
           <button type="submit" class="primary">Suchen</button>
-          <button type="button" id="btnDemo">Demo ausprobieren</button>
         </div>
         <div id="setupStatus" class="status"></div>
       </form>
@@ -92,7 +83,6 @@
 
   <script>
     // Wargaming Application-ID (Typ "Mobile") für alle Nutzer dieser App.
-    // Kann in der App unter "Erweitert" durch eine eigene ID ersetzt werden.
     window.WOTB_CONFIG = {
       appId: "e83b9d9b29c1fe2e8850c8256f63cd8c",
       defaultRealm: "eu"
@@ -102,8 +92,7 @@
   <script src="js/tracker.js?v=15"></script>
   <script src="js/profile.js?v=15"></script>
   <script src="js/profile-view.js?v=15"></script>
-  <script src="js/api.js?v=15"></script>
-  <script src="js/demo.js?v=15"></script>
-  <script src="js/app.js?v=16"></script>
+  <script src="js/api.js?v=18"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>

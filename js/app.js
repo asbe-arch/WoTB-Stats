@@ -12,7 +12,7 @@
   var TYPE_LABEL = { lightTank: "Leichter Panzer", mediumTank: "Mittlerer Panzer", heavyTank: "Schwerer Panzer", "AT-SPG": "Jagdpanzer" };
   var ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
-  // Gemeinsame Einstellungen (App-ID, zuletzt genutzte Spieler, Panzer-Cache)
+  // Gemeinsame Einstellungen (zuletzt genutzte Spieler, Panzer-Cache)
   var global = loadGlobal();
   // Daten des gerade angezeigten Spielers
   var state = null;
@@ -25,7 +25,7 @@
     var g = null;
     try { g = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { /* ignorieren */ }
     g = g || {};
-    g.appId = g.appId || "";
+    delete g.appId; // früher änderbare eigene ID wird nicht mehr genutzt
     g.realm = g.realm || CONFIG.defaultRealm || "eu";
     g.recent = g.recent || [];
     g.vehicles = g.vehicles || {};
@@ -36,8 +36,8 @@
     localStorage.setItem(STORE_KEY, JSON.stringify(global));
   }
 
-  /** Eigene Application-ID aus den Einstellungen, sonst die in index.html hinterlegte. */
-  function appId() { return global.appId || CONFIG.appId || ""; }
+  /** Die in index.html hinterlegte Application-ID (für Nutzer nicht sichtbar/änderbar). */
+  function appId() { return CONFIG.appId || ""; }
 
   function playerKey(realm, accountId) { return STORE_KEY + ":player:" + realm + ":" + accountId; }
 
@@ -55,7 +55,7 @@
   }
 
   function save() {
-    if (!state || state.demo) return; // Demo-Daten nicht speichern
+    if (!state) return;
     var copy = Object.assign({}, state);
     delete copy.vehicles;
     localStorage.setItem(playerKey(state.realm, state.player.account_id), JSON.stringify(copy));
@@ -100,11 +100,7 @@
     if (ev) ev.preventDefault();
     var realm = $("#realm").value;
     var nick = $("#nickname").value.trim();
-    var ownId = $("#appId").value.trim();
-    if (ownId !== (CONFIG.appId || "")) global.appId = ownId;
-    else global.appId = "";
     if (!nick) { status("Bitte einen Spielernamen eingeben.", true); return; }
-    if (!appId()) { status("Bitte unter „Erweitert“ eine Application-ID eintragen.", true); return; }
     openPlayer(nick, realm);
   }
 
@@ -174,20 +170,6 @@
     showSettings();
   }
 
-  function startDemo() {
-    setAuto(false);
-    setUrl(BASE, false);
-    document.title = APP_TITLE;
-    state = emptyState({ account_id: 1, nickname: "Demo_Spieler" }, "eu");
-    state.vehicles = {};
-    state.demo = true;
-    api = new DemoApi();
-    showMain();
-    check(true).then(function () {
-      status("Demo-Modus: Jede Aktualisierung simuliert eine neue Runde.");
-    });
-  }
-
   /** Knopf „Jetzt prüfen“: nur dieser Klick graut den Knopf aus, bis die Daten da sind. */
   function manualCheck() {
     var btn = $("#btnCheck");
@@ -224,7 +206,6 @@
       state.records = fresh.concat(state.records).slice(0, 500);
       state.lastCheck = Date.now();
       if (state.player.overall) {
-        if (state.demo && !state.history.length && api.fakeHistory) state.history = api.fakeHistory(state.player.overall, Date.now());
         state.history = Profile.addHistory(state.history, Profile.historyEntry(state.player.overall, state.player.achievements, Date.now()));
       }
       save();
@@ -260,7 +241,6 @@
     document.title = APP_TITLE;
     $("#setup").hidden = false;
     $("#main").hidden = true;
-    $("#appId").value = appId();
     $("#realm").value = prefillRealm || global.realm || "eu";
     $("#nickname").value = prefillName || "";
     $("#nickname").focus();
@@ -293,11 +273,8 @@
     var u = new URL(BASE + "widget.html", location.href);
     u.search = "";
     u.hash = "";
-    if (state.demo) u.searchParams.set("demo", "1");
-    else {
-      u.searchParams.set("spieler", state.player.nickname);
-      u.searchParams.set("server", state.realm);
-    }
+    u.searchParams.set("spieler", state.player.nickname);
+    u.searchParams.set("server", state.realm);
     return u.toString();
   }
 
@@ -313,7 +290,7 @@
 
   // ---------- Darstellung ----------
   function render() {
-    $("#playerName").textContent = state.player ? state.player.nickname + (state.demo ? " (Demo)" : " · " + state.realm.toUpperCase()) : "";
+    $("#playerName").textContent = state.player ? state.player.nickname + " · " + state.realm.toUpperCase() : "";
     renderProfile();
     var sessionRecs = state.records.filter(function (r) { return r.detectedAt >= state.sessionStart; });
     renderSession(sessionRecs);
@@ -476,7 +453,6 @@
       realmSel.appendChild(o);
     });
     $("#setupForm").addEventListener("submit", connect);
-    $("#btnDemo").addEventListener("click", startDemo);
     $("#btnCheck").addEventListener("click", manualCheck);
     $("#btnSession").addEventListener("click", newSession);
     $("#btnSettings").addEventListener("click", switchPlayer);

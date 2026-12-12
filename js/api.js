@@ -12,7 +12,7 @@
   };
 
   var ERROR_TEXT = {
-    INVALID_APPLICATION_ID: "Die Application-ID ist ungültig. Bitte in den Einstellungen prüfen.",
+    INVALID_APPLICATION_ID: "Die Verbindung zu Wargaming ist gerade gestört (Application-ID ungültig).",
     APPLICATION_IS_BLOCKED: "Die Application-ID wurde von Wargaming gesperrt.",
     INVALID_IP_ADDRESS: "Die Application-ID ist auf andere IP-Adressen beschränkt. Lege bei Wargaming eine ID vom Typ „Browser“ an.",
     REQUEST_LIMIT_EXCEEDED: "Zu viele Anfragen. Bitte kurz warten.",

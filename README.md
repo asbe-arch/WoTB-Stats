@@ -42,9 +42,8 @@ Wargaming veröffentlicht keine Serverdurchschnitte. Die Richtwerte (`js/profile
 1. App öffnen (siehe unten).
 2. Spielername und Server eingeben, „Suchen“. Die Startseite zeigt immer zuerst die Spielerauswahl. Das geht für jeden Spieler, jeder hat seinen eigenen Verlauf. Zuletzt angesehene Spieler stehen als Schnellwahl darunter, „Spieler wechseln“ führt zurück.
 3. Direktlink für einen Spieler: `https://asbe-arch.github.io/WoTB-Stats/Spielername` (z. B. `.../WoTB-Stats/Nameless_221`). Für andere Server `?server=com` oder `?server=asia` anhängen. Alte Links wie `?spieler=Name&server=eu` funktionieren weiter. Technik: GitHub Pages liefert für unbekannte Adressen `404.html`, die zur App weiterleitet; die App stellt die Adresse per `history` wieder her.
-4. Ohne Wargaming-Verbindung kannst du alles mit „Demo ausprobieren“ testen.
 
-Eine Wargaming Application-ID (Typ „Mobile“) ist in `index.html` hinterlegt (`window.WOTB_CONFIG`), niemand muss eine eigene eintragen. Unter „Erweitert“ kann man sie durch eine eigene ID von [developers.wargaming.net](https://developers.wargaming.net/applications/) ersetzen.
+Eine Wargaming Application-ID (Typ „Mobile“) ist in `index.html` hinterlegt (`window.WOTB_CONFIG`), niemand muss eine eigene eintragen. Nutzer sehen und ändern sie in der App nicht; zum Tauschen den Wert in `index.html` ändern.
 
 ## Stream-Widget für OBS
 
@@ -79,7 +78,6 @@ Alle Daten bleiben im Browser (localStorage).
 - `js/profile-view.js` – Darstellung des Profils (Diagramme, Balken)
 - `js/tracker.js` – Erkennung neuer Runden durch Vergleich der Statistik
 - `js/api.js` – Wargaming-API (EU, NA, Asien)
-- `js/demo.js` – simulierte API für den Demo-Modus
 - `js/app.js` – Oberfläche
 
 Tests: `npm test` (Node 18+).
