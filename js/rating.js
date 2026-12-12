@@ -166,7 +166,7 @@
 
   function feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received, spotted, type) {
     var tips = [];
-    var refName = ref.source === "career" ? "deinem Schnitt auf diesem Panzer" : ref.source === "class" ? "dem Richtwert für " + Classes.label(ref.tier, ref.type) : "der HP deines Panzers";
+    var refName = ref.source === "career" ? (ref.ranked ? "deinem Ranked-Schnitt" : "deinem Schnitt auf diesem Panzer") : ref.source === "class" ? "dem Richtwert für " + Classes.label(ref.tier, ref.type) : "der HP deines Panzers";
     var dRatio = dmg / ref.damage;
     if (dRatio >= 1.3) tips.push({ type: "good", text: "Schaden " + pct(dRatio - 1) + " % über " + refName + "." });
     else if (dRatio <= 0.7) tips.push({ type: "bad", key: "damage", text: "Schaden " + pct(1 - dRatio) + " % unter " + refName + "." });
@@ -222,7 +222,7 @@
     function add(key, gap, text) { cands.push({ key: key, gap: gap, text: text }); }
 
     if (p.damage < 0.45) {
-      var dGoal = ref.source === "class" ? ", Richtwert für " + Classes.label(ref.tier, ref.type) + " sind " : ", dein Ziel auf diesem Panzer sind mindestens ";
+      var dGoal = ref.source === "class" ? ", Richtwert für " + Classes.label(ref.tier, ref.type) + " sind " : (ref.ranked ? ", dein Ziel in Ranked sind mindestens " : ", dein Ziel auf diesem Panzer sind mindestens ");
       add("damage", 0.5 - p.damage, "Zu wenig Schaden: " + n0(v.damage) + per + dGoal + n0(ref.damage) + ". " + hint.dmg);
     }
     if (p.received !== undefined && p.received < 0.4 && ref.damageReceived) {

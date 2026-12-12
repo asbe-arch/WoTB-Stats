@@ -54,7 +54,8 @@
   WgApi.prototype.playerInfo = function (accountId) {
     return this.call("account/info", {
       account_id: accountId,
-      fields: "nickname,created_at,last_battle_time,statistics.all"
+      fields: "nickname,created_at,last_battle_time,statistics.all,statistics.rating",
+      extra: "statistics.rating"
     }).then(function (data) { return data[accountId]; });
   };
 
