@@ -16,6 +16,7 @@
   var api = null;
   var pollTimer = null;
   var busy = false;
+  var running = null; // laufende Prüfung (Promise)
 
   function loadGlobal() {
     var g = null;
@@ -129,17 +130,24 @@
     });
   }
 
-  /** Holt aktuelle Daten, erkennt neue Runden und bewertet sie. */
+  /** Knopf „Jetzt prüfen“: nur dieser Klick graut den Knopf aus, bis die Daten da sind. */
+  function manualCheck() {
+    var btn = $("#btnCheck");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    // Läuft gerade eine automatische Prüfung, danach direkt neu prüfen.
+    (running || Promise.resolve()).then(function () { return check(false); }).then(function () { btn.disabled = false; });
+  }
+
+  /** Holt aktuelle Daten, erkennt neue Runden und bewertet sie (automatisch alle 10 s, ohne Anzeige). */
   function check(initial) {
     if (busy || !api || !state.player) return Promise.resolve();
     busy = true;
-    $("#btnCheck").disabled = true;
-    status("Lade Daten von Wargaming …");
     var accountId = state.player.account_id;
     var info, tanks;
     // Abzeichen sind nur für das Profil nötig; ein Fehler dort soll den Rest nicht aufhalten.
     var ach = api.achievements ? api.achievements(accountId).catch(function () { return null; }) : Promise.resolve(null);
-    return Promise.all([api.playerInfo(accountId), api.tankStats(accountId), ach]).then(function (res) {
+    running = Promise.all([api.playerInfo(accountId), api.tankStats(accountId), ach]).then(function (res) {
       info = res[0];
       tanks = res[1];
       state.player.overall = info && info.statistics ? info.statistics.all : null;
@@ -170,8 +178,9 @@
       status(e.message || String(e), true);
     }).then(function () {
       busy = false;
-      $("#btnCheck").disabled = false;
+      running = null;
     });
+    return running;
   }
 
   function newSession() {
@@ -407,7 +416,7 @@
     });
     $("#setupForm").addEventListener("submit", connect);
     $("#btnDemo").addEventListener("click", startDemo);
-    $("#btnCheck").addEventListener("click", function () { check(false); });
+    $("#btnCheck").addEventListener("click", manualCheck);
     $("#btnSession").addEventListener("click", newSession);
     $("#btnSettings").addEventListener("click", showSettings);
     $("#btnWidget").addEventListener("click", function () { window.open(widgetUrl(), "_blank", "noopener"); });
