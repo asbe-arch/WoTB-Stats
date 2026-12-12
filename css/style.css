@@ -29,10 +29,11 @@ h1 { margin: 0; font-size: 1.3rem; }
 h1 span { color: var(--accent); font-weight: 500; white-space: nowrap; }
 h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
 .topbar {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 1rem 1.25rem; border-bottom: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; gap: .25rem;
+  padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); text-align: center;
 }
 .player { color: var(--muted); font-weight: 600; }
+.player:empty { display: none; }
 main { max-width: 960px; margin: 0 auto; padding: 1rem; }
 footer { text-align: center; padding: 2rem 1rem; }
 .card {
@@ -228,9 +229,9 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 
 /* ---------- Smartphone ---------- */
 @media (max-width: 560px) {
-  .topbar { padding: .75rem 1rem; gap: .8rem; }
+  .topbar { padding: .75rem 1rem; gap: .2rem; }
   h1 { font-size: 1.1rem; }
-  .player { font-size: .85rem; text-align: right; }
+  .player { font-size: .85rem; }
   main { padding: .6rem; }
   .card, .battle { padding: .9rem 1rem; border-radius: 10px; }
   .profile { gap: .7rem; margin-bottom: .7rem; }
