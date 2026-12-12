@@ -146,8 +146,22 @@
     showError("Spielername fehlt. Beispiel: widget.html?spieler=DeinName&server=eu");
     return;
   }
+  /* Startet auch in der Haupt-App eine neue Session (gleicher Browser, gleiche Spielerdaten).
+     In OBS hat die Quelle einen eigenen Speicher, dort wird nur das Widget zurückgesetzt. */
+  function newAppSession() {
+    if (demo || !accountId) return;
+    var key = "wotb-stats-v2:player:" + realm + ":" + accountId;
+    try {
+      var s = JSON.parse(localStorage.getItem(key) || "null");
+      if (!s) return;
+      s.sessionStart = Date.now();
+      localStorage.setItem(key, JSON.stringify(s));
+    } catch (e) { /* ohne Speicher: nur das Widget */ }
+  }
+
   $("#wReset").addEventListener("click", function () {
     resetRequested = true;
+    newAppSession();
     if (demo) demoFetch.n = 0;
     refresh();
   });

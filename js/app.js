@@ -241,6 +241,20 @@
   function newSession() {
     state.sessionStart = Date.now();
     save();
+    // Widget im selben Browser beginnt beim nächsten Abruf (max. 10 s) ebenfalls bei 0.
+    try { localStorage.removeItem("wotb-widget:" + state.realm + ":" + state.player.account_id); } catch (e) { /* ignorieren */ }
+    render();
+    status("Neue Session gestartet. Alle früheren Runden bleiben im Verlauf.");
+  }
+
+  /* „Neue Session“ gibt es auch im Stream-Widget. Startet es dort eine neue Session, schreibt es den
+     neuen Startzeitpunkt in die Spielerdaten; hier wird er übernommen und die Ansicht aktualisiert. */
+  function onStorage(e) {
+    if (!state || !e.key || e.key !== playerKey(state.realm, state.player.account_id) || !e.newValue) return;
+    var s = null;
+    try { s = JSON.parse(e.newValue); } catch (err) { return; }
+    if (!s || !s.sessionStart || s.sessionStart === state.sessionStart) return;
+    state.sessionStart = s.sessionStart;
     render();
     status("Neue Session gestartet. Alle früheren Runden bleiben im Verlauf.");
   }
@@ -482,6 +496,7 @@
 
     // Vor/Zurück im Browser wechselt zwischen Spielerauswahl und Spielern.
     window.addEventListener("popstate", route);
+    window.addEventListener("storage", onStorage);
     // Startadresse zeigt immer die Spielerauswahl; /WoTB-Stats/Name (oder ?spieler=Name) öffnet direkt diesen Spieler.
     route();
   }
