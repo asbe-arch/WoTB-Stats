@@ -578,6 +578,25 @@
         var it = el("div", "ctip " + (t.bad ? "bad" : "ok"));
         it.appendChild(el("div", "ctip-title", Classes.TYPE_PLURAL[t.type] + " · " + fmt(t.battles) + " Gefechte"));
         it.appendChild(el("div", null, t.text));
+        if (t.tiers && t.tiers.length) {
+          // Schaden hängt von der Stufe ab: eigenes Ziel je Stufe
+          var tt = el("table", "gtable ttable");
+          var hr = el("tr");
+          ["Stufe", "Gefechte", "Schaden", "Richtwert", "Ziel"].concat(t.type === "lightTank" ? ["Aufkl.", "Richtwert"] : []).forEach(function (h) { hr.appendChild(el("th", null, h)); });
+          var th = el("thead"); th.appendChild(hr); tt.appendChild(th);
+          var tbody = el("tbody");
+          t.tiers.forEach(function (x) {
+            var tr = el("tr");
+            [[ROMAN[x.tier], ""], [fmt(x.battles), ""], [fmt(x.damage), "c-" + cmp(x.damage, x.bench)], [fmt(x.bench), "muted"], [fmt(x.target), ""]]
+              .concat(t.type === "lightTank" ? [[fmt(x.spotted, 2), "c-" + cmp(x.spotted, x.benchSpotted)], [fmt(x.benchSpotted, 2), "muted"]] : [])
+              .forEach(function (c) { tr.appendChild(el("td", c[1], c[0])); });
+            tbody.appendChild(tr);
+          });
+          tt.appendChild(tbody);
+          var tw = el("div", "gtable-wrap ttable-wrap");
+          tw.appendChild(tt);
+          it.appendChild(tw);
+        }
         tb.appendChild(it);
       });
       c.appendChild(tb);

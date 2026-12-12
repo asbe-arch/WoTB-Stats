@@ -421,30 +421,50 @@
   }
 
   /**
-   * Kritische Anweisungen je Panzerklasse (ab 30 Gefechten): Schaden gegen den Richtwert für Stufe und Klasse,
-   * bei Leichten Panzern zusätzlich und vorrangig die Aufklärung.
+   * Kritische Anweisungen je Panzerklasse (ab 30 Gefechten). Schaden hängt von der Stufe ab, deshalb
+   * bekommt jede Stufe der Klasse (ab 10 Gefechten) einen eigenen Richtwert und ein eigenes Ziel.
+   * Die Gesamtbewertung der Klasse vergleicht mit dem nach Gefechten gemischten Richtwert ihrer Stufen.
+   * Bei Leichten Panzern zählt zusätzlich und vorrangig die Aufklärung.
    */
   function classTips(tankStats, vehicles) {
+    vehicles = vehicles || {};
     var gs = groupStats(tankStats, vehicles, "type").groups;
     var tips = [];
     gs.forEach(function (g) {
       if (g.unknown || !g.bench || g.battles < 30 || !Classes.ROLE[g.key]) return;
       var role = Classes.ROLE[g.key], b = g.bench;
+      // Gleiche Klasse, aufgeteilt nach Stufe
+      var only = (tankStats || []).filter(function (t) { var v = vehicles[t.tank_id]; return v && v.type === g.key; });
+      var tiers = groupStats(only, vehicles, "tier").groups.filter(function (x) { return !x.unknown && x.bench && x.battles >= 10; }).map(function (x) {
+        var r = x.damage / x.bench.damage;
+        return {
+          tier: Number(x.key), battles: x.battles, damage: x.damage, bench: x.bench.damage, ratio: r,
+          target: r < 1 ? x.bench.damage : x.damage * 1.05,
+          spotted: x.spotted, benchSpotted: x.bench.spotted
+        };
+      });
+      // Schwächste Stufe = wo dir insgesamt am meisten Schaden fehlt (Fehlbetrag × Gefechte), damit
+      // eine selten gespielte niedrige Stufe nicht wichtiger wirkt als deine Hauptstufen.
+      var worst = tiers.filter(function (x) { return x.ratio < 1; })
+        .sort(function (x, y) { return (y.bench - y.damage) * y.battles - (x.bench - x.damage) * x.battles; })[0] ||
+        tiers.slice().sort(function (x, y) { return x.ratio - y.ratio; })[0];
       var dR = g.damage / b.damage, sR = g.spotted / b.spotted, vR = g.survival / b.survival;
       var problems = [];
       if (g.key === "lightTank" && sR < 0.95) problems.push({ gap: (1 - sR) * 1.5, text: "Du klärst " + fmt2(g.spotted) + " Gegner pro Gefecht auf, Ziel sind mindestens " + fmt2(b.spotted) + ". " + role.spotted });
-      if (dR < 0.95) problems.push({ gap: 1 - dR, text: "Dein Schaden liegt bei " + fmt0(g.damage) + ", Richtwert für deine Stufen sind " + fmt0(b.damage) + ". " + role.damage });
+      if (dR < 0.95) problems.push({ gap: 1 - dR, text: "Dein Schaden liegt " + Math.round((1 - dR) * 100) + " % unter dem Richtwert deiner Stufen" +
+        (worst && worst.ratio < 1 ? ", am deutlichsten auf Stufe " + Classes.ROMAN[worst.tier] + " (" + fmt0(worst.damage) + " statt " + fmt0(worst.bench) + ")" : "") + ". " + role.damage });
       if (vR < 0.9) problems.push({ gap: (1 - vR) * 0.8, text: "Du überlebst nur " + Math.round(g.survival * 100) + " % der Gefechte, Ziel sind " + Math.round(b.survival * 100) + " %. " + role.survival });
       problems.sort(function (x, y) { return y.gap - x.gap; });
       var good = dR >= 1.05 && (g.key !== "lightTank" || sR >= 1.05);
-      tips.push({
-        type: g.key, battles: g.battles, bad: problems.length > 0,
-        text: problems.length
-          ? role.job + " " + problems.slice(0, 2).map(function (p) { return p.text; }).join(" Außerdem: ")
-          : (good ? "Schaden " + Math.round((dR - 1) * 100) + " % über dem Richtwert" + (g.key === "lightTank" ? ", Aufklärung " + Math.round((sR - 1) * 100) + " % darüber" : "") +
-              ". Nächstes Ziel: " + fmt0(g.damage * 1.05) + " Schaden pro Gefecht." + (g.key === "lightTank" ? " Halte die Aufklärung bei mindestens " + fmt2(g.spotted) + "." : "")
-              : "Du liegst auf dem Richtwert, nicht darüber. Ziel: " + fmt0(b.damage * 1.1) + " Schaden pro Gefecht. " + role.damage)
-      });
+      var weakTier = worst && worst.ratio < 1 && tiers.length > 1
+        ? " Aber auf Stufe " + Classes.ROMAN[worst.tier] + " liegst du " + Math.round((1 - worst.ratio) * 100) + " % unter dem Richtwert: Dort musst du mindestens " + fmt0(worst.bench) + " Schaden machen."
+        : "";
+      var text;
+      if (problems.length) text = role.job + " " + problems.slice(0, 2).map(function (p) { return p.text; }).join(" Außerdem: ");
+      else if (good) text = "Schaden über alle Stufen " + Math.round((dR - 1) * 100) + " % über dem Richtwert" + (g.key === "lightTank" ? ", Aufklärung " + Math.round((sR - 1) * 100) + " % darüber" : "") + "." +
+        (weakTier || " Deine Ziele je Stufe stehen unten.") + (g.key === "lightTank" ? " Halte die Aufklärung bei mindestens " + fmt2(g.spotted) + "." : "");
+      else text = "Du liegst auf dem Richtwert, nicht darüber." + (weakTier || " Deine Ziele je Stufe stehen unten.") + " " + role.damage;
+      tips.push({ type: g.key, battles: g.battles, bad: problems.length > 0, text: text, tiers: tiers });
     });
     return tips;
   }
