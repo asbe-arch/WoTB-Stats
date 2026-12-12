@@ -167,7 +167,7 @@
 
   function feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received, spotted, type) {
     var tips = [];
-    var refName = ref.source === "career" ? "deinem Schnitt auf diesem Panzer" : ref.source === "class" ? "dem Richtwert für " + Classes.label(ref.tier, ref.type) : "der HP deines Panzers";
+    var refName = ref.source === "career" ? (ref.ranked ? "deinem Ranked-Schnitt" : "deinem Schnitt auf diesem Panzer") : ref.source === "class" ? "dem Richtwert für " + Classes.label(ref.tier, ref.type) : "der HP deines Panzers";
     var dRatio = dmg / ref.damage;
     if (dRatio >= 1.3) tips.push({ type: "good", text: "Schaden " + pct(dRatio - 1) + " % über " + refName + "." });
     else if (dRatio <= 0.7) tips.push({ type: "bad", key: "damage", text: "Schaden " + pct(1 - dRatio) + " % unter " + refName + "." });
@@ -216,7 +216,7 @@
     var died = v.survival < 0.5;
     var per = many ? " pro Runde" : "";
     var seed = Math.round(v.damage || 0) + Math.round((v.xp || 0));
-    var cmpName = ref.source === "career" ? "dein Schnitt auf diesem Panzer" : ref.source === "class" ? "der Richtwert für " + Classes.label(ref.tier, ref.type) : "die HP des Panzers";
+    var cmpName = ref.source === "career" ? (ref.ranked ? "dein Ranked-Schnitt" : "dein Schnitt auf diesem Panzer") : ref.source === "class" ? "der Richtwert für " + Classes.label(ref.tier, ref.type) : "die HP des Panzers";
     function add(key, gap, text) { cands.push({ key: key, gap: gap, text: text }); }
 
     if (p.damage < 0.45) {

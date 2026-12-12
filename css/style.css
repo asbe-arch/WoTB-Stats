@@ -118,6 +118,11 @@ button.ghost { background: transparent; }
 .pill.win { background: var(--good-soft); color: var(--good); }
 .pill.loss { background: var(--bad-soft); color: var(--bad); }
 .pill.draw { background: var(--btn); color: var(--muted); }
+/* Gefechtsart über dem Panzernamen */
+.mode { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+  padding: .1rem .5rem; border-radius: 6px; margin-bottom: .2rem; border: 1px solid var(--line); color: var(--muted); }
+.mode.ranked { color: #b99cff; border-color: rgba(185, 156, 255, .45); background: rgba(185, 156, 255, .1); }
+.ranked-note { margin: .5rem 0 0; font-size: .85rem; }
 
 .bars { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .35rem 1.2rem; }
 .bar-row { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: .5rem; font-size: .8rem; color: var(--muted); }

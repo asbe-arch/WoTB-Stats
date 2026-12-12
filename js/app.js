@@ -216,8 +216,17 @@
       state.snapshot = result.snapshot;
       var known = {};
       state.records.forEach(function (r) { known[r.id] = true; });
-      var fresh = result.records.filter(function (r) { return !known[r.id]; });
-      state.records = fresh.concat(state.records).slice(0, 500);
+      var all = result.records;
+      // Ranked-Gefechte stehen nur im Konto (statistics.rating), nicht in der Panzerstatistik.
+      var rk = info && info.statistics && info.statistics.rating;
+      if (rk) {
+        var ranked = Tracker.detectRanked(state.rating, { stats: rk, lastBattleTime: info.last_battle_time || 0 },
+          state.snapshot, state.vehicles, all.concat(state.records), Date.now());
+        state.rating = ranked.rating;
+        all = all.concat(ranked.records);
+      }
+      var fresh = all.filter(function (r) { return !known[r.id]; });
+      state.records = fresh.concat(state.records).sort(function (a, b) { return b.time - a.time; }).slice(0, 500);
       state.lastCheck = Date.now();
       if (state.player.overall) {
         state.history = Profile.addHistory(state.history, Profile.historyEntry(state.player.overall, state.player.achievements, Date.now(), tanks, state.vehicles));
@@ -347,7 +356,9 @@
     var tanks = tankList();
     var metrics = o ? Profile.metrics(o, tanks, state.vehicles, state.player.achievements, state.player.createdAt, Date.now()) : null;
     if (!metrics) { box.innerHTML = ""; return; }
-    ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles, records: state.records || [] });
+    // Profil-Diagramme nur mit Standard-Gefechten (gleiche Quelle wie die Profilwerte).
+    var std = (state.records || []).filter(function (r) { return !isRanked(r); });
+    ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles, records: std });
   }
 
   function stat(label, value, cls) {
@@ -369,9 +380,15 @@
     var box = $("#sessionSummary");
     box.innerHTML = "";
     $("#sessionSince").textContent = "seit " + timeStr(state.sessionStart);
-    var s = Tracker.summarize(recs);
+    // Nur Standard-Gefechte zusammenfassen; Ranked wird nicht mit normalen Gefechten vermischt.
+    var rankedRecs = recs.filter(isRanked);
+    var s = Tracker.summarize(recs.filter(function (r) { return !isRanked(r); }));
+    var rs = Tracker.summarize(rankedRecs);
+    var rankedNote = rs ? el("p", "muted ranked-note", "Dazu " + rs.battles + (rs.battles === 1 ? " Ranked-Gefecht" : " Ranked-Gefechte") +
+      " (Ø " + fmt(rs.avg.damage) + " Schaden, Siegquote " + pct(rs.avg.winRate) + "), getrennt gezählt.") : null;
     if (!s) {
-      box.appendChild(el("p", "muted", "Sobald du Runden gespielt hast, erscheint hier deine Session-Bewertung."));
+      box.appendChild(el("p", "muted", rs ? "Noch keine Standard-Gefechte in dieser Session." : "Sobald du Runden gespielt hast, erscheint hier deine Session-Bewertung."));
+      if (rankedNote) box.appendChild(rankedNote);
       return;
     }
     box.appendChild(badge(s.grade, s.score));
@@ -386,6 +403,7 @@
     grid.appendChild(stat("Überlebt", pct(s.avg.survival)));
     grid.appendChild(stat("Trefferquote", pct(s.avg.hitRate)));
     info.appendChild(grid);
+    if (rankedNote) info.appendChild(rankedNote);
     box.appendChild(info);
   }
 
@@ -402,8 +420,11 @@
     container.scrollTop = scroll;
   }
 
+  function isRanked(r) { return r.mode === "ranked"; }
+
   function card(r) {
-    var v = state.vehicles[r.tank_id] || { name: "Panzer #" + r.tank_id };
+    var v = r.tank_id ? (state.vehicles[r.tank_id] || { name: "Panzer #" + r.tank_id })
+      : { name: "Panzer unbekannt" };
     var res = r.result;
     var c = el("article", "battle");
 
@@ -414,6 +435,11 @@
       head.appendChild(img);
     }
     var title = el("div", "battle-title");
+    var mode = isRanked(r) ? ["ranked", "Ranked-Gefecht"] : ["standard", "Standard-Gefecht"];
+    var mb = el("span", "mode " + mode[0], r.battles > 1 ? mode[1].replace("Gefecht", "Gefechte") : mode[1]);
+    mb.title = isRanked(r) ? "Gewertetes Gefecht (Ranked). Zählt bei Wargaming getrennt von den normalen Gefechten."
+      : "Normales Zufallsgefecht. Zählt in deine normale Statistik.";
+    title.appendChild(mb);
     title.appendChild(el("div", "tank-name", (v.tier ? ROMAN[v.tier] + " · " : "") + v.name));
     var sub = [TYPE_LABEL[v.type] || "", timeStr(r.time)];
     if (r.battles > 1) sub.unshift(r.battles + " Runden zusammengefasst");
@@ -477,7 +503,11 @@
       });
       c.appendChild(ul);
     }
-    var refText = r.ref.source === "career"
+    var refText = r.ref.ranked ? (r.ref.source === "career"
+        ? "Maßstab: dein Ranked-Schnitt aus " + fmt(r.ref.battles) + " Ranked-Gefechten (Ø " + fmt(r.ref.damage) + " verursacht, Ø " + fmt(r.ref.damageReceived) + " erhalten)."
+        : "Maßstab: allgemeiner Richtwert, da du noch wenige Ranked-Gefechte hast.") +
+        (r.tank_id ? "" : " Welchen Panzer du gefahren bist, gibt Wargaming bei Ranked nicht an.")
+      : r.ref.source === "career"
       ? "Maßstab: dein Schnitt aus " + fmt(r.ref.battles) + " Gefechten auf diesem Panzer (Ø " + fmt(r.ref.damage) + " Schaden)."
       : r.ref.source === "class"
         ? "Maßstab: Richtwert für " + Classes.label(r.ref.tier, r.ref.type) + " (" + fmt(r.ref.damage) + " Schaden, " + fmt(r.ref.spotted, 1) + " aufgeklärt), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte mit dem Panzer hast."
