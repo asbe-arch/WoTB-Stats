@@ -326,3 +326,6 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
   .ttable th, .ttable td { padding: .25rem .3rem; }
   .ctip { padding: .5rem .55rem; }
 }
+.improve-sub { font-weight: 600; margin-top: .45rem; }
+.steps { margin: .3rem 0 0; padding-left: 1.15rem; }
+.steps li { margin: .2rem 0; }

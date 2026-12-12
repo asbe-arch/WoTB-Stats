@@ -420,51 +420,90 @@
     return { by: by, groups: list, hasFrags: hasFrags };
   }
 
+  // ---------- Stufe × Typ: die einzige Ebene, auf der Richtwerte verglichen werden ----------
+
+  var AREA_LABEL = { damage: "Schaden", spotted: "Aufklärung", survival: "Überleben", received: "Schaden erhalten" };
+
   /**
-   * Kritische Anweisungen je Panzerklasse (ab 30 Gefechten). Schaden hängt von der Stufe ab, deshalb
-   * bekommt jede Stufe der Klasse (ab 10 Gefechten) einen eigenen Richtwert und ein eigenes Ziel.
-   * Die Gesamtbewertung der Klasse vergleicht mit dem nach Gefechten gemischten Richtwert ihrer Stufen.
-   * Bei Leichten Panzern zählt zusätzlich und vorrangig die Aufklärung.
+   * Deine Werte je Kombination aus Typ und Stufe, jeweils mit dem Richtwert genau dieser Kombination.
+   * Werte über mehrere Stufen oder Typen werden nie mit einem Richtwert verglichen (Mischwerte sagen nichts aus).
+   */
+  function cells(tankStats, vehicles, minBattles) {
+    minBattles = minBattles || 10;
+    vehicles = vehicles || {};
+    var map = {};
+    (tankStats || []).forEach(function (t) {
+      var a = t.all || {}, n = num(a.battles), v = vehicles[t.tank_id];
+      if (!n || !v || !v.tier || !Classes.ROLE[v.type]) return;
+      var k = v.type + ":" + v.tier;
+      var c = map[k] = map[k] || { type: v.type, tier: v.tier, battles: 0, wins: 0, dmg: 0, rec: 0, spotted: 0, survived: 0 };
+      c.battles += n; c.wins += num(a.wins); c.dmg += num(a.damage_dealt); c.rec += num(a.damage_received);
+      c.spotted += num(a.spotted); c.survived += num(a.survived_battles);
+    });
+    return Object.keys(map).map(function (k) {
+      var c = map[k], e = Classes.expect(c.tier, c.type), n = c.battles;
+      var damage = c.dmg / n;
+      return {
+        type: c.type, tier: c.tier, battles: n, winRate: c.wins / n,
+        damage: damage, spotted: c.spotted / n, survival: c.survived / n, damageRatio: div(c.dmg, c.rec),
+        bench: e,
+        target: damage < e.damage ? e.damage : damage * 1.05
+      };
+    }).filter(function (c) { return c.battles >= minBattles; }).sort(function (x, y) { return x.tier - y.tier; });
+  }
+
+  /**
+   * Größte Schwachstelle: die Kombination aus Typ, Stufe und Bereich, in der dir über alle Gefechte am
+   * meisten fehlt (relativer Rückstand × Gefechte). Aufklärung zählt nur bei Leichten und Mittleren.
+   * only: optional Liste von Bereichen.
+   */
+  function weakestCell(cs, only) {
+    var best = null;
+    (cs || []).forEach(function (c) {
+      var cand = [
+        ["damage", c.damage, c.bench.damage, 1],
+        ["survival", c.survival, c.bench.survival, 0.7]
+      ];
+      if (c.type === "lightTank") cand.push(["spotted", c.spotted, c.bench.spotted, 1.2]);
+      if (c.type === "mediumTank") cand.push(["spotted", c.spotted, c.bench.spotted, 0.5]);
+      cand.forEach(function (x) {
+        if (only && only.indexOf(x[0]) < 0) return;
+        var gap = 1 - x[1] / x[2];
+        if (gap < 0.03) return;
+        var score = gap * x[3] * c.battles;
+        if (!best || score > best.score) best = { type: c.type, tier: c.tier, battles: c.battles, area: x[0], label: AREA_LABEL[x[0]], value: x[1], bench: x[2], gap: gap, score: score };
+      });
+    });
+    return best;
+  }
+
+  /**
+   * Hinweise je Panzerklasse (ab 30 Gefechten): Tabelle je Stufe mit eigenem Richtwert, die größte
+   * Schwachstelle innerhalb der Klasse und konkrete Handlungen aus dem Klassen-Leitfaden.
    */
   function classTips(tankStats, vehicles) {
-    vehicles = vehicles || {};
-    var gs = groupStats(tankStats, vehicles, "type").groups;
+    var all = cells(tankStats, vehicles, 10);
+    var byType = {};
+    all.forEach(function (c) { (byType[c.type] = byType[c.type] || []).push(c); });
     var tips = [];
-    gs.forEach(function (g) {
-      if (g.unknown || !g.bench || g.battles < 30 || !Classes.ROLE[g.key]) return;
-      var role = Classes.ROLE[g.key], b = g.bench;
-      // Gleiche Klasse, aufgeteilt nach Stufe
-      var only = (tankStats || []).filter(function (t) { var v = vehicles[t.tank_id]; return v && v.type === g.key; });
-      var tiers = groupStats(only, vehicles, "tier").groups.filter(function (x) { return !x.unknown && x.bench && x.battles >= 10; }).map(function (x) {
-        var r = x.damage / x.bench.damage;
-        return {
-          tier: Number(x.key), battles: x.battles, damage: x.damage, bench: x.bench.damage, ratio: r,
-          target: r < 1 ? x.bench.damage : x.damage * 1.05,
-          spotted: x.spotted, benchSpotted: x.bench.spotted
-        };
-      });
-      // Schwächste Stufe = wo dir insgesamt am meisten Schaden fehlt (Fehlbetrag × Gefechte), damit
-      // eine selten gespielte niedrige Stufe nicht wichtiger wirkt als deine Hauptstufen.
-      var worst = tiers.filter(function (x) { return x.ratio < 1; })
-        .sort(function (x, y) { return (y.bench - y.damage) * y.battles - (x.bench - x.damage) * x.battles; })[0] ||
-        tiers.slice().sort(function (x, y) { return x.ratio - y.ratio; })[0];
-      var dR = g.damage / b.damage, sR = g.spotted / b.spotted, vR = g.survival / b.survival;
-      var problems = [];
-      if (g.key === "lightTank" && sR < 0.95) problems.push({ gap: (1 - sR) * 1.5, text: "Du klärst " + fmt2(g.spotted) + " Gegner pro Gefecht auf, Ziel sind mindestens " + fmt2(b.spotted) + ". " + role.spotted });
-      if (dR < 0.95) problems.push({ gap: 1 - dR, text: "Dein Schaden liegt " + Math.round((1 - dR) * 100) + " % unter dem Richtwert deiner Stufen" +
-        (worst && worst.ratio < 1 ? ", am deutlichsten auf Stufe " + Classes.ROMAN[worst.tier] + " (" + fmt0(worst.damage) + " statt " + fmt0(worst.bench) + ")" : "") + ". " + role.damage });
-      if (vR < 0.9) problems.push({ gap: (1 - vR) * 0.8, text: "Du überlebst nur " + Math.round(g.survival * 100) + " % der Gefechte, Ziel sind " + Math.round(b.survival * 100) + " %. " + role.survival });
-      problems.sort(function (x, y) { return y.gap - x.gap; });
-      var good = dR >= 1.05 && (g.key !== "lightTank" || sR >= 1.05);
-      var weakTier = worst && worst.ratio < 1 && tiers.length > 1
-        ? " Aber auf Stufe " + Classes.ROMAN[worst.tier] + " liegst du " + Math.round((1 - worst.ratio) * 100) + " % unter dem Richtwert: Dort musst du mindestens " + fmt0(worst.bench) + " Schaden machen."
-        : "";
-      var text;
-      if (problems.length) text = role.job + " " + problems.slice(0, 2).map(function (p) { return p.text; }).join(" Außerdem: ");
-      else if (good) text = "Schaden über alle Stufen " + Math.round((dR - 1) * 100) + " % über dem Richtwert" + (g.key === "lightTank" ? ", Aufklärung " + Math.round((sR - 1) * 100) + " % darüber" : "") + "." +
-        (weakTier || " Deine Ziele je Stufe stehen unten.") + (g.key === "lightTank" ? " Halte die Aufklärung bei mindestens " + fmt2(g.spotted) + "." : "");
-      else text = "Du liegst auf dem Richtwert, nicht darüber." + (weakTier || " Deine Ziele je Stufe stehen unten.") + " " + role.damage;
-      tips.push({ type: g.key, battles: g.battles, bad: problems.length > 0, text: text, tiers: tiers });
+    Classes.TYPES.forEach(function (type) {
+      var cs = byType[type];
+      if (!cs) return;
+      var battles = cs.reduce(function (s, c) { return s + c.battles; }, 0);
+      if (battles < 30) return;
+      var w = weakestCell(cs);
+      var role = Classes.ROLE[type];
+      var head, st;
+      if (w) {
+        var val = w.area === "survival" ? Math.round(w.value * 100) + " % überlebt" : (w.area === "spotted" ? fmt2(w.value) + " aufgeklärt" : fmt0(w.value) + " Schaden");
+        var ref = w.area === "survival" ? Math.round(w.bench * 100) + " %" : (w.area === "spotted" ? fmt2(w.bench) : fmt0(w.bench));
+        head = role.job + " Deine größte Baustelle: " + w.label + " auf Stufe " + Classes.ROMAN[w.tier] + " (" + val + ", Richtwert " + ref + ").";
+        st = Classes.steps(type, w.area, 3);
+      } else {
+        head = role.job + " Auf keiner Stufe liegst du deutlich unter dem Richtwert. So holst du noch mehr raus:";
+        st = Classes.steps(type, "damage", 2).concat(Classes.steps(type, "winRate", 1));
+      }
+      tips.push({ type: type, battles: battles, bad: !!w, weak: w, text: head, steps: st, tiers: cs });
     });
     return tips;
   }
@@ -512,13 +551,8 @@
 
   /** Anweisung zu einem Bereich, ergänzt um die Rolle der Klasse, die du am meisten fährst. */
   function areaTip(key, b) {
-    var role = b && b.mainType && Classes.ROLE[b.mainType];
-    var base = AREA_TIP[key] || "";
-    if (!role) return base;
-    if (key === "spotted") return role.spotted || "Aufklärung ist mit deinen Panzern nicht die Hauptaufgabe, aber setz zu Beginn wenigstens einen Blick auf die Gegnerrouten, bevor du deine Position beziehst.";
-    if (key === "damage") return base + " " + role.damage;
-    if (key === "survival" || key === "received") return base + " " + role.survival;
-    return base;
+    var st = Classes.steps(b && b.mainType, key, 2);
+    return st.length ? st.join(" ") : (AREA_TIP[key] || "");
   }
 
   function classify(m, b) {
@@ -564,7 +598,7 @@
     aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
     historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,
     trend: trend, progress: progress, vehicleInsights: vehicleInsights, ratios: ratios, classify: classify,
-    dayKey: dayKey, mainType: mainType, periods: periods, PERIOD_KEYS: PERIOD_KEYS, groupStats: groupStats, classTips: classTips
+    dayKey: dayKey, mainType: mainType, periods: periods, PERIOD_KEYS: PERIOD_KEYS, groupStats: groupStats, classTips: classTips, cells: cells, weakestCell: weakestCell
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Profile = api;

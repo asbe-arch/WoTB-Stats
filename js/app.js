@@ -399,7 +399,7 @@
     grid.appendChild(stat("Siegquote", pct(s.avg.winRate)));
     grid.appendChild(stat("Ø verursacht", fmt(s.avg.damage)));
     grid.appendChild(stat("Ø erhalten", fmt(s.avg.damageReceived)));
-    grid.appendChild(stat("Ø Abschüsse", fmt(s.avg.frags, 2)));
+    grid.appendChild(stat("Ø Abschüsse", s.avg.frags ? fmt(s.avg.frags, 2) : "–"));
     grid.appendChild(stat("Überlebt", pct(s.avg.survival)));
     grid.appendChild(stat("Trefferquote", pct(s.avg.hitRate)));
     info.appendChild(grid);
@@ -456,7 +456,8 @@
     var grid = el("div", "stats compact");
     grid.appendChild(stat("Schaden verursacht", fmt(x.damage)));
     grid.appendChild(stat("Schaden erhalten", fmt(x.damageReceived)));
-    grid.appendChild(stat("Abschüsse", fmt(x.frags, r.battles > 1 ? 1 : 0)));
+    // Liefert Wargaming keine Abschüsse pro Panzer, steht hier "–" statt einer falschen 0
+    grid.appendChild(stat("Abschüsse", r.ref && r.ref.frags === null && !x.frags ? "–" : fmt(x.frags, r.battles > 1 ? 1 : 0)));
     grid.appendChild(stat("Aufgeklärt", fmt(x.spotted, r.battles > 1 ? 1 : 0)));
     grid.appendChild(stat("Treffer", x.hitRate === null ? "–" : pct(x.hitRate)));
     grid.appendChild(stat("Überlebt", r.battles === 1 ? (x.survival ? "Ja" : "Nein") : pct(x.survival)));
@@ -485,6 +486,12 @@
       var ib = el("div", "improve " + imp.type);
       ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "Nächstes Mal" : "Das musst du besser machen"));
       ib.appendChild(el("div", null, imp.text));
+      if (imp.steps && imp.steps.length) {
+        if (imp.type !== "polish") ib.appendChild(el("div", "improve-sub", TYPE_LABEL[v.type] ? "So machst du es als " + TYPE_LABEL[v.type] + ":" : "So machst du es:"));
+        var sl = el("ul", "steps");
+        imp.steps.forEach(function (x) { sl.appendChild(el("li", null, x)); });
+        ib.appendChild(sl);
+      }
       c.appendChild(ib);
     }
     if (res.feedback.length) {
