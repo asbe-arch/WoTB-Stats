@@ -392,12 +392,14 @@
   var PART_LABEL = { damage: "Verursacht", received: "Erhalten", frags: "Abschüsse", spotted: "Aufklärung", hitRate: "Treffer", win: "Sieg", survival: "Überleben" };
 
   function renderList(container, recs, emptyText) {
+    var scroll = container.scrollTop; // Scrollposition bei der automatischen Aktualisierung behalten
     container.innerHTML = "";
     if (!recs.length) {
       if (emptyText) container.appendChild(el("p", "muted", emptyText));
       return;
     }
     recs.forEach(function (r) { container.appendChild(card(r)); });
+    container.scrollTop = scroll;
   }
 
   function card(r) {

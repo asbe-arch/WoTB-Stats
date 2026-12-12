@@ -95,6 +95,18 @@ button.ghost { background: transparent; }
 .grade-D { color: var(--bad); }
 
 .list { display: grid; gap: .8rem; }
+/* Abstand zwischen Runden-Feld und Spielerprofil */
+.session-rounds { margin-bottom: 24px; }
+/* Runden dieser Session: festes Feld zum Scrollen wie ein Chat, neueste Runde oben */
+.chat-box {
+  max-height: min(720px, 75vh); overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(0, 0, 0, .18); border: 1px solid var(--line); border-radius: 14px;
+  padding: .8rem; align-content: start;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+.chat-box::-webkit-scrollbar { width: 8px; }
+.chat-box::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 .battle { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.25rem; }
 .battle-head { display: flex; align-items: center; gap: .8rem; }
 .tank-img { width: 72px; height: auto; }
@@ -126,7 +138,10 @@ button.ghost { background: transparent; }
 .help summary { cursor: pointer; font-weight: 600; }
 
 @media (max-width: 560px) {
-  .summary { flex-direction: column; }
+  .summary { flex-direction: column; align-items: stretch; }
+  .summary .grade { align-self: flex-start; }
+  .summary .stats { grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+  .chat-box { max-height: 70vh; padding: .5rem; }
   .tank-img { width: 52px; }
 }
 
