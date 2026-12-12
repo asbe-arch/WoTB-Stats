@@ -48,9 +48,10 @@
     var store = {};
     try { store = JSON.parse(localStorage.getItem(key) || "null") || {}; } catch (e) { store = {}; }
     var now = Date.now();
-    if (!store.base || resetRequested || params.get("neu") === "1" && !sessionBase.resetDone || now - (store.last || 0) > SESSION_GAP_MS ||
+    // store.src: ältere Sessions basierten auf der Kontostatistik und passen nicht zur Panzerstatistik.
+    if (!store.base || store.src !== "tanks" || resetRequested || params.get("neu") === "1" && !sessionBase.resetDone || now - (store.last || 0) > SESSION_GAP_MS ||
         (stats.battles || 0) < (store.base.battles || 0)) {
-      store = { start: now, base: pick(stats) };
+      store = { start: now, src: "tanks", base: pick(stats) };
       sessionBase.resetDone = true;
       resetRequested = false;
     }
@@ -110,13 +111,25 @@
   }
   demoFetch.n = 0;
 
+  /** Summiert die Werte aller Panzer zu Gesamtwerten des Spielers. */
+  function sumTanks(tanks) {
+    var t = { battles: 0, wins: 0, damage_dealt: 0, damage_received: 0, xp: 0 };
+    tanks.forEach(function (tank) {
+      var a = tank.all || {};
+      Object.keys(t).forEach(function (k) { t[k] += a[k] || 0; });
+    });
+    return t;
+  }
+
   function liveFetch() {
     var idPromise = accountId ? Promise.resolve(accountId) : api.findPlayer(nickname).then(function (p) {
       accountId = p.account_id; return accountId;
     });
-    return idPromise.then(function (id) { return api.playerInfo(id); }).then(function (info) {
-      if (!info || !info.statistics) throw new Error("Keine Statistik für „" + nickname + "“ gefunden.");
-      return { name: info.nickname, id: accountId, stats: info.statistics.all };
+    // Gleiche Quelle wie die Haupt-App (Panzerstatistik): Wargaming aktualisiert sie nach einem Gefecht
+    // deutlich früher als die Kontostatistik (account/info), die das Widget vorher nutzte.
+    return idPromise.then(function (id) { return api.tankStats(id); }).then(function (tanks) {
+      if (!tanks || !tanks.length) throw new Error("Keine Statistik für „" + nickname + "“ gefunden.");
+      return { id: accountId, stats: sumTanks(tanks) };
     });
   }
 
