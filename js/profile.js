@@ -4,6 +4,7 @@
  */
 (function (root) {
   "use strict";
+  var Classes = root.Classes || (typeof require !== "undefined" ? require("./classes.js") : null);
 
   var DAY = 86400000;
 
@@ -39,9 +40,13 @@
   function div(a, b) { return b ? a / b : null; }
   function dayKey(ms) { var d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
-  /** Summen aus der Panzerstatistik: Lebenszeit, HP-bezogene Werte, Schüsse. */
+  var CLS_KEYS = ["damage", "damageReceived", "spotted", "frags", "survival", "accuracy", "xp"];
+
+  /** Summen aus der Panzerstatistik: Lebenszeit, HP-bezogene Werte, Schüsse, Richtwerte nach Stufe und Klasse. */
   function aggregateTanks(tankStats, vehicles) {
-    var agg = { battles: 0, life: 0, lifeBattles: 0, shots: 0, hpBattles: 0, hpSum: 0, hpReceived: 0, hpDamage: 0 };
+    var agg = { battles: 0, life: 0, lifeBattles: 0, shots: 0, hpBattles: 0, hpSum: 0, hpReceived: 0, hpDamage: 0,
+      clsBattles: 0, cls: {}, typeBattles: {}, tierSum: 0 };
+    CLS_KEYS.forEach(function (k) { agg.cls[k] = 0; });
     vehicles = vehicles || {};
     (tankStats || []).forEach(function (t) {
       var a = t.all || {};
@@ -49,25 +54,62 @@
       if (!b) return;
       agg.battles += b;
       if (num(t.battle_life_time)) { agg.life += t.battle_life_time; agg.lifeBattles += b; agg.shots += num(a.shots); }
-      var hp = vehicles[t.tank_id] && vehicles[t.tank_id].hp;
+      var v = vehicles[t.tank_id];
+      var hp = v && v.hp;
       if (hp) {
         agg.hpBattles += b;
         agg.hpSum += b * hp;
         agg.hpReceived += Math.min(num(a.damage_received), b * hp);
         agg.hpDamage += num(a.damage_dealt);
       }
+      var e = v ? Classes.expect(v.tier, v.type) : null;
+      if (e) {
+        agg.clsBattles += b;
+        agg.tierSum += b * v.tier;
+        CLS_KEYS.forEach(function (k) { agg.cls[k] += b * e[k]; });
+        if (v.type) agg.typeBattles[v.type] = (agg.typeBattles[v.type] || 0) + b;
+      }
     });
     return agg;
   }
 
-  /** Richtwerte, Schaden und EP passend zu den gefahrenen Panzern (Stufe, Klasse). */
+  /** Klasse mit den meisten Gefechten (oder null). */
+  function mainType(agg) {
+    var best = null;
+    Object.keys((agg && agg.typeBattles) || {}).forEach(function (k) {
+      if (!best || agg.typeBattles[k] > agg.typeBattles[best]) best = k;
+    });
+    return best;
+  }
+
+  /**
+   * Richtwerte passend zu den gefahrenen Panzern: Schaden, EP, Aufklärung, Abschüsse, Überleben und Treffer
+   * hängen von Stufe und Klasse ab und werden nach Gefechten gewichtet. Ohne bekannte Panzer: HP-Faustregel.
+   */
   function benchmarks(agg) {
     var b = Object.assign({}, BENCH);
     var avgHp = agg && agg.hpBattles ? agg.hpSum / agg.hpBattles : null;
+    b.avgHp = avgHp;
+    if (agg && agg.clsBattles) {
+      var n = agg.clsBattles;
+      b.damage = agg.cls.damage / n;
+      b.damageReceived = agg.cls.damageReceived / n;
+      b.damageRatio = b.damage / b.damageReceived;
+      b.spotted = agg.cls.spotted / n;
+      b.frags = agg.cls.frags / n;
+      b.survival = agg.cls.survival / n;
+      b.accuracy = agg.cls.accuracy / n;
+      b.xp = agg.cls.xp / n;
+      b.avgTier = agg.tierSum / n;
+      b.byClass = true;
+      b.classShare = {};
+      Object.keys(agg.typeBattles).forEach(function (k) { b.classShare[k] = agg.typeBattles[k] / n; });
+      b.mainType = mainType(agg);
+      return b;
+    }
     b.damage = avgHp ? avgHp * BENCH.dmgPerHp : BENCH.dmgFallback;
     b.xp = b.damage * BENCH.xpPerDmg;
     b.damageReceived = b.damage / BENCH.damageRatio;
-    b.avgHp = avgHp;
     return b;
   }
 
@@ -108,9 +150,17 @@
   // ---------- Verlauf ----------
 
   /** Eintrag für den Verlauf: ein Stand pro Tag. */
-  function historyEntry(overall, achievements, now) {
+  function historyEntry(overall, achievements, now, tankStats, vehicles) {
     var s = {};
     HIST_FIELDS.forEach(function (f) { s[f] = num((overall || {})[f]); });
+    // Für die Ø-Stufe im Zeitraum: Gefechte mit bekannter Stufe und Summe Stufe × Gefechte
+    if (tankStats && vehicles) {
+      s.tier_battles = 0; s.tier_sum = 0;
+      tankStats.forEach(function (t) {
+        var v = vehicles[t.tank_id], b = num(t.all && t.all.battles);
+        if (v && v.tier && b) { s.tier_battles += b; s.tier_sum += b * v.tier; }
+      });
+    }
     return { d: dayKey(now), t: now, s: s };
   }
 
@@ -134,7 +184,11 @@
       xp: s.xp / b,
       winRate: s.wins / b,
       survival: s.survived_battles / b,
-      accuracy: div(s.hits, s.shots)
+      accuracy: div(s.hits, s.shots),
+      spotted: num(s.spotted) / b,
+      frags: num(s.frags) / b,
+      kd: div(num(s.frags), b - num(s.survived_battles)),
+      avgTier: s.tier_battles ? s.tier_sum / s.tier_battles : null
     };
   }
 
@@ -142,6 +196,7 @@
   function between(a, b) {
     var d = {};
     HIST_FIELDS.forEach(function (f) { d[f] = b.s[f] - a.s[f]; });
+    if (a.s.tier_battles && b.s.tier_battles) { d.tier_battles = b.s.tier_battles - a.s.tier_battles; d.tier_sum = b.s.tier_sum - a.s.tier_sum; }
     var st = statsOf(d);
     if (st) st.days = Math.max(1, Math.round((b.t - a.t) / DAY));
     return st;
@@ -260,6 +315,143 @@
     };
   }
 
+  // ---------- Zeiträume (30 / 60 / 90 Tage) ----------
+
+  var PERIOD_KEYS = ["winRate", "avgTier", "damage", "damageRatio", "kd", "spotted", "survival", "accuracy", "xp", "battles"];
+
+  /**
+   * Werte der letzten N Tage aus dem gespeicherten Tagesverlauf und ihre Abweichung vom Gesamtschnitt.
+   * Wargaming liefert keinen Verlauf: Ein Zeitraum ist nur verfügbar, soweit die App Stände gespeichert hat.
+   * Reicht der Verlauf noch nicht N Tage zurück, wird für den ersten solchen Zeitraum der älteste Stand
+   * genutzt (partial = true, days = tatsächliche Tage); die längeren Zeiträume bleiben leer.
+   */
+  function periods(history, list) {
+    list = list || [30, 60, 90];
+    var h = history || [];
+    var out = { columns: [], overall: null, oldest: null, spanDays: 0 };
+    if (!h.length) return out;
+    var last = h[h.length - 1];
+    out.overall = statsOf(last.s);
+    out.oldest = h[0].t;
+    out.spanDays = Math.round((last.t - h[0].t) / DAY);
+    var usedPartial = false;
+    list.forEach(function (days) {
+      var col = { days: days, stats: null, partial: false, realDays: 0 };
+      if (h.length >= 2) {
+        var target = last.t - days * DAY + DAY / 2; // halber Tag Toleranz für die Uhrzeit
+        var pick = null;
+        for (var i = h.length - 2; i >= 0; i--) { if (h[i].t <= target) { pick = h[i]; break; } }
+        if (!pick && !usedPartial && out.spanDays >= 1) { pick = h[0]; col.partial = true; usedPartial = true; }
+        if (pick) {
+          var st = between(pick, last);
+          if (st && st.battles > 0) { col.stats = st; col.realDays = st.days; }
+        }
+      }
+      out.columns.push(col);
+    });
+    return out;
+  }
+
+  // ---------- Werte nach Stufe, Nation, Typ ----------
+
+  var GROUP_FIELDS = ["battles", "wins", "losses", "damage_dealt", "damage_received", "frags", "spotted", "survived_battles", "hits", "shots", "xp"];
+
+  /**
+   * Fasst die Panzerstatistik nach Stufe, Nation oder Typ zusammen.
+   * Panzer, die Wargaming nicht in der Panzerliste führt, landen in „Unbekannt“.
+   * Jede Gruppe bekommt den Richtwert für Stufe und Klasse ihrer Panzer (nach Gefechten gewichtet).
+   */
+  function groupStats(tankStats, vehicles, by) {
+    vehicles = vehicles || {};
+    var groups = {};
+    (tankStats || []).forEach(function (t) {
+      var a = t.all || {};
+      var b = num(a.battles);
+      if (!b) return;
+      var v = vehicles[t.tank_id];
+      var key;
+      if (!v) key = "?";
+      else if (by === "tier") key = v.tier ? String(v.tier) : "?";
+      else if (by === "nation") key = v.nation || "?";
+      else key = v.type || "?";
+      var g = groups[key] = groups[key] || { key: key, tanks: 0, sum: {}, exp: { battles: 0, damage: 0, spotted: 0, survival: 0, damageReceived: 0 } };
+      g.tanks++;
+      GROUP_FIELDS.forEach(function (f) { g.sum[f] = (g.sum[f] || 0) + num(a[f]); });
+      var e = v ? Classes.expect(v.tier, v.type) : null;
+      if (e) {
+        g.exp.battles += b;
+        ["damage", "spotted", "survival", "damageReceived"].forEach(function (k) { g.exp[k] += b * e[k]; });
+      }
+    });
+    var hasFrags = false;
+    var list = Object.keys(groups).map(function (k) {
+      var g = groups[k], s = g.sum, n = s.battles;
+      if (s.frags) hasFrags = true;
+      var deaths = n - s.survived_battles;
+      var bench = g.exp.battles ? {
+        damage: g.exp.damage / g.exp.battles,
+        spotted: g.exp.spotted / g.exp.battles,
+        survival: g.exp.survival / g.exp.battles,
+        damageRatio: g.exp.damage / g.exp.damageReceived
+      } : null;
+      return {
+        key: k, unknown: k === "?", tanks: g.tanks, battles: n, wins: s.wins, losses: s.losses,
+        draws: Math.max(0, n - s.wins - s.losses),
+        winRate: s.wins / n,
+        damage: s.damage_dealt / n,
+        damageRatio: div(s.damage_dealt, s.damage_received),
+        kd: s.frags ? div(s.frags, deaths) : null,
+        frags: s.frags ? s.frags / n : null,
+        hits: s.hits / n,
+        spotted: s.spotted / n,
+        accuracy: div(s.hits, s.shots),
+        survival: s.survived_battles / n,
+        xp: s.xp / n,
+        bench: bench
+      };
+    });
+    var TYPE_ORDER = { lightTank: 1, mediumTank: 2, heavyTank: 3, "AT-SPG": 4 };
+    list.sort(function (x, y) {
+      if (x.unknown !== y.unknown) return x.unknown ? 1 : -1;
+      if (by === "tier") return Number(x.key) - Number(y.key);
+      if (by === "type") return (TYPE_ORDER[x.key] || 9) - (TYPE_ORDER[y.key] || 9);
+      return y.battles - x.battles;
+    });
+    return { by: by, groups: list, hasFrags: hasFrags };
+  }
+
+  /**
+   * Kritische Anweisungen je Panzerklasse (ab 30 Gefechten): Schaden gegen den Richtwert für Stufe und Klasse,
+   * bei Leichten Panzern zusätzlich und vorrangig die Aufklärung.
+   */
+  function classTips(tankStats, vehicles) {
+    var gs = groupStats(tankStats, vehicles, "type").groups;
+    var tips = [];
+    gs.forEach(function (g) {
+      if (g.unknown || !g.bench || g.battles < 30 || !Classes.ROLE[g.key]) return;
+      var role = Classes.ROLE[g.key], b = g.bench;
+      var dR = g.damage / b.damage, sR = g.spotted / b.spotted, vR = g.survival / b.survival;
+      var problems = [];
+      if (g.key === "lightTank" && sR < 0.95) problems.push({ gap: (1 - sR) * 1.5, text: "Du klärst " + fmt2(g.spotted) + " Gegner pro Gefecht auf, Ziel sind mindestens " + fmt2(b.spotted) + ". " + role.spotted });
+      if (dR < 0.95) problems.push({ gap: 1 - dR, text: "Dein Schaden liegt bei " + fmt0(g.damage) + ", Richtwert für deine Stufen sind " + fmt0(b.damage) + ". " + role.damage });
+      if (vR < 0.9) problems.push({ gap: (1 - vR) * 0.8, text: "Du überlebst nur " + Math.round(g.survival * 100) + " % der Gefechte, Ziel sind " + Math.round(b.survival * 100) + " %. " + role.survival });
+      problems.sort(function (x, y) { return y.gap - x.gap; });
+      var good = dR >= 1.05 && (g.key !== "lightTank" || sR >= 1.05);
+      tips.push({
+        type: g.key, battles: g.battles, bad: problems.length > 0,
+        text: problems.length
+          ? role.job + " " + problems.slice(0, 2).map(function (p) { return p.text; }).join(" Außerdem: ")
+          : (good ? "Schaden " + Math.round((dR - 1) * 100) + " % über dem Richtwert" + (g.key === "lightTank" ? ", Aufklärung " + Math.round((sR - 1) * 100) + " % darüber" : "") +
+              ". Nächstes Ziel: " + fmt0(g.damage * 1.05) + " Schaden pro Gefecht." + (g.key === "lightTank" ? " Halte die Aufklärung bei mindestens " + fmt2(g.spotted) + "." : "")
+              : "Du liegst auf dem Richtwert, nicht darüber. Ziel: " + fmt0(b.damage * 1.1) + " Schaden pro Gefecht. " + role.damage)
+      });
+    });
+    return tips;
+  }
+
+  function fmt0(x) { return Math.round(x).toLocaleString("de-DE"); }
+  function fmt2(x) { return x.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
   // ---------- Einschätzung ----------
 
   // Für jede Kennzahl: Verhältnis zum Richtwert, so gedreht, dass > 1 immer "besser" heißt.
@@ -298,6 +490,17 @@
     shots: "Sei schneller im Kampf. Fahr nach dem Spawn ohne Umwege zu deiner Position und bleib in Schussweite, statt hinten zu warten."
   };
 
+  /** Anweisung zu einem Bereich, ergänzt um die Rolle der Klasse, die du am meisten fährst. */
+  function areaTip(key, b) {
+    var role = b && b.mainType && Classes.ROLE[b.mainType];
+    var base = AREA_TIP[key] || "";
+    if (!role) return base;
+    if (key === "spotted") return role.spotted || "Aufklärung ist mit deinen Panzern nicht die Hauptaufgabe, aber setz zu Beginn wenigstens einen Blick auf die Gegnerrouten, bevor du deine Position beziehst.";
+    if (key === "damage") return base + " " + role.damage;
+    if (key === "survival" || key === "received") return base + " " + role.survival;
+    return base;
+  }
+
   function classify(m, b) {
     var r = ratios(m, b);
     function g(k) { return r[k] === null ? 1 : r[k]; }
@@ -330,18 +533,18 @@
     return {
       title: title,
       text: text,
-      weakest: weakest ? { key: weakest, label: AREA[weakest], ratio: r[weakest], tip: AREA_TIP[weakest] } : null,
+      weakest: weakest ? { key: weakest, label: AREA[weakest], ratio: r[weakest], tip: areaTip(weakest, b) } : null,
       strongest: strongest ? { key: strongest, label: AREA[strongest], ratio: r[strongest] } : null,
       ratios: r
     };
   }
 
   var api = {
-    BENCH: BENCH, DAY: DAY, AREA: AREA, AREA_TIP: AREA_TIP,
+    BENCH: BENCH, DAY: DAY, AREA: AREA, AREA_TIP: AREA_TIP, areaTip: areaTip,
     aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
     historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,
     trend: trend, progress: progress, vehicleInsights: vehicleInsights, ratios: ratios, classify: classify,
-    dayKey: dayKey
+    dayKey: dayKey, mainType: mainType, periods: periods, PERIOD_KEYS: PERIOD_KEYS, groupStats: groupStats, classTips: classTips
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Profile = api;

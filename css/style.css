@@ -265,3 +265,35 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 }
 /* Diagramme: senkrecht scrollt die Seite, seitliches Ziehen zeigt die Werte */
 .chart-svg { touch-action: pan-y; }
+
+/* Werte nach Stufe, Nation und Typ */
+.profile > * { min-width: 0; }
+.gselect { background: var(--soft); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: .3rem .5rem; font-size: .82rem; }
+.chart-svg .gbar.win { fill: var(--good); opacity: .8; }
+.chart-svg .gbar.loss { fill: var(--bad); opacity: .8; }
+.chart-svg .gbar.draw { fill: var(--mid); opacity: .9; }
+.chart-svg .gcol.unknown .gbar { opacity: .4; }
+.chart-svg .gcol.dim .gbar { opacity: .25; }
+.chart-svg .benchline { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .6; }
+.chart-svg .axis-line { fill: var(--accent); }
+.sw.draw { background: var(--mid); }
+.sw.bench { width: 14px; background: none; border-top: 2px dashed var(--text); height: 0; opacity: .6; }
+.gtip { text-align: left; min-width: 200px; }
+.gtip b { display: block; margin-bottom: .15rem; }
+.gtable-wrap { overflow-x: auto; margin-top: .8rem; }
+.gtable { width: 100%; border-collapse: collapse; font-size: .84rem; white-space: nowrap; }
+.gtable th { text-align: right; color: var(--muted); font-weight: 600; padding: .35rem .5rem; border-bottom: 1px solid var(--line); vertical-align: bottom; }
+.gtable td { text-align: right; padding: .35rem .5rem; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.gtable th:first-child, .gtable td:first-child { text-align: left; }
+.gtable tr.unknown td { color: var(--muted); font-style: italic; }
+.c-plain { color: var(--text); }
+.pdiff { font-size: .78rem; }
+.ptable td { vertical-align: top; }
+.ctips { margin-top: 1rem; display: grid; gap: .5rem; }
+.ctip { border-left: 3px solid var(--bad); background: var(--bad-soft); padding: .55rem .75rem; border-radius: 6px; font-size: .88rem; }
+.ctip.ok { border-left-color: var(--accent); background: var(--accent-soft); }
+.ctip-title { font-weight: 700; margin-bottom: .15rem; }
+@media (max-width: 560px) {
+  .gtable { font-size: .78rem; }
+  .gtable th, .gtable td { padding: .3rem .35rem; }
+}

@@ -34,8 +34,8 @@
       var delta = Rating.diffStats(oldAll, cur.all);
       if (delta.battles <= 0) return;
       var v = vehicles[id] || {};
-      var ref = Rating.reference(oldAll, v.hp);
-      var result = Rating.rate(delta, ref, v.hp);
+      var ref = Rating.reference(oldAll, v.hp, v);
+      var result = Rating.rate(delta, ref, v.hp, v.type);
       records.push({
         id: id + "-" + cur.last_battle_time + "-" + cur.all.battles,
         tank_id: Number(id),

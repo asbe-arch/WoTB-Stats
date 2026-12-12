@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const Profile = require("../js/profile.js");
+const Classes = require("../js/classes.js");
 
 const DAY = 86400000;
 const overall = { battles: 1000, wins: 530, damage_dealt: 1300000, damage_received: 1100000, xp: 700000,
@@ -29,8 +30,14 @@ test("Kennzahlen werden richtig berechnet", () => {
   const hpSum = 400 * 1500 + 300 * 1700 + 200 * 2000 + 100 * 1200;
   const rec = 400 * 1200 + 300 * 1400 + 200 * 1700 + 100 * 900;
   assert.ok(Math.abs(m.hpLeft - (1 - rec / hpSum)) < 1e-9);
-  // Richtwert Schaden passt sich der HP der gefahrenen Panzer an
-  assert.ok(Math.abs(res.bench.damage - hpSum / 1000 * Profile.BENCH.dmgPerHp) < 1e-9);
+  // Richtwert Schaden passt sich Stufe (und Klasse) der gefahrenen Panzer an
+  const T = Classes.TIER_DAMAGE;
+  assert.ok(Math.abs(res.bench.damage - (400 * T[8] + 300 * T[9] + 200 * T[10] + 100 * T[7]) / 1000) < 1e-9);
+  assert.ok(res.bench.byClass);
+  // ohne bekannte Stufe: HP-Faustregel
+  const noTier = { 1: { hp: 1500 }, 2: { hp: 1700 }, 3: { hp: 2000 }, 4: { hp: 1200 } };
+  const r2 = Profile.metrics(overall, tanks, noTier, null, null, now);
+  assert.ok(Math.abs(r2.bench.damage - hpSum / 1000 * Profile.BENCH.dmgPerHp) < 1e-9);
 });
 
 test("Verlauf: ein Eintrag pro Tag, Trend und Fortschritt", () => {
@@ -106,4 +113,68 @@ test("Letzte 50 Gefechte aus den erkannten Runden", () => {
   assert.strictEqual(r[r.length - 1].damageRatio, 5); // ohne erhaltenen Schaden gedeckelt
   assert.ok(r[0].runningWin >= 0 && r[0].runningWin <= 1);
   assert.deepStrictEqual(Profile.lastRounds([], {}, 50), []);
+});
+
+test("Richtwerte hängen von Klasse und Stufe ab", () => {
+  const lt = Classes.expect(8, "lightTank"), ht = Classes.expect(8, "heavyTank"), td = Classes.expect(8, "AT-SPG");
+  assert.ok(lt.spotted > ht.spotted && lt.spotted > td.spotted);   // Leichte müssen mehr aufklären
+  assert.ok(ht.damage > lt.damage && td.damage > lt.damage);       // Schwere und Jagdpanzer mehr Schaden
+  assert.ok(Classes.expect(10, "mediumTank").damage > Classes.expect(5, "mediumTank").damage);
+  assert.strictEqual(Classes.expect(null, "lightTank"), null);
+  Object.keys(Classes.WEIGHTS).forEach(k => {
+    const sum = Object.values(Classes.WEIGHTS[k]).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(sum - 1) < 1e-9, k);
+  });
+  // Gemischte Garage: Aufklärungs-Richtwert liegt zwischen den Klassen
+  const veh = { 1: { tier: 7, type: "lightTank", hp: 900 }, 2: { tier: 8, type: "heavyTank", hp: 1800 } };
+  const tk = [{ tank_id: 1, all: { battles: 300 } }, { tank_id: 2, all: { battles: 100 } }];
+  const b = Profile.benchmarks(Profile.aggregateTanks(tk, veh));
+  assert.ok(Math.abs(b.spotted - (300 * 1.9 + 100 * 0.8) / 400) < 1e-9);
+  assert.strictEqual(b.mainType, "lightTank");
+  assert.ok(Profile.areaTip("spotted", b).includes("Busch"));
+});
+
+test("Werte nach Stufe, Nation und Typ inklusive unbekannter Panzer", () => {
+  const veh = { 1: { tier: 7, type: "lightTank", nation: "germany" }, 2: { tier: 8, type: "mediumTank", nation: "ussr" }, 3: { tier: 8, type: "heavyTank", nation: "germany" } };
+  const tk = [
+    { tank_id: 1, all: { battles: 100, wins: 55, losses: 44, damage_dealt: 100000, damage_received: 80000, spotted: 120, survived_battles: 40, hits: 700, shots: 900, xp: 60000, frags: 0 } },
+    { tank_id: 2, all: { battles: 50, wins: 25, losses: 25, damage_dealt: 60000, damage_received: 50000, spotted: 50, survived_battles: 20, hits: 400, shots: 500, xp: 30000 } },
+    { tank_id: 3, all: { battles: 50, wins: 30, losses: 20, damage_dealt: 80000, damage_received: 70000, spotted: 30, survived_battles: 15, hits: 350, shots: 400, xp: 40000 } },
+    { tank_id: 25601, all: { battles: 70, wins: 40, losses: 30, damage_dealt: 90000, damage_received: 60000, spotted: 70, survived_battles: 30, hits: 500, shots: 600, xp: 50000 } }
+  ];
+  const byTier = Profile.groupStats(tk, veh, "tier");
+  assert.deepStrictEqual(byTier.groups.map(g => g.key), ["7", "8", "?"]);
+  assert.strictEqual(byTier.groups[1].battles, 100);
+  assert.strictEqual(byTier.groups[0].draws, 1);
+  assert.strictEqual(byTier.groups[2].unknown, true);
+  assert.strictEqual(byTier.groups[2].bench, null);
+  assert.strictEqual(byTier.hasFrags, false);
+  assert.strictEqual(byTier.groups[0].kd, null);
+  const byType = Profile.groupStats(tk, veh, "type");
+  assert.deepStrictEqual(byType.groups.map(g => g.key), ["lightTank", "mediumTank", "heavyTank", "?"]);
+  const byNation = Profile.groupStats(tk, veh, "nation");
+  assert.strictEqual(byNation.groups[0].key, "germany");
+  // Leichter mit 1,2 Aufklärung bekommt einen kritischen Aufklärungs-Hinweis
+  const tips = Profile.classTips(tk, veh);
+  const lt = tips.find(t => t.type === "lightTank");
+  assert.ok(lt.bad && lt.text.includes("Gegner pro Gefecht auf"));
+});
+
+test("Zeiträume 30/60/90 Tage aus dem Tagesverlauf", () => {
+  const t0 = Date.UTC(2026, 7, 1, 12);
+  let h = [];
+  for (let i = 0; i <= 45; i++) {
+    const s = { battles: 1000 + i * 10, wins: 500 + i * 6, damage_dealt: 1200000 + i * 14000, damage_received: 1000000 + i * 10000,
+      xp: 600000 + i * 7000, frags: 800 + i * 10, spotted: 1100 + i * 12, shots: 8000 + i * 80, hits: 6400 + i * 66, survived_battles: 380 + i * 4 };
+    h = Profile.addHistory(h, Profile.historyEntry(s, null, t0 + i * DAY));
+  }
+  const p = Profile.periods(h, [30, 60, 90]);
+  assert.strictEqual(p.spanDays, 45);
+  assert.strictEqual(p.columns[0].stats.battles, 300);
+  assert.strictEqual(p.columns[0].partial, false);
+  assert.strictEqual(p.columns[0].stats.winRate, 0.6);
+  assert.strictEqual(p.columns[1].partial, true);       // nur 45 Tage Verlauf
+  assert.strictEqual(p.columns[1].realDays, 45);
+  assert.strictEqual(p.columns[2].stats, null);
+  assert.deepStrictEqual(Profile.periods([], [30]).columns, []);
 });

@@ -77,3 +77,24 @@ test("Jede Runde bekommt einen Verbesserungshinweis", () => {
   // ohne Klasse trotzdem ein Hinweis
   assert.ok(Rating.improve(bad, ref, undefined).text);
 });
+
+test("Leichter Panzer wird an der Aufklärung gemessen, Jagdpanzer kaum", () => {
+  const Classes = require("../js/classes.js");
+  const lt = { tier: 8, type: "lightTank", hp: 1000 };
+  const ref = Rating.reference(all({ battles: 3 }), lt.hp, lt);
+  assert.strictEqual(ref.source, "class");
+  assert.strictEqual(ref.damage, Classes.expect(8, "lightTank").damage);
+  const noSpot = all({ battles: 1, wins: 1, damage_dealt: ref.damage, frags: 1, spotted: 0, survived_battles: 1, hits: 6, shots: 8 });
+  const rLT = Rating.rate(noSpot, ref, lt.hp, "lightTank");
+  const td = { tier: 8, type: "AT-SPG", hp: 1000 };
+  const refTD = Rating.reference(all({ battles: 3 }), td.hp, td);
+  const rTD = Rating.rate(Object.assign({}, noSpot, { damage_dealt: refTD.damage }), refTD, td.hp, "AT-SPG");
+  assert.ok(rLT.score < rTD.score);                     // fehlende Aufklärung kostet den Leichten mehr
+  const imp = Rating.improve(rLT, ref, "lightTank");
+  assert.ok(imp.keys.includes("spotted"));
+  assert.ok(imp.text.includes("Leichter Panzer"));
+  assert.ok(!(Rating.improve(rTD, refTD, "AT-SPG").keys || []).includes("spotted"));
+  // eigener schwacher Aufklärungsschnitt reicht beim Leichten nicht als Maßstab
+  const career = all({ battles: 100, damage_dealt: 100000, damage_received: 80000, spotted: 50, frags: 70, hits: 600, shots: 800, survived_battles: 40 });
+  assert.ok(Rating.reference(career, 1000, lt).spotted >= Classes.expect(8, "lightTank").spotted * 0.8 - 1e-9);
+});
