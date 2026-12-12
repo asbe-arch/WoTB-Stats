@@ -238,7 +238,16 @@
     return running;
   }
 
-  /* „Neue Session“ sitzt im Stream-Widget. Startet es dort eine neue Session, schreibt es den
+  function newSession() {
+    state.sessionStart = Date.now();
+    save();
+    // Widget im selben Browser beginnt beim nächsten Abruf (max. 10 s) ebenfalls bei 0.
+    try { localStorage.removeItem("wotb-widget:" + state.realm + ":" + state.player.account_id); } catch (e) { /* ignorieren */ }
+    render();
+    status("Neue Session gestartet. Alle früheren Runden bleiben im Verlauf.");
+  }
+
+  /* „Neue Session“ gibt es auch im Stream-Widget. Startet es dort eine neue Session, schreibt es den
      neuen Startzeitpunkt in die Spielerdaten; hier wird er übernommen und die Ansicht aktualisiert. */
   function onStorage(e) {
     if (!state || !e.key || e.key !== playerKey(state.realm, state.player.account_id) || !e.newValue) return;
@@ -477,6 +486,7 @@
     });
     $("#setupForm").addEventListener("submit", connect);
     $("#btnCheck").addEventListener("click", manualCheck);
+    $("#btnSession").addEventListener("click", newSession);
     $("#btnSettings").addEventListener("click", switchPlayer);
     $("#btnWidget").addEventListener("click", function () { window.open(widgetUrl(), "_blank", "noopener"); });
     $("#btnWidgetCopy").addEventListener("click", copyWidgetLink);

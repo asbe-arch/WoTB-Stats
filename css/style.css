@@ -250,7 +250,7 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
   .toolbar { gap: .5rem; }
   .toolbar button { flex: 1 1 calc(50% - .5rem); padding: .65rem .3rem; font-size: .85rem; }
   .toolbar #btnCheck { order: 0; flex-basis: 100%; }
-  .toolbar #btnWidget, .toolbar #btnWidgetCopy, .toolbar #btnSettings { order: 2; }
+  .toolbar #btnSession, .toolbar #btnWidget, .toolbar #btnWidgetCopy, .toolbar #btnSettings { order: 2; }
   .toolbar .status, .toolbar #lastCheck { order: 3; }
 
   /* Rundenwerte: 4 Spalten, damit keine Lücken bleiben */
