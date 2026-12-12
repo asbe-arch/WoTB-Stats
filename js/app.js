@@ -55,7 +55,7 @@
   }
 
   function save() {
-    if (!state || state.demo) return; // Demo-Daten nicht speichern
+    if (!state) return;
     var copy = Object.assign({}, state);
     delete copy.vehicles;
     localStorage.setItem(playerKey(state.realm, state.player.account_id), JSON.stringify(copy));
@@ -174,20 +174,6 @@
     showSettings();
   }
 
-  function startDemo() {
-    setAuto(false);
-    setUrl(BASE, false);
-    document.title = APP_TITLE;
-    state = emptyState({ account_id: 1, nickname: "Demo_Spieler" }, "eu");
-    state.vehicles = {};
-    state.demo = true;
-    api = new DemoApi();
-    showMain();
-    check(true).then(function () {
-      status("Demo-Modus: Jede Aktualisierung simuliert eine neue Runde.");
-    });
-  }
-
   /** Knopf „Jetzt prüfen“: nur dieser Klick graut den Knopf aus, bis die Daten da sind. */
   function manualCheck() {
     var btn = $("#btnCheck");
@@ -224,7 +210,6 @@
       state.records = fresh.concat(state.records).slice(0, 500);
       state.lastCheck = Date.now();
       if (state.player.overall) {
-        if (state.demo && !state.history.length && api.fakeHistory) state.history = api.fakeHistory(state.player.overall, Date.now());
         state.history = Profile.addHistory(state.history, Profile.historyEntry(state.player.overall, state.player.achievements, Date.now()));
       }
       save();
@@ -293,11 +278,8 @@
     var u = new URL(BASE + "widget.html", location.href);
     u.search = "";
     u.hash = "";
-    if (state.demo) u.searchParams.set("demo", "1");
-    else {
-      u.searchParams.set("spieler", state.player.nickname);
-      u.searchParams.set("server", state.realm);
-    }
+    u.searchParams.set("spieler", state.player.nickname);
+    u.searchParams.set("server", state.realm);
     return u.toString();
   }
 
@@ -313,7 +295,7 @@
 
   // ---------- Darstellung ----------
   function render() {
-    $("#playerName").textContent = state.player ? state.player.nickname + (state.demo ? " (Demo)" : " · " + state.realm.toUpperCase()) : "";
+    $("#playerName").textContent = state.player ? state.player.nickname + " · " + state.realm.toUpperCase() : "";
     renderProfile();
     var sessionRecs = state.records.filter(function (r) { return r.detectedAt >= state.sessionStart; });
     renderSession(sessionRecs);
@@ -476,7 +458,6 @@
       realmSel.appendChild(o);
     });
     $("#setupForm").addEventListener("submit", connect);
-    $("#btnDemo").addEventListener("click", startDemo);
     $("#btnCheck").addEventListener("click", manualCheck);
     $("#btnSession").addEventListener("click", newSession);
     $("#btnSettings").addEventListener("click", switchPlayer);
