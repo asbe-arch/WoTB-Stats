@@ -38,6 +38,12 @@ body {
 .value { font-size: 23px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .value.flash { animation: flash 1.6s ease-out; }
 @keyframes flash { 0% { color: var(--accent); } 100% { color: var(--text); } }
+/* Beginn der Session, klein unter den Werten. Beim Überfahren mit der Maus steht dort „Neue Session“. */
+.since { margin-top: 6px; text-align: center; font-size: 12px; color: var(--muted); transition: opacity .2s; }
+.since:empty { display: none; }
+.widget:hover .since { opacity: 0; }
+.no-bg .since { text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.8); }
+.vertical .since { text-align: left; }
 .error { margin-top: 8px; font-size: 13px; color: var(--bad); }
 /* Neue Session: nur sichtbar, wenn die Maus über dem Widget ist (in OBS über "Interagieren").
    Sitzt mittig auf dem unteren Rand, damit er keine Werte verdeckt. */

@@ -62,7 +62,7 @@
     try { store = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { store = null; }
     // src "tanks3": Stand je Panzer. Ältere Speicher (eine Summe) passen nicht zur gemeinsamen Regel.
     if (!store || store.src !== "tanks3" || resetRequested || params.get("neu") === "1" && !sessionDiff.resetDone) {
-      store = { src: "tanks3", base: cur, prev: cur, latest: Session.latest(times(cur)) };
+      store = { src: "tanks3", start: Date.now(), base: cur, prev: cur, latest: Session.latest(times(cur)) };
       sessionDiff.resetDone = true;
       resetRequested = false;
     } else {
@@ -74,7 +74,12 @@
           base[id] = cur[id].t > brk ? (store.prev[id] || null) : cur[id];
         });
         store.base = base;
+        // Beginn wie in der App: erstes Gefecht nach der Pause.
+        var first = Infinity;
+        Object.keys(cur).forEach(function (id) { if (cur[id].t > brk && cur[id].t < first) first = cur[id].t; });
+        store.start = isFinite(first) ? first * 1000 : Date.now();
       }
+      if (!store.start) store.start = Date.now(); // Speicher von vor dieser Anzeige
       store.prev = cur;
       store.latest = Math.max(store.latest || 0, Session.latest(times(cur)));
     }
@@ -85,6 +90,7 @@
       var b = store.base[id]; // fehlt: Panzer erst in dieser Session gespielt
       FIELDS.forEach(function (f) { d[f] += cur[id][f] - (b ? b[f] : 0); });
     });
+    d.start = store.start;
     return d;
   }
 
@@ -106,6 +112,9 @@
     setStat("avgDmg", has ? fmtInt(s.avgDmg) : "–");
     setStat("ratio", has && diff.damage_received ? fmtDec(s.ratio, 2) : "–");
     setStat("xp", has ? fmtInt(s.xp) : "–");
+    // Gleiche Schreibweise wie „Aktuelle Session seit …“ in der App.
+    $("#wSince").textContent = diff.start ? "Aktuelle Session seit " + new Date(diff.start).toLocaleString("de-DE",
+      { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
     showError("");
   }
 
