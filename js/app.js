@@ -212,7 +212,11 @@
       if (api === myApi) setConn(true);
       Object.assign(state.vehicles, newVehicles);
       var hadSnapshot = !!state.snapshot;
-      var result = Tracker.detect(state.snapshot, tanks, state.vehicles, Date.now());
+      var now = Date.now();
+      // Gleiche Regel wie im Stream-Widget: nach 3 Std. ohne Gefecht beginnt eine neue Session.
+      var prevLatest = Session.latest(Object.keys(state.snapshot || {}).map(function (id) { return state.snapshot[id].last_battle_time || 0; }));
+      var brk = Session.findBreak(prevLatest, tanks.map(function (t) { return t.last_battle_time || 0; }));
+      var result = Tracker.detect(state.snapshot, tanks, state.vehicles, now);
       state.snapshot = result.snapshot;
       var known = {};
       state.records.forEach(function (r) { known[r.id] = true; });
@@ -221,11 +225,21 @@
       var rk = info && info.statistics && info.statistics.rating;
       if (rk) {
         var ranked = Tracker.detectRanked(state.rating, { stats: rk, lastBattleTime: info.last_battle_time || 0 },
-          state.snapshot, state.vehicles, all.concat(state.records), Date.now());
+          state.snapshot, state.vehicles, all.concat(state.records), now);
         state.rating = ranked.rating;
         all = all.concat(ranked.records);
       }
       var fresh = all.filter(function (r) { return !known[r.id]; });
+      if (brk) {
+        // Neue Session: Gefechte vor der Pause gehören noch zur alten Session („Frühere Runden“).
+        state.sessionStart = now;
+        var first = now;
+        fresh.forEach(function (r) {
+          if (r.time <= brk * 1000) r.detectedAt = now - 1;
+          else if (r.time < first) first = r.time;
+        });
+        state.sessionFrom = first;
+      }
       state.records = fresh.concat(state.records).sort(function (a, b) { return b.time - a.time; }).slice(0, 500);
       state.lastCheck = Date.now();
       if (state.player.overall) {
@@ -249,6 +263,7 @@
 
   function newSession() {
     state.sessionStart = Date.now();
+    delete state.sessionFrom;
     save();
     // Widget im selben Browser beginnt beim nächsten Abruf (max. 10 s) ebenfalls bei 0.
     try { localStorage.removeItem("wotb-widget:" + state.realm + ":" + state.player.account_id); } catch (e) { /* ignorieren */ }
@@ -264,6 +279,7 @@
     try { s = JSON.parse(e.newValue); } catch (err) { return; }
     if (!s || !s.sessionStart || s.sessionStart === state.sessionStart) return;
     state.sessionStart = s.sessionStart;
+    state.sessionFrom = s.sessionFrom;
     render();
     status("Neue Session gestartet. Alle früheren Runden bleiben im Verlauf.");
   }
@@ -379,7 +395,7 @@
   function renderSession(recs) {
     var box = $("#sessionSummary");
     box.innerHTML = "";
-    $("#sessionSince").textContent = "seit " + timeStr(state.sessionStart);
+    $("#sessionSince").textContent = "seit " + timeStr(state.sessionFrom || state.sessionStart);
     // Nur Standard-Gefechte zusammenfassen; Ranked wird nicht mit normalen Gefechten vermischt.
     var rankedRecs = recs.filter(isRanked);
     var s = Tracker.summarize(recs.filter(function (r) { return !isRanked(r); }));

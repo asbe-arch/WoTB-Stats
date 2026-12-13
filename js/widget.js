@@ -1,5 +1,5 @@
 /*
- * Stream-Widget (OBS-Browserquelle): Gesamtwerte und Werte seit Streambeginn.
+ * Stream-Widget (OBS-Browserquelle): Werte der aktuellen Session, gleiche Regel wie die Haupt-App.
  * Aufruf: widget.html?spieler=Name&server=eu
  */
 (function () {
@@ -7,7 +7,6 @@
 
   var CONFIG = window.WOTB_CONFIG || {};
   var REFRESH_MS = 10000;
-  var SESSION_GAP_MS = 3 * 60 * 60 * 1000; // nach 3 Std. ohne Widget beginnt ein neuer Stream
   var params = new URLSearchParams(location.search);
   var nickname = (params.get("spieler") || params.get("player") || "").trim();
   var realm = (params.get("server") || CONFIG.defaultRealm || "eu").toLowerCase();
@@ -39,26 +38,54 @@
     };
   }
 
-  function pick(s) {
-    return { battles: s.battles, wins: s.wins, damage_dealt: s.damage_dealt, damage_received: s.damage_received, xp: s.xp || 0 };
-  }
+  var FIELDS = ["battles", "wins", "damage_dealt", "damage_received", "xp"];
 
-  /* Stand zu Streambeginn, im Browser gespeichert (übersteht Neuladen der Quelle in OBS). */
-  function sessionBase(key, stats) {
-    var store = {};
-    try { store = JSON.parse(localStorage.getItem(key) || "null") || {}; } catch (e) { store = {}; }
-    var now = Date.now();
-    // store.src: ältere Sessions basierten auf der Kontostatistik und passen nicht zur Panzerstatistik.
-    if (!store.base || store.src !== "tanks" || resetRequested || params.get("neu") === "1" && !sessionBase.resetDone || now - (store.last || 0) > SESSION_GAP_MS ||
-        (stats.battles || 0) < (store.base.battles || 0)) {
-      store = { start: now, src: "tanks", base: pick(stats) };
-      sessionBase.resetDone = true;
+  /** Panzerstatistik als {tank_id: {battles, wins, damage_dealt, damage_received, xp, t}} (t = letztes Gefecht). */
+  function tankMap(tanks) {
+    var m = {};
+    tanks.forEach(function (tank) {
+      var a = tank.all || {}, e = { t: tank.last_battle_time || 0 };
+      FIELDS.forEach(function (f) { e[f] = a[f] || 0; });
+      m[tank.tank_id] = e;
+    });
+    return m;
+  }
+  function times(m) { return Object.keys(m).map(function (id) { return m[id].t; }); }
+
+  /*
+   * Stand zu Sessionbeginn je Panzer, im Browser gespeichert (übersteht Neuladen der Quelle in OBS).
+   * Gleiche Regel wie in der Haupt-App (js/session.js): nach 3 Std. ohne Gefecht beginnt eine neue Session.
+   * Gibt die Summe der Session-Gefechte zurück.
+   */
+  function sessionDiff(key, cur) {
+    var store = null;
+    try { store = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { store = null; }
+    // src "tanks3": Stand je Panzer. Ältere Speicher (eine Summe) passen nicht zur gemeinsamen Regel.
+    if (!store || store.src !== "tanks3" || resetRequested || params.get("neu") === "1" && !sessionDiff.resetDone) {
+      store = { src: "tanks3", base: cur, prev: cur, latest: Session.latest(times(cur)) };
+      sessionDiff.resetDone = true;
       resetRequested = false;
+    } else {
+      var brk = Session.findBreak(store.latest, times(cur));
+      if (brk) {
+        // Neue Session: Ausgangsstand ist der Stand direkt vor dem ersten Gefecht nach der Pause.
+        var base = {};
+        Object.keys(cur).forEach(function (id) {
+          base[id] = cur[id].t > brk ? (store.prev[id] || null) : cur[id];
+        });
+        store.base = base;
+      }
+      store.prev = cur;
+      store.latest = Math.max(store.latest || 0, Session.latest(times(cur)));
     }
-    if (store.base.xp === undefined) store.base.xp = stats.xp || 0; // ältere Sessions ohne EP
-    store.last = now;
     try { localStorage.setItem(key, JSON.stringify(store)); } catch (e) { /* ohne Speicher: nur diese Sitzung */ }
-    return store;
+    var d = {};
+    FIELDS.forEach(function (f) { d[f] = 0; });
+    Object.keys(cur).forEach(function (id) {
+      var b = store.base[id]; // fehlt: Panzer erst in dieser Session gespielt
+      FIELDS.forEach(function (f) { d[f] += cur[id][f] - (b ? b[f] : 0); });
+    });
+    return d;
   }
 
   function setStat(key, value) {
@@ -70,16 +97,8 @@
     v.textContent = value;
   }
 
-  /* Zeigt nur die Werte der aktuellen Session (seit Streambeginn). */
-  function render(stats, store) {
-    var base = store.base;
-    var diff = {
-      battles: stats.battles - base.battles,
-      wins: stats.wins - base.wins,
-      damage_dealt: stats.damage_dealt - base.damage_dealt,
-      damage_received: stats.damage_received - base.damage_received,
-      xp: (stats.xp || 0) - (base.xp || 0)
-    };
+  /* Zeigt nur die Werte der aktuellen Session (dieselben wie „Aktuelle Session“ in der App). */
+  function render(diff) {
     var s = derive(diff);
     var has = diff.battles > 0;
     setStat("battles", fmtInt(diff.battles));
@@ -97,29 +116,21 @@
   }
 
   /* Testdaten: jede Aktualisierung kommt ein Gefecht dazu. */
-  var demoStats = { battles: 8412, wins: 4609, damage_dealt: 13790000, damage_received: 11120000, xp: 5200000 };
+  var demoTank = { tank_id: 1, last_battle_time: Math.floor(Date.now() / 1000) - 600,
+    all: { battles: 8412, wins: 4609, damage_dealt: 13790000, damage_received: 11120000, xp: 5200000 } };
   function demoFetch() {
     if (demoFetch.n++ > 0) {
-      var win = Math.random() < 0.6;
-      demoStats.battles += 1;
-      demoStats.wins += win ? 1 : 0;
-      demoStats.damage_dealt += 1200 + Math.round(Math.random() * 2200);
-      demoStats.damage_received += 700 + Math.round(Math.random() * 1400);
-      demoStats.xp += 400 + Math.round(Math.random() * 900);
+      var a = demoTank.all, win = Math.random() < 0.6;
+      a.battles += 1;
+      a.wins += win ? 1 : 0;
+      a.damage_dealt += 1200 + Math.round(Math.random() * 2200);
+      a.damage_received += 700 + Math.round(Math.random() * 1400);
+      a.xp += 400 + Math.round(Math.random() * 900);
+      demoTank.last_battle_time = Math.floor(Date.now() / 1000);
     }
-    return Promise.resolve({ name: nickname || "Demo-Spieler", id: "demo", stats: demoStats });
+    return Promise.resolve({ id: "demo", tanks: [demoTank] });
   }
   demoFetch.n = 0;
-
-  /** Summiert die Werte aller Panzer zu Gesamtwerten des Spielers. */
-  function sumTanks(tanks) {
-    var t = { battles: 0, wins: 0, damage_dealt: 0, damage_received: 0, xp: 0 };
-    tanks.forEach(function (tank) {
-      var a = tank.all || {};
-      Object.keys(t).forEach(function (k) { t[k] += a[k] || 0; });
-    });
-    return t;
-  }
 
   function liveFetch() {
     var idPromise = accountId ? Promise.resolve(accountId) : api.findPlayer(nickname).then(function (p) {
@@ -129,14 +140,13 @@
     // deutlich früher als die Kontostatistik (account/info), die das Widget vorher nutzte.
     return idPromise.then(function (id) { return api.tankStats(id); }).then(function (tanks) {
       if (!tanks || !tanks.length) throw new Error("Keine Statistik für „" + nickname + "“ gefunden.");
-      return { id: accountId, stats: sumTanks(tanks) };
+      return { id: accountId, tanks: tanks };
     });
   }
 
   function refresh() {
     (demo ? demoFetch() : liveFetch()).then(function (r) {
-      var store = sessionBase("wotb-widget:" + realm + ":" + r.id, r.stats);
-      render(r.stats, store);
+      render(sessionDiff("wotb-widget:" + realm + ":" + r.id, tankMap(r.tanks)));
     }).catch(function (err) {
       showError(err.message || String(err));
     });
@@ -155,6 +165,7 @@
       var s = JSON.parse(localStorage.getItem(key) || "null");
       if (!s) return;
       s.sessionStart = Date.now();
+      delete s.sessionFrom;
       localStorage.setItem(key, JSON.stringify(s));
     } catch (e) { /* ohne Speicher: nur das Widget */ }
   }

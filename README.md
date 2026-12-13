@@ -47,7 +47,7 @@ Eine Wargaming Application-ID (Typ „Mobile“) ist in `index.html` hinterlegt 
 
 ## Stream-Widget für OBS
 
-Eine eigene Seite `widget.html` zeigt Battles, Winrate, Damage AVG und Damage Ratio der aktuellen Session (seit Streambeginn), passend als Browserquelle in OBS. Aktualisiert sich alle 10 Sekunden.
+Eine eigene Seite `widget.html` zeigt Battles, Winrate, Damage AVG und Damage Ratio der aktuellen Session (dieselben Werte wie „Aktuelle Session“ in der App), dazu EP, passend als Browserquelle in OBS. Aktualisiert sich alle 10 Sekunden.
 
 Link: `https://asbe-arch.github.io/WoTB-Stats/widget.html?spieler=Name&server=eu`. In der App öffnen die Knöpfe „Stream-Widget öffnen“ und „Widget-Link kopieren“ den Link für den gewählten Spieler.
 
@@ -60,7 +60,7 @@ Link: `https://asbe-arch.github.io/WoTB-Stats/widget.html?spieler=Name&server=eu
 | `neu=1` | Session beim Laden auf 0 setzen |
 | `demo=1` | Testdaten ohne Wargaming-Verbindung |
 
-Neue Session: Maus über das Widget, dann erscheint oben rechts „Neue Session“ (in OBS: Quelle rechtsklicken → „Interagieren“). Ist das Widget über „Stream-Widget öffnen“ im selben Browser offen, startet der Knopf auch in der App eine neue Session, und umgekehrt setzt „Neue Session“ in der App auch das Widget auf 0. Außerdem beginnt die Widget-Session automatisch neu, wenn das Widget 3 Stunden lang nicht offen war.
+Neue Session: Maus über das Widget, dann erscheint oben rechts „Neue Session“ (in OBS: Quelle rechtsklicken → „Interagieren“). Ist das Widget über „Stream-Widget öffnen“ im selben Browser offen, startet der Knopf auch in der App eine neue Session, und umgekehrt setzt „Neue Session“ in der App auch das Widget auf 0. Automatisch beginnt eine neue Session, sobald du nach mindestens 3 Stunden ohne Gefecht wieder spielst. App und Widget lesen dafür die Gefechtszeiten von Wargaming und kommen so auch in OBS (eigener Speicher) zum selben Ergebnis.
 
 ## Starten
 
