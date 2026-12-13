@@ -478,6 +478,34 @@
   }
 
   /**
+   * Größte Stärke: Kombination aus Typ, Stufe und Bereich, in der du über alle Gefechte am weitesten
+   * über dem Richtwert liegst (relativer Vorsprung × Gefechte). Gegenstück zu weakestCell.
+   */
+  function strongestCell(cs, only) {
+    var best = null;
+    (cs || []).forEach(function (c) {
+      var cand = [["damage", c.damage, c.bench.damage, 1], ["survival", c.survival, c.bench.survival, 0.7]];
+      if (c.type === "lightTank") cand.push(["spotted", c.spotted, c.bench.spotted, 1.2]);
+      if (c.type === "mediumTank") cand.push(["spotted", c.spotted, c.bench.spotted, 0.5]);
+      cand.forEach(function (x) {
+        if (only && only.indexOf(x[0]) < 0) return;
+        var lead = x[1] / x[2] - 1;
+        if (lead < 0.03) return;
+        var score = lead * x[3] * c.battles;
+        if (!best || score > best.score) best = { type: c.type, tier: c.tier, battles: c.battles, area: x[0], label: AREA_LABEL[x[0]], value: x[1], bench: x[2], lead: lead, score: score };
+      });
+    });
+    return best;
+  }
+
+  /** "1.612 Schaden, Richtwert 1.375" für eine Zelle aus weakestCell/strongestCell. */
+  function cellValues(w) {
+    var val = w.area === "survival" ? Math.round(w.value * 100) + " % überlebt" : (w.area === "spotted" ? fmt2(w.value) + " aufgeklärt" : fmt0(w.value) + " Schaden");
+    var ref = w.area === "survival" ? Math.round(w.bench * 100) + " %" : (w.area === "spotted" ? fmt2(w.bench) : fmt0(w.bench));
+    return val + ", Richtwert " + ref;
+  }
+
+  /**
    * Hinweise je Panzerklasse (ab 30 Gefechten): Tabelle je Stufe mit eigenem Richtwert, die größte
    * Schwachstelle innerhalb der Klasse und konkrete Handlungen aus dem Klassen-Leitfaden.
    */
@@ -492,18 +520,19 @@
       var battles = cs.reduce(function (s, c) { return s + c.battles; }, 0);
       if (battles < 30) return;
       var w = weakestCell(cs);
+      var g = strongestCell(cs);
       var role = Classes.ROLE[type];
       var head, st;
+      // Zuerst das Gute, konkret mit Typ, Stufe und Zahlen
+      var good = g ? g.label + " auf Stufe " + Classes.ROMAN[g.tier] + ": " + cellValues(g) + ", " + Math.round(g.lead * 100) + " % darüber." : null;
       if (w) {
-        var val = w.area === "survival" ? Math.round(w.value * 100) + " % überlebt" : (w.area === "spotted" ? fmt2(w.value) + " aufgeklärt" : fmt0(w.value) + " Schaden");
-        var ref = w.area === "survival" ? Math.round(w.bench * 100) + " %" : (w.area === "spotted" ? fmt2(w.bench) : fmt0(w.bench));
-        head = role.job + " Deine größte Baustelle: " + w.label + " auf Stufe " + Classes.ROMAN[w.tier] + " (" + val + ", Richtwert " + ref + ").";
+        head = role.job + " Deine größte Baustelle: " + w.label + " auf Stufe " + Classes.ROMAN[w.tier] + " (" + cellValues(w) + ").";
         st = Classes.steps(type, w.area, 3);
       } else {
         head = role.job + " Auf keiner Stufe liegst du deutlich unter dem Richtwert. So holst du noch mehr raus:";
         st = Classes.steps(type, "damage", 2).concat(Classes.steps(type, "winRate", 1));
       }
-      tips.push({ type: type, battles: battles, bad: !!w, weak: w, text: head, steps: st, tiers: cs });
+      tips.push({ type: type, battles: battles, bad: !!w, weak: w, strong: g, good: good, text: head, steps: st, tiers: cs });
     });
     return tips;
   }
@@ -598,7 +627,7 @@
     aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
     historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,
     trend: trend, progress: progress, vehicleInsights: vehicleInsights, ratios: ratios, classify: classify,
-    dayKey: dayKey, mainType: mainType, periods: periods, PERIOD_KEYS: PERIOD_KEYS, groupStats: groupStats, classTips: classTips, cells: cells, weakestCell: weakestCell
+    dayKey: dayKey, mainType: mainType, periods: periods, PERIOD_KEYS: PERIOD_KEYS, groupStats: groupStats, classTips: classTips, cells: cells, weakestCell: weakestCell, strongestCell: strongestCell
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Profile = api;

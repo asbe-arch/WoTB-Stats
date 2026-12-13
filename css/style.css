@@ -240,9 +240,7 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 }
 
 .improve { margin-top: .8rem; background: var(--mid-soft); border-left: 3px solid var(--mid); border-radius: 8px; padding: .6rem .8rem; font-size: .9rem; }
-.improve.polish { background: var(--good-soft); border-left-color: var(--good); }
 .improve-title { font-weight: 700; font-size: .8rem; margin-bottom: .15rem; color: var(--mid); }
-.improve.polish .improve-title { color: var(--good); }
 
 .chart-sub { margin: 0 0 .5rem; }
 .chart-svg .rbar.win { fill: var(--good); opacity: .75; }
@@ -329,3 +327,14 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .improve-sub { font-weight: 600; margin-top: .45rem; }
 .steps { margin: .3rem 0 0; padding-left: 1.15rem; }
 .steps li { margin: .2rem 0; }
+/* Zuerst das Gute: grüner Kasten vor den Verbesserungen */
+.wentwell { margin-top: .8rem; background: var(--good-soft); border-left: 3px solid var(--good); border-radius: 8px; padding: .6rem .8rem; font-size: .9rem; }
+.wentwell + .improve { margin-top: .5rem; }
+.wentwell-title { font-weight: 700; font-size: .8rem; color: var(--good); }
+.wentwell .steps { margin-top: .2rem; }
+.pgood { font-size: .85rem; background: var(--good-soft); border-left: 3px solid var(--good); border-radius: 8px; padding: .55rem .7rem; margin-bottom: .5rem; }
+.pgood::before { content: "Das lief gut"; display: block; margin-bottom: .1rem; font-weight: 700; color: var(--good); }
+.ptip::before { content: "Das musst du besser machen"; color: var(--mid); }
+.ptip { border-left-color: var(--mid); }
+.ctip-good { margin: .3rem 0 .35rem; color: var(--good); }
+.ctip-good b { font-weight: 700; }

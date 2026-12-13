@@ -254,11 +254,42 @@
     if (v.winRate < 0.5) {
       return { type: "improve", keys: [], text: "Deine Werte stimmen, aber die Runde ging verloren.", steps: Classes.steps(tankType, "winRate", 2, seed) };
     }
-    return { type: "polish", keys: [], text: "Gute Runde. So holst du noch mehr raus:", steps: Classes.steps(tankType, "damage", 2, seed) };
+    return { type: "polish", keys: [], text: "", steps: Classes.steps(tankType, "damage", 2, seed) };
+  }
+
+  /**
+   * Was in dieser Runde gut lief, konkret mit Zahlen (bis zu drei Punkte). Steht vor den Verbesserungen.
+   * Gibt es nichts Herausragendes, wird der beste Teilbereich genannt, damit immer etwas Positives dasteht.
+   */
+  function wentWell(result, ref, tankType) {
+    if (!result) return [];
+    tankType = tankType || (ref && ref.type);
+    var v = result.values, p = result.parts, n = result.battles, many = n > 1;
+    var out = (result.feedback || []).filter(function (t) { return t.type === "good"; }).map(function (t) { return t.text; });
+    if (!many && v.winRate >= 1) out.push("Gefecht gewonnen.");
+    if (many && v.winRate >= 0.5 && n < 3) out.push(Math.round(v.winRate * n) + " von " + n + " Runden gewonnen.");
+    if (!many && v.survival >= 1) out.push("Bis zum Ende überlebt.");
+    if (v.hitRate !== null && v.hitRate !== undefined && ref.hitRate && v.hitRate >= ref.hitRate + 0.03 && out.length < 3)
+      out.push("Trefferquote " + Math.round(v.hitRate * 100) + " %, besser als sonst (" + Math.round(ref.hitRate * 100) + " %).");
+    if (ref.spotted && v.spotted >= ref.spotted * 1.2 && v.spotted >= 1 && (tankType === "lightTank" || tankType === "mediumTank") && out.length < 3 &&
+        !out.some(function (x) { return x.indexOf("Aufklärung") >= 0; }))
+      out.push((many ? v.spotted.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Gegner pro Runde" : Math.round(v.spotted) + " Gegner") + " aufgeklärt, mehr als sonst.");
+    if (!out.length) {
+      // Nichts Herausragendes: den Bereich nennen, der am nächsten an deinem üblichen Wert lag, ehrlich mit Vergleich
+      var cand = [
+        ["damage", "Schaden (" + n0(v.damage) + ", sonst " + n0(ref.damage) + ")"],
+        ["received", "eingesteckter Schaden (" + n0(v.damageReceived) + ", sonst " + n0(ref.damageReceived || 0) + ")"],
+        ["hitRate", v.hitRate === null ? null : "Treffer (" + Math.round(v.hitRate * 100) + " %, sonst " + Math.round((ref.hitRate || 0) * 100) + " %)"],
+        ["spotted", "Aufklärung (" + String(Math.round(v.spotted * 10) / 10).replace(".", ",") + ", sonst " + String(Math.round((ref.spotted || 0) * 10) / 10).replace(".", ",") + ")"]
+      ].filter(function (x) { return x[1] && p[x[0]] !== undefined; }).sort(function (x, y) { return p[y[0]] - p[x[0]]; })[0];
+      if (cand) out.push((p[cand[0]] >= 0.5 ? "Am besten lief: " : "Am nächsten an deinem üblichen Wert war: ") + cand[1] + ".");
+    }
+    return out.slice(0, 3);
   }
 
   var api = {
     improve: improve,
+    wentWell: wentWell,
     STAT_FIELDS: STAT_FIELDS,
     MIN_CAREER_BATTLES: MIN_CAREER_BATTLES,
     diffStats: diffStats,

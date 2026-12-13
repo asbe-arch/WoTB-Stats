@@ -99,3 +99,15 @@ test("Leichter Panzer wird an der Aufklärung gemessen, Jagdpanzer kaum", () => 
   const career = all({ battles: 100, damage_dealt: 100000, damage_received: 80000, spotted: 50, frags: 70, hits: 600, shots: 800, survived_battles: 40 });
   assert.ok(Rating.reference(career, 1000, lt).spotted >= Classes.expect(8, "lightTank").spotted * 0.8 - 1e-9);
 });
+
+test("Zuerst das Gute: wentWell nennt konkrete Stärken der Runde", () => {
+  const ref = Rating.reference(career, 1600);
+  const strong = Rating.rate(all({ battles: 1, wins: 1, damage_dealt: 3500, frags: 3, spotted: 2, survived_battles: 1, hits: 8, shots: 8 }), ref, 1600);
+  const g = Rating.wentWell(strong, ref);
+  assert.ok(g.length >= 2 && g.length <= 3);
+  assert.ok(g.some(x => x.includes("Schaden")));
+  const weak = Rating.rate(all({ battles: 1, losses: 1, damage_dealt: 200, damage_received: 1600, hits: 1, shots: 5 }), ref, 1600);
+  const w = Rating.wentWell(weak, ref);
+  assert.strictEqual(w.length, 1);                       // auch bei schwacher Runde steht etwas da
+  assert.ok(w[0].startsWith("Am "));
+});
