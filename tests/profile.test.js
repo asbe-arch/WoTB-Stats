@@ -172,7 +172,8 @@ test("Werte nach Stufe, Nation und Typ inklusive unbekannter Panzer", () => {
   assert.strictEqual(t9.target, t9.bench.damage);                  // unter Richtwert: Ziel = Richtwert der Stufe
   assert.ok(Math.abs(ht.tiers[0].target - 1700 * 1.05) < 1e-9); // über Richtwert: 5 % mehr als jetzt
   assert.ok(ht.text.includes("Stufe IX"));
-  assert.ok(!/über alle Stufen/.test(ht.text));         // keine Mischwerte
+  assert.ok(!/über alle Stufen/.test(ht.text));
+  assert.ok(ht.good && ht.good.startsWith("Schaden auf Stufe VIII"));  // erst das Gute         // keine Mischwerte
 });
 
 test("Zeiträume 30/60/90 Tage aus dem Tagesverlauf", () => {

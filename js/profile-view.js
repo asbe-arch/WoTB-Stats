@@ -278,6 +278,8 @@
    */
   function damageTexts(m, cs) {
     var t = "Du verursachst " + fmt(m.damage) + " und erhältst " + fmt(m.damageReceived) + " Schaden pro Gefecht, Schadensverhältnis " + ratio(m.damageRatio) + ".";
+    var g = Profile.strongestCell(cs, ["damage"]);
+    var good = g ? "Stark: " + cellText(g) + "." : (m.damageRatio >= 1 ? "Du machst mehr Schaden, als du einsteckst (Verhältnis " + ratio(m.damageRatio) + ")." : "");
     var w = Profile.weakestCell(cs, ["damage"]);
     var steps;
     if (w) {
@@ -288,13 +290,14 @@
       var main = cs.slice().sort(function (x, y) { return y.battles - x.battles; })[0];
       steps = Classes.steps(main.type, "damage", 2);
     } else steps = Classes.steps(null, "damage", 2);
-    return { text: t, steps: steps };
+    return { text: t, good: good, steps: steps };
   }
 
   function winTexts(m, b, vi) {
     var t = "Siegquote " + pct(m.winRate) + ", Richtwert " + pct(b.winRate) + ".";
     var tiers = vi.tiers.slice().sort(function (x, y) { return y.winRate - x.winRate; });
-    var tip;
+    var tip, good = m.winRate >= b.winRate ? "Du gewinnst " + pct(m.winRate) + " deiner Gefechte, mehr als ein typischer Spieler (" + pct(b.winRate, 0) + ")." : "";
+    if (tiers.length && tiers[0].winRate > 0.5) good = (good ? good + " " : "") + "Auf Stufe " + ROMAN[tiers[0].tier] + " gewinnst du " + pct(tiers[0].winRate) + ".";
     if (tiers.length >= 2) {
       var top = tiers[0], low = tiers[tiers.length - 1];
       t += " Stärkste Stufe " + ROMAN[top.tier] + " (" + pct(top.winRate) + "), schwächste Stufe " + ROMAN[low.tier] + " (" + pct(low.winRate) + ").";
@@ -304,7 +307,7 @@
     } else {
       tip = "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.areaTip("winRate", b);
     }
-    return { text: t, tip: tip };
+    return { text: t, good: good, tip: tip };
   }
 
   function battleTexts(m, b) {
@@ -313,7 +316,7 @@
     var tip = m.battlesPerYear >= b.battlesPerYear
       ? "Mehr spielen bringt dich nicht weiter. Hör nach 3 Niederlagen in Folge auf und spiel lieber weniger, dafür konzentriert."
       : "Spiel regelmäßig, mindestens 5 Gefechte an 4 Tagen pro Woche, und zwar immer mit demselben Panzer, bis er sitzt.";
-    return { text: t, tip: tip };
+    return { text: t, good: m.battlesPerYear >= b.battlesPerYear ? "Du spielst regelmäßig und sammelst viel Erfahrung." : "", tip: tip };
   }
 
   var STYLE_GOAL = {
@@ -330,13 +333,15 @@
     var t = "Aufklärung " + fmt(m.spotted, 2) + ", überlebt " + pct(m.survival, 0);
     if (m.accuracy !== null) t += ", Treffer " + pct(m.accuracy);
     t += " (über alle Panzer, ohne Richtwert, weil der vom Typ abhängt).";
+    var g = Profile.strongestCell(cs, ["spotted", "survival"]);
+    var good = g ? "Stark: " + cellText(g) + "." : "";
     var w = Profile.weakestCell(cs, ["spotted", "survival"]);
     var steps = [];
     if (w) {
       t += " Schwächster Punkt: " + cellText(w) + ".";
       steps = Classes.steps(w.type, w.area, 3);
     }
-    return { text: t, steps: steps };
+    return { text: t, good: good, steps: steps };
   }
 
   // ---------- Werte nach Stufe, Nation, Typ ----------
@@ -575,6 +580,7 @@
       tips.forEach(function (t) {
         var it = el("div", "ctip " + (t.bad ? "bad" : "ok"));
         it.appendChild(el("div", "ctip-title", Classes.TYPE_PLURAL[t.type] + " · " + fmt(t.battles) + " Gefechte"));
+        if (t.good) { var gd = el("div", "ctip-good"); gd.appendChild(el("b", null, "Das läuft gut: ")); gd.appendChild(document.createTextNode(t.good)); it.appendChild(gd); }
         it.appendChild(el("div", null, t.text));
         if (t.steps && t.steps.length) it.appendChild(stepsBox(t.steps));
         if (t.tiers && t.tiers.length) {
@@ -764,6 +770,7 @@
       c.appendChild(v);
       if (x.extra) c.appendChild(el("div", "psum-extra muted", x.extra));
       c.appendChild(el("p", null, x.t.text));
+      if (x.t.good) c.appendChild(el("div", "pgood", x.t.good));
       if (x.t.tip) c.appendChild(tipBox(x.t.tip));
       if (x.t.steps && x.t.steps.length) { var tb2 = el("div", "ptip"); tb2.appendChild(stepsBox(x.t.steps)); c.appendChild(tb2); }
       grid.appendChild(c);

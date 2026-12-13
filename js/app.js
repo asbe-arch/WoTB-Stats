@@ -498,10 +498,20 @@
     c.appendChild(bars);
 
     var imp = Rating.improve(res, r.ref, v.type);
+    // Zuerst, was gut lief (mit Zahlen), dann die Verbesserungen
+    var good = Rating.wentWell(res, r.ref, v.type);
+    if (good.length) {
+      var gb = el("div", "wentwell");
+      gb.appendChild(el("div", "wentwell-title", "Das lief gut"));
+      var gl = el("ul", "steps");
+      good.forEach(function (x) { gl.appendChild(el("li", null, x)); });
+      gb.appendChild(gl);
+      c.appendChild(gb);
+    }
     if (imp) {
       var ib = el("div", "improve " + imp.type);
-      ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "Nächstes Mal" : "Das musst du besser machen"));
-      ib.appendChild(el("div", null, imp.text));
+      ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "So holst du noch mehr raus" : "Das musst du besser machen"));
+      if (imp.text) ib.appendChild(el("div", null, imp.text));
       if (imp.steps && imp.steps.length) {
         if (imp.type !== "polish") ib.appendChild(el("div", "improve-sub", TYPE_LABEL[v.type] ? "So machst du es als " + TYPE_LABEL[v.type] + ":" : "So machst du es:"));
         var sl = el("ul", "steps");
@@ -515,6 +525,7 @@
       res.feedback.forEach(function (t) {
         var ks = (imp && imp.keys) || [];
         if (t.key && (ks.indexOf(t.key) >= 0 || (ks.indexOf("died") >= 0 && t.key === "damage"))) return; // steht schon im Hinweis
+        if (t.type === "good") return; // steht schon unter "Das lief gut"
         ul.appendChild(el("li", "tip " + t.type, t.text));
       });
       c.appendChild(ul);
