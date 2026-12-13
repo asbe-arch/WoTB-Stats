@@ -2,10 +2,10 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="wotb-version" content="31">
+  <meta name="wotb-version" content="32">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>World of Tanks Blitz – Stats · Stream-Widget</title>
-  <link rel="stylesheet" href="css/widget.css?v=9">
+  <link rel="stylesheet" href="css/widget.css?v=32">
 </head>
 <body>
   <!--
@@ -18,6 +18,7 @@
       neu=1               Session beim Laden auf 0 setzen
       demo=1              Testdaten ohne Wargaming-Verbindung
   -->
+  <div class="wrap">
   <div id="widget" class="widget">
     <button id="wReset" class="reset" title="Neue Session starten: Widget-Werte auf 0, auch in der App">↺ Neue Session</button>
     <div class="stats">
@@ -27,8 +28,9 @@
       <div class="stat" data-key="ratio"><div class="label">Damage Ratio</div><div class="value">–</div></div>
       <div class="stat" data-key="xp"><div class="label">EP</div><div class="value">–</div></div>
     </div>
-    <div id="wSince" class="since"></div>
     <div id="wError" class="error" hidden></div>
+  </div>
+  <div id="wSince" class="since"></div>
   </div>
 
   <script>
