@@ -60,7 +60,7 @@ Link: `https://asbe-arch.github.io/WoTB-Stats/widget.html?spieler=Name&server=eu
 | `neu=1` | Session beim Laden auf 0 setzen |
 | `demo=1` | Testdaten ohne Wargaming-Verbindung |
 
-Neue Session: Maus über das Widget, dann erscheint oben rechts „Neue Session“ (in OBS: Quelle rechtsklicken → „Interagieren“). Ist das Widget über „Stream-Widget öffnen“ im selben Browser offen, startet der Knopf auch in der App eine neue Session, und umgekehrt setzt „Neue Session“ in der App auch das Widget auf 0. Automatisch beginnt eine neue Session, sobald du nach mindestens 3 Stunden ohne Gefecht wieder spielst. App und Widget lesen dafür die Gefechtszeiten von Wargaming und kommen so auch in OBS (eigener Speicher) zum selben Ergebnis.
+Neue Session: Maus über das Widget, dann erscheint oben rechts „Neue Session“ (in OBS: Quelle rechtsklicken → „Interagieren“). Ist das Widget über „Stream-Widget öffnen“ im selben Browser offen, startet der Knopf auch in der App eine neue Session, und umgekehrt setzt „Neue Session“ in der App auch das Widget auf 0. Automatisch beginnt eine neue Session, sobald du nach mindestens 3 Stunden ohne Gefecht wieder spielst. App und Widget lesen dafür die Gefechtszeiten von Wargaming und kommen so auch in OBS (eigener Speicher) zum selben Ergebnis. Das Widget lädt neue Versionen selbst nach (Prüfung alle 5 Minuten), der Session-Stand bleibt dabei erhalten.
 
 ## Starten
 
