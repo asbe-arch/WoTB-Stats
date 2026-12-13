@@ -186,6 +186,17 @@
     refresh();
   });
 
+  /* OBS und offene Tabs laden das Widget nicht von selbst neu. Gibt es eine neue Version,
+     lädt es sich deshalb selbst neu (Prüfung alle 5 Minuten). Der Session-Stand bleibt dabei erhalten. */
+  var VERSION = (document.querySelector('meta[name="wotb-version"]') || {}).content;
+  function checkVersion() {
+    fetch("widget.html?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+      var m = /name="wotb-version" content="([^"]+)"/.exec(html);
+      if (m && VERSION && m[1] !== VERSION) location.reload();
+    }).catch(function () { /* nächster Versuch in 5 Minuten */ });
+  }
+  if (!demo) setInterval(checkVersion, 5 * 60 * 1000);
+
   refresh();
   setInterval(refresh, demo ? 4000 : REFRESH_MS);
 })();
