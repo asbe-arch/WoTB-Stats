@@ -32,6 +32,19 @@
     return g;
   }
 
+  /**
+   * Panzer, die Wargaming nicht kennt (neue, Event- oder Sammlerpanzer), mit Daten von BlitzKit
+   * ergänzen. Wartet höchstens 8 s; Fehler bei BlitzKit stören die Wargaming-Daten nicht.
+   */
+  function withBlitzKit(ids, wg) {
+    var rest = ids.filter(function (id) { return !wg[id]; });
+    if (!rest.length || !window.BlitzKit) return wg;
+    var timeout = new Promise(function (res) { setTimeout(function () { res({}); }, 8000); });
+    return Promise.race([window.BlitzKit.lookup(rest), timeout])
+      .catch(function () { return {}; })
+      .then(function (bk) { return Object.assign({}, bk, wg); });
+  }
+
   function saveGlobal() {
     localStorage.setItem(STORE_KEY, JSON.stringify(global));
   }
@@ -206,7 +219,7 @@
       state.player.createdAt = info && info.created_at || state.player.createdAt || null;
       if (res[2]) state.player.achievements = res[2];
       var missing = tanks.map(function (t) { return t.tank_id; }).filter(function (id) { return !state.vehicles[id]; });
-      return missing.length ? api.vehicles(missing) : {};
+      return missing.length ? api.vehicles(missing).then(function (wg) { return withBlitzKit(missing, wg); }) : {};
     }).then(function (newVehicles) {
       fetched = true;
       if (api === myApi) setConn(true);
