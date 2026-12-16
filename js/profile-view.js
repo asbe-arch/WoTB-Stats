@@ -613,6 +613,8 @@
 
   // ---------- Vergleich mit allen Spielern je Panzer ----------
 
+  function pctCls(x) { return x === null || x === undefined ? "mid" : x >= 60 ? "hi" : x >= 40 ? "mid" : "lo"; }
+
   /** Balken 0–100 % mit Zahl: wie viel Prozent der Spieler man auf dem Panzer hinter sich hat. */
   function pctCell(x) {
     var td = el("td", "pctcell");
@@ -623,14 +625,71 @@
     fill.style.width = Math.max(3, v) + "%";
     wrap.appendChild(fill);
     td.appendChild(wrap);
-    td.appendChild(el("span", "pctnum c-" + (v >= 60 ? "hi" : v >= 40 ? "mid" : "lo"), v >= 90 ? "Top 10 %" : v < 10 ? "< 10 %" : v + " %"));
+    td.appendChild(el("span", "pctnum c-" + (v >= 60 ? "hi" : v >= 40 ? "mid" : "lo"), v >= 90 ? "> 90 %" : v < 10 ? "< 10 %" : v + " %"));
     return td;
   }
 
+  /**
+   * Knöpfe zum Aktualisieren: BlitzStars sperrt automatische Abrufe, deshalb öffnet der Nutzer die Datei
+   * im Browser, speichert sie und wählt sie hier aus. Die App rechnet sie um und merkt sie sich im Browser.
+   */
+  // Bleibt über das Neuzeichnen alle 10 s erhalten (sonst klappt alles zu und Meldungen verschwinden).
+  var ui = { updOpen: false, msg: "", msgCls: "", allTanks: false };
+
+  function updateBox(onDone) {
+    var box = el("div", "tupdate");
+    box.appendChild(el("div", "eyebrow", "Werte aktualisieren"));
+    var steps = el("ol", "tupdate-steps");
+    var s1 = el("li");
+    var a = el("a", "btnlink", "BlitzStars-Datei öffnen");
+    a.href = TankAvg.URL_RAW; a.target = "_blank"; a.rel = "noopener";
+    s1.appendChild(a);
+    s1.appendChild(el("span", "muted small", " Es öffnet sich ein neuer Tab mit viel Text. Warte, bis er ganz geladen ist."));
+    var s2 = el("li");
+    s2.appendChild(el("span", null, "Dort Strg+S drücken (am Handy: Teilen → Speichern) und die Datei speichern."));
+    var s3 = el("li");
+    var pick = el("button", "primary small", "Gespeicherte Datei auswählen");
+    pick.type = "button";
+    var input = el("input");
+    input.type = "file"; input.accept = ".json,.htm,.html,.txt,application/json,text/html,text/plain"; input.hidden = true;
+    pick.addEventListener("click", function () { input.click(); });
+    s3.appendChild(pick);
+    s3.appendChild(input);
+    [s1, s2, s3].forEach(function (x) { steps.appendChild(x); });
+    box.appendChild(steps);
+    var msg = el("div", "tupdate-msg small" + (ui.msgCls ? " " + ui.msgCls : ""), ui.msg);
+    box.appendChild(msg);
+    function say(text, cls) {
+      ui.msg = text; ui.msgCls = cls || "";
+      // die Box kann inzwischen neu gezeichnet sein: dann die aktuelle Meldungszeile nehmen
+      Array.prototype.forEach.call(document.querySelectorAll(".tupdate-msg"), function (m) { m.className = "tupdate-msg small" + (cls ? " " + cls : ""); m.textContent = text; });
+    }
+    input.addEventListener("change", function () {
+      var f = input.files && input.files[0];
+      if (!f) return;
+      say("Datei wird gelesen …");
+      f.text().then(function (text) {
+        var inf = TankAvg.importText(text);
+        say("Fertig: Werte für " + fmt(inf.count) + " Panzer übernommen" + (inf.updated ? " (Stand " + dateLong(Date.parse(inf.updated)) + ")" : "") + ".", "c-hi");
+        onDone();
+      }).catch(function (e) {
+        say((e && e.message) || "Die Datei konnte nicht gelesen werden.", "c-lo");
+      }).then(function () { input.value = ""; });
+    });
+    return box;
+  }
+
   function serverCard(data) {
+    if (!window.TankAvg) return null;
     var tc = Profile.tankCompare && Profile.tankCompare(data.tanks, data.vehicles, 10);
-    if (!tc) return null;
     var c = card("pserver", "Deine Panzer im Vergleich mit allen Spielern");
+    var redraw = data.onAveragesChanged || function () { location.reload(); };
+    if (!tc) {
+      c.appendChild(el("p", null, "Hier siehst du für jeden deiner Panzer, wie viel Schaden und welche Siegquote alle Spieler auf genau diesem Panzer im Schnitt haben, und wie viel Prozent der Spieler du hinter dir lässt. " +
+        "Dafür braucht die App einmal die Datei mit den Durchschnittswerten von BlitzStars."));
+      c.appendChild(updateBox(redraw));
+      return c;
+    }
     if (!tc.rows.length) {
       c.appendChild(el("p", "muted", "Für den Vergleich braucht es mindestens 10 Gefechte auf einem Panzer, für den es Durchschnittswerte gibt."));
       return c;
@@ -663,13 +722,13 @@
     var LIMIT = 10;
     tc.rows.forEach(function (r, i) {
       var tr = el("tr", i >= LIMIT ? "more" : "");
-      if (i >= LIMIT) tr.hidden = true;
+      if (i >= LIMIT) tr.hidden = !ui.allTanks;
       tr.appendChild(el("td", null, (r.tier ? ROMAN[r.tier] + " · " : "") + r.name));
       tr.appendChild(el("td", null, fmt(r.battles)));
-      tr.appendChild(el("td", "c-" + cmp(r.damage, r.avgDamage), fmt(r.damage)));
+      tr.appendChild(el("td", "c-" + pctCls(r.dmgPct), fmt(r.damage)));
       tr.appendChild(el("td", "muted", fmt(r.avgDamage)));
       tr.appendChild(pctCell(r.dmgPct));
-      tr.appendChild(el("td", "c-" + cmp(r.winRate, r.avgWinRate), pct(r.winRate, 1)));
+      tr.appendChild(el("td", "c-" + pctCls(r.wrPct), pct(r.winRate, 1)));
       tr.appendChild(el("td", "muted", pct(r.avgWinRate, 1)));
       tr.appendChild(pctCell(r.wrPct));
       tb.appendChild(tr);
@@ -680,11 +739,12 @@
     if (tc.rows.length > LIMIT) {
       var btn = el("button", "ghost small more-btn", "Alle " + tc.rows.length + " Panzer anzeigen");
       btn.type = "button";
+      var label = function () { btn.textContent = ui.allTanks ? "Weniger anzeigen" : "Alle " + tc.rows.length + " Panzer anzeigen"; };
+      label();
       btn.addEventListener("click", function () {
-        var open = btn.dataset.open === "1";
-        Array.prototype.forEach.call(tb.querySelectorAll("tr.more"), function (x) { x.hidden = open; });
-        btn.dataset.open = open ? "0" : "1";
-        btn.textContent = open ? "Alle " + tc.rows.length + " Panzer anzeigen" : "Weniger anzeigen";
+        ui.allTanks = !ui.allTanks;
+        Array.prototype.forEach.call(tb.querySelectorAll("tr.more"), function (x) { x.hidden = !ui.allTanks; });
+        label();
       });
       c.appendChild(btn);
     }
@@ -696,8 +756,16 @@
     a.href = info.url || "https://www.blitzstars.com/"; a.target = "_blank"; a.rel = "noopener";
     note.appendChild(a);
     note.appendChild(document.createTextNode(", Durchschnitt von bis zu 10.000 Spielern je Panzer, alle Server zusammen" + (when ? ", Stand " + when : "") + "." +
+      (info.local ? " Diese Werte hast du selbst in diesem Browser geladen." : "") +
       (tc.missing ? " " + tc.missing + " deiner Panzer fehlen dort, für sie gelten weiter die Schätzwerte." : "")));
     c.appendChild(note);
+    // Aktualisieren: zugeklappt, damit die Karte übersichtlich bleibt
+    var det = el("details", "tupdate-wrap");
+    det.open = ui.updOpen;
+    det.addEventListener("toggle", function () { ui.updOpen = det.open; });
+    det.appendChild(el("summary", "small", "Werte aktualisieren"));
+    det.appendChild(updateBox(redraw));
+    c.appendChild(det);
     return c;
   }
 

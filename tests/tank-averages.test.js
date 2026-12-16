@@ -111,7 +111,7 @@ test("Update-Skript: verkleinert die BlitzStars-Datei", () => {
   }
   fs.writeFileSync(path.join(dir, "in.json"), JSON.stringify(raw));
   const out = path.join(dir, "out.json");
-  execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "update-tank-averages.mjs"), out, "--input", path.join(dir, "in.json")]);
+  execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "update-tank-averages.mjs"), out, "--input", path.join(dir, "in.json")], { stdio: "pipe" });
   const d = JSON.parse(fs.readFileSync(out, "utf8"));
   assert.strictEqual(d.count, 249);
   assert.strictEqual(d.source, "BlitzStars");
@@ -126,4 +126,31 @@ test("Update-Skript: verkleinert die BlitzStars-Datei", () => {
   fs.writeFileSync(path.join(dir, "in.json"), JSON.stringify(raw.slice(0, 20)));
   assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "update-tank-averages.mjs"), out, "--input", path.join(dir, "in.json")], { stdio: "pipe" }));
   assert.strictEqual(JSON.parse(fs.readFileSync(out, "utf8")).count, 249);
+});
+
+test("Datei aus dem Browser: reines JSON und als Webseite gespeichert", () => {
+  const raw = [];
+  for (let i = 1; i <= 220; i++) raw.push({ tank_id: i, number_of_players: 5000, last_update: 1797398387687,
+    all: { battles: 100, damage_dealt: 1, damage_received: 100000, xp: 50000 },
+    special: { winrate: 50, damagePerBattle: 1000, killsPerBattle: 0.8, spotsPerBattle: 1, hitRate: 80, survivalRate: 30 },
+    percentiles: { damagePerBattle: DMG } });
+  const json = JSON.stringify(raw);
+  assert.strictEqual(TankAvg.parseText(json).length, 220);
+  const html = "<html><head></head><body><pre style=\"word-wrap: break-word\">" + json.replace(/&/g, "&amp;") + "</pre></body></html>";
+  assert.strictEqual(TankAvg.parseText(html).length, 220);
+  assert.throws(() => TankAvg.parseText("<html>Just a moment...</html>"), /nicht die BlitzStars-Datei/);
+  assert.throws(() => TankAvg.parseText(json.slice(0, 5000) + "]"), /unvollständig/);
+
+  const store = {};
+  global.localStorage = { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } };
+  const info = TankAvg.importText(html);
+  assert.strictEqual(info.count, 220);
+  assert.strictEqual(info.local, true);
+  assert.strictEqual(info.updated, new Date(1797398387687).toISOString());
+  assert.strictEqual(TankAvg.expect(5).damage, 1000);
+  assert.ok(store["wotb-stats:tank-averages"].length > 1000);
+  assert.throws(() => TankAvg.importText(JSON.stringify(raw.slice(0, 10))), /nur 10 Panzer/);
+  assert.strictEqual(TankAvg.info().count, 220); // alter Stand bleibt
+  delete global.localStorage;
+  TankAvg.setData(null);
 });

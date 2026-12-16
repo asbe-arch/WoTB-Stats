@@ -387,7 +387,8 @@
     if (!metrics) { box.innerHTML = ""; return; }
     // Profil-Diagramme nur mit Standard-Gefechten (gleiche Quelle wie die Profilwerte).
     var std = (state.records || []).filter(function (r) { return !isRanked(r); });
-    ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles, records: std });
+    ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles, records: std,
+      onAveragesChanged: function () { render(); } });
   }
 
   function stat(label, value, cls) {
