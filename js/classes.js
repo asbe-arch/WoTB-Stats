@@ -65,6 +65,23 @@
     };
   }
 
+  var TankAvg = root.TankAvg || (typeof require !== "undefined" ? require("./tank-averages.js") : null);
+
+  /**
+   * Wie expect(), aber für einen bestimmten Panzer: Gibt es echte Durchschnittswerte aller Spieler
+   * (BlitzStars, siehe tank-averages.js), werden diese genutzt, sonst der Schätzwert für Stufe und Klasse.
+   * Ergebnis hat real = true, wenn es echte Werte sind.
+   */
+  function expectTank(tankId, tier, type) {
+    var est = expect(tier, type);
+    var real = TankAvg ? TankAvg.expect(tankId, tier, type) : null;
+    if (!real) return est;
+    if (est) Object.keys(est).forEach(function (k) {
+      if (real[k] === null || real[k] === undefined) real[k] = est[k];
+    });
+    return real;
+  }
+
   function weights(type) { return WEIGHTS[type] || DEFAULT_WEIGHTS; }
 
   var ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
@@ -269,7 +286,7 @@
   var api = {
     TYPES: TYPES, TYPE_LABEL: TYPE_LABEL, TYPE_SHORT: TYPE_SHORT, TYPE_PLURAL: TYPE_PLURAL, NATION_LABEL: NATION_LABEL,
     TIER_DAMAGE: TIER_DAMAGE, CLASS: CLASS, WEIGHTS: WEIGHTS, DEFAULT_WEIGHTS: DEFAULT_WEIGHTS, ROLE: ROLE, ROMAN: ROMAN,
-    expect: expect, weights: weights, label: label, PLAYBOOK: PLAYBOOK, steps: steps
+    expect: expect, expectTank: expectTank, weights: weights, label: label, PLAYBOOK: PLAYBOOK, steps: steps
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Classes = api;

@@ -5,6 +5,7 @@
 (function (root) {
   "use strict";
   var Classes = root.Classes || (typeof require !== "undefined" ? require("./classes.js") : null);
+  var TankAvg = root.TankAvg || (typeof require !== "undefined" ? require("./tank-averages.js") : null);
 
   var DAY = 86400000;
 
@@ -45,7 +46,7 @@
   /** Summen aus der Panzerstatistik: Lebenszeit, HP-bezogene Werte, Schüsse, Richtwerte nach Stufe und Klasse. */
   function aggregateTanks(tankStats, vehicles) {
     var agg = { battles: 0, life: 0, lifeBattles: 0, shots: 0, hpBattles: 0, hpSum: 0, hpReceived: 0, hpDamage: 0,
-      clsBattles: 0, cls: {}, typeBattles: {}, tierSum: 0 };
+      clsBattles: 0, cls: {}, typeBattles: {}, tierSum: 0, realBattles: 0, winSum: 0 };
     CLS_KEYS.forEach(function (k) { agg.cls[k] = 0; });
     vehicles = vehicles || {};
     (tankStats || []).forEach(function (t) {
@@ -62,9 +63,11 @@
         agg.hpReceived += Math.min(num(a.damage_received), b * hp);
         agg.hpDamage += num(a.damage_dealt);
       }
-      var e = v ? Classes.expect(v.tier, v.type) : null;
+      var e = v ? Classes.expectTank(t.tank_id, v.tier, v.type) : null;
       if (e) {
         agg.clsBattles += b;
+        if (e.real) agg.realBattles += b;
+        agg.winSum += b * (e.winRate || BENCH.winRate);
         agg.tierSum += b * v.tier;
         CLS_KEYS.forEach(function (k) { agg.cls[k] += b * e[k]; });
         if (v.type) agg.typeBattles[v.type] = (agg.typeBattles[v.type] || 0) + b;
@@ -101,6 +104,9 @@
       b.accuracy = agg.cls.accuracy / n;
       b.xp = agg.cls.xp / n;
       b.avgTier = agg.tierSum / n;
+      b.winRate = agg.winSum / n;
+      // Anteil der Gefechte, für die es echte Durchschnittswerte aller Spieler gibt (BlitzStars)
+      b.realShare = agg.realBattles / n;
       b.byClass = true;
       b.classShare = {};
       Object.keys(agg.typeBattles).forEach(function (k) { b.classShare[k] = agg.typeBattles[k] / n; });
@@ -315,6 +321,48 @@
     };
   }
 
+  // ---------- Vergleich mit allen Spielern je Panzer (BlitzStars) ----------
+
+  /**
+   * Deine Panzer neben dem Durchschnitt aller Spieler auf genau diesem Panzer, mit Perzentil
+   * ("besser als X % der Spieler"). Nur Panzer mit mindestens minBattles Gefechten und echten Daten.
+   * overall: nach Gefechten gewichtete Perzentile über alle diese Panzer.
+   */
+  function tankCompare(tankStats, vehicles, minBattles) {
+    var TA = TankAvg;
+    minBattles = minBattles || 10;
+    vehicles = vehicles || {};
+    var rows = [], sum = { b: 0, dmg: 0, wr: 0, nd: 0, nw: 0 }, missing = 0;
+    if (!TA || !TA.info()) return null;
+    (tankStats || []).forEach(function (t) {
+      var a = t.all || {}, n = num(a.battles);
+      if (n < minBattles) return;
+      var v = vehicles[t.tank_id] || {};
+      var e = TA.expect(t.tank_id, v.tier, v.type);
+      if (!e) { missing++; return; }
+      var dmg = num(a.damage_dealt) / n, wr = num(a.wins) / n;
+      var row = {
+        tank_id: t.tank_id, name: v.name || ("Panzer #" + t.tank_id), tier: v.tier || null, type: v.type || null, battles: n,
+        damage: dmg, avgDamage: e.damage, dmgPct: TA.percentile(t.tank_id, "dmg", dmg),
+        winRate: wr, avgWinRate: e.winRate, wrPct: TA.percentile(t.tank_id, "wr", wr),
+        players: e.players
+      };
+      rows.push(row);
+      sum.b += n;
+      if (row.dmgPct !== null) { sum.dmg += n * row.dmgPct; sum.nd += n; }
+      if (row.wrPct !== null) { sum.wr += n * row.wrPct; sum.nw += n; }
+    });
+    rows.sort(function (x, y) { return y.battles - x.battles; });
+    return {
+      rows: rows,
+      missing: missing,
+      battles: sum.b,
+      dmgPct: sum.nd ? sum.dmg / sum.nd : null,
+      wrPct: sum.nw ? sum.wr / sum.nw : null,
+      info: TA.info()
+    };
+  }
+
   // ---------- Zeiträume (30 / 60 / 90 Tage) ----------
 
   var PERIOD_KEYS = ["winRate", "avgTier", "damage", "damageRatio", "kd", "spotted", "survival", "accuracy", "xp", "battles"];
@@ -377,7 +425,7 @@
       var g = groups[key] = groups[key] || { key: key, tanks: 0, sum: {}, exp: { battles: 0, damage: 0, spotted: 0, survival: 0, damageReceived: 0 } };
       g.tanks++;
       GROUP_FIELDS.forEach(function (f) { g.sum[f] = (g.sum[f] || 0) + num(a[f]); });
-      var e = v ? Classes.expect(v.tier, v.type) : null;
+      var e = v ? Classes.expectTank(t.tank_id, v.tier, v.type) : null;
       if (e) {
         g.exp.battles += b;
         ["damage", "spotted", "survival", "damageReceived"].forEach(function (k) { g.exp[k] += b * e[k]; });
@@ -428,6 +476,8 @@
    * Deine Werte je Kombination aus Typ und Stufe, jeweils mit dem Richtwert genau dieser Kombination.
    * Werte über mehrere Stufen oder Typen werden nie mit einem Richtwert verglichen (Mischwerte sagen nichts aus).
    */
+  var CELL_EXP = ["damage", "damageReceived", "spotted", "frags", "survival", "accuracy", "xp"];
+
   function cells(tankStats, vehicles, minBattles) {
     minBattles = minBattles || 10;
     vehicles = vehicles || {};
@@ -436,12 +486,18 @@
       var a = t.all || {}, n = num(a.battles), v = vehicles[t.tank_id];
       if (!n || !v || !v.tier || !Classes.ROLE[v.type]) return;
       var k = v.type + ":" + v.tier;
-      var c = map[k] = map[k] || { type: v.type, tier: v.tier, battles: 0, wins: 0, dmg: 0, rec: 0, spotted: 0, survived: 0 };
+      var c = map[k] = map[k] || { type: v.type, tier: v.tier, battles: 0, wins: 0, dmg: 0, rec: 0, spotted: 0, survived: 0, exp: {}, real: 0 };
+      // Richtwert je Panzer (echte Durchschnittswerte, falls vorhanden), nach Gefechten gewichtet
+      var e = Classes.expectTank(t.tank_id, v.tier, v.type);
+      if (e.real) c.real += n;
+      CELL_EXP.forEach(function (f) { c.exp[f] = (c.exp[f] || 0) + n * (e[f] || 0); });
       c.battles += n; c.wins += num(a.wins); c.dmg += num(a.damage_dealt); c.rec += num(a.damage_received);
       c.spotted += num(a.spotted); c.survived += num(a.survived_battles);
     });
     return Object.keys(map).map(function (k) {
-      var c = map[k], e = Classes.expect(c.tier, c.type), n = c.battles;
+      var c = map[k], n = c.battles, e = { tier: c.tier, type: c.type, real: c.real / n };
+      CELL_EXP.forEach(function (f) { e[f] = c.exp[f] / n; });
+      e.damageRatio = e.damageReceived ? e.damage / e.damageReceived : null;
       var damage = c.dmg / n;
       return {
         type: c.type, tier: c.tier, battles: n, winRate: c.wins / n,
@@ -627,7 +683,7 @@
     aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
     historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,
     trend: trend, progress: progress, vehicleInsights: vehicleInsights, ratios: ratios, classify: classify,
-    dayKey: dayKey, mainType: mainType, periods: periods, PERIOD_KEYS: PERIOD_KEYS, groupStats: groupStats, classTips: classTips, cells: cells, weakestCell: weakestCell, strongestCell: strongestCell
+    dayKey: dayKey, mainType: mainType, periods: periods, PERIOD_KEYS: PERIOD_KEYS, groupStats: groupStats, classTips: classTips, cells: cells, tankCompare: tankCompare, weakestCell: weakestCell, strongestCell: strongestCell
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Profile = api;
