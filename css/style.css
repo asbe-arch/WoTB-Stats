@@ -348,7 +348,6 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .pctbar-fill.lo { background: var(--bad); }
 .pctnum { display: inline-block; min-width: 3.6rem; text-align: right; }
 .more-btn { margin-top: .6rem; }
-.pserver .pgood, .pserver .ptip { margin-top: .5rem; }
 .tupdate { margin-top: .6rem; background: var(--soft); border-radius: 8px; padding: .7rem .8rem; }
 .tupdate-steps { margin: .3rem 0 .2rem 1.2rem; padding: 0; display: grid; gap: .45rem; }
 .tupdate-steps li { line-height: 1.5; }
@@ -389,3 +388,33 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
   .term-card h3 { font-size: 1rem; }
   .howto, .mistakes { padding: .5rem .65rem; }
 }
+
+/* ---------- Aufklappbare Bereiche ---------- */
+.fold-head {
+  display: flex; align-items: center; gap: .5rem; cursor: pointer;
+  user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.fold-head::after {
+  content: ""; margin-left: auto; flex: 0 0 auto; width: .5rem; height: .5rem;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); transition: transform .15s; margin-right: .3rem; margin-top: -.25rem;
+}
+.fold-head:hover::after, .fold-head:focus-visible::after { border-color: var(--accent); }
+.fold-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.fold.folded > .fold-head::after { transform: rotate(-45deg); margin-top: 0; }
+.fold.folded > :not(.fold-head) { display: none !important; }
+.card.fold.folded > .fold-head { margin-bottom: 0; }
+.section-title.fold-head { padding: 0 1.25rem 0 0; }
+.pclass > .ptitle { grid-column: 1 / -1; margin-bottom: -.8rem; }
+.pclass.folded > .ptitle { margin-bottom: 0; }
+.pblock > .section-title { margin: .5rem 0 .6rem; }
+.pblock.folded > .section-title { margin-bottom: 0; }
+/* „So funktioniert die Bewertung“ mit demselben Pfeil wie die übrigen Bereiche */
+.help summary { list-style: none; display: flex; align-items: center; }
+.help summary::-webkit-details-marker { display: none; }
+.help summary::after {
+  content: ""; margin-left: auto; width: .5rem; height: .5rem; margin-right: .3rem;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s;
+}
+.help[open] summary::after { transform: rotate(45deg); margin-top: -.25rem; }
+.help summary:hover::after { border-color: var(--accent); }

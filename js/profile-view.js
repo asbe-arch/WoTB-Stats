@@ -244,10 +244,26 @@
     return row;
   }
 
-  function card(cls, title) {
+  function card(cls, title, foldId, defOpen) {
     var c = el("section", "card pcard " + (cls || ""));
-    if (title) c.appendChild(el("h2", "ptitle", title));
+    if (title) {
+      var h = el("h2", "ptitle", title);
+      c.appendChild(h);
+      if (foldId) fold(c, h, foldId, defOpen);
+    }
     return c;
+  }
+
+  /** Bereich auf- und zuklappbar machen (Zustand merkt sich der Browser). */
+  function fold(box, head, id, defOpen) { return window.Fold ? Fold.make(box, head, "profil-" + id, defOpen) : box; }
+
+  /** Mehrere Karten unter einer gemeinsamen, klappbaren Überschrift. */
+  function block(id, title, inner, defOpen) {
+    var b = el("section", "pblock");
+    var h = el("h2", "section-title", title);
+    b.appendChild(h);
+    b.appendChild(inner);
+    return fold(b, h, id, defOpen);
   }
 
   function tipBox(text) { return linkTerms(el("div", "ptip", text)); }
@@ -523,7 +539,7 @@
   }
 
   function groupCard(data) {
-    var c = card("pgroups", "Werte nach Stufe, Nation und Typ");
+    var c = card("pgroups", "Werte nach Stufe, Nation und Typ", "stufe", false);
     var state = { by: "tier", metric: GROUP_METRICS[0] };
     var cache = {};
     function gsFor(by) { return cache[by] || (cache[by] = Profile.groupStats(data.tanks, data.vehicles, by)); }
@@ -684,7 +700,7 @@
   function serverCard(data) {
     if (!window.TankAvg) return null;
     var tc = Profile.tankCompare && Profile.tankCompare(data.tanks, data.vehicles, 10);
-    var c = card("pserver", "Deine Panzer im Vergleich mit allen Spielern");
+    var c = card("pserver", "Deine Panzer im Vergleich mit allen Spielern", "vergleich", false);
     var redraw = data.onAveragesChanged || function () { location.reload(); };
     if (!tc) {
       c.appendChild(el("p", null, "Hier siehst du für jeden deiner Panzer, wie viel Schaden und welche Siegquote alle Spieler auf genau diesem Panzer im Schnitt haben, und wie viel Prozent der Spieler du hinter dir lässt. " +
@@ -701,19 +717,6 @@
     if (tc.dmgPct !== null) sumTxt += " Über deine " + fmt(tc.rows.length) + " Panzer gesehen (nach Gefechten gewichtet) bist du beim Schaden " + TankAvg.pctText(tc.dmgPct) +
       (tc.wrPct !== null ? " und bei den Siegen " + TankAvg.pctText(tc.wrPct) : "") + ".";
     c.appendChild(el("p", null, sumTxt));
-
-    // Zuerst, was gut läuft, dann die größte Baustelle (nur Panzer mit genug Gefechten)
-    var solid = tc.rows.filter(function (r) { return r.battles >= 30 && r.dmgPct !== null; });
-    if (solid.length) {
-      var best = solid.slice().sort(function (a, b) { return b.dmgPct - a.dmgPct; })[0];
-      var worst = solid.slice().sort(function (a, b) { return (a.dmgPct - 50) * Math.sqrt(a.battles) - (b.dmgPct - 50) * Math.sqrt(b.battles); })[0];
-      if (best.dmgPct >= 50) c.appendChild(el("div", "pgood", best.name + ": " + fmt(best.damage) + " Schaden pro Gefecht, der Schnitt aller Spieler liegt bei " + fmt(best.avgDamage) +
-        ". Damit bist du " + TankAvg.pctText(best.dmgPct) + "."));
-      if (worst !== best && worst.dmgPct < 50) {
-        c.appendChild(tipBox(worst.name + " (" + fmt(worst.battles) + " Gefechte): " + fmt(worst.damage) + " Schaden pro Gefecht, alle Spieler schaffen im Schnitt " + fmt(worst.avgDamage) +
-          ". Ziel: mindestens " + fmt(Math.ceil(worst.avgDamage / 10) * 10) + " Schaden pro Gefecht, das sind " + fmt(worst.avgDamage - worst.damage) + " mehr als jetzt."));
-      }
-    }
 
     var wrap = el("div", "gtable-wrap");
     var t = el("table", "gtable stable");
@@ -789,7 +792,7 @@
   function sign(x, d) { return (x > 0 ? "+" : x < 0 ? "−" : "±") + fmt(Math.abs(x), d); }
 
   function periodCard(history) {
-    var c = card("pperiod", "Veränderung in 30, 60 und 90 Tagen");
+    var c = card("pperiod", "Veränderung in 30, 60 und 90 Tagen", "zeitraum", false);
     var p = Profile.periods(history, [30, 60, 90]);
     c.appendChild(el("p", "chart-sub muted small",
       "Deine Werte nur aus dem Zeitraum, darunter die Abweichung von deinem Gesamtschnitt. Wargaming speichert keinen Verlauf: " +
@@ -856,9 +859,8 @@
     var pr = Profile.progress(data.history);
 
     // Einschätzung
-    var head = card("pclass");
+    var head = card("pclass", "Dein Spielertyp", "spielertyp", true);
     var left = el("div", "pclass-main");
-    left.appendChild(el("div", "eyebrow", "Dein Spielertyp"));
     var titleRow = el("div", "pclass-title");
     titleRow.appendChild(el("h2", null, cl.title));
     // Baustelle nur aus einem Vergleich innerhalb von Typ und Stufe, nie aus Mischwerten
@@ -935,7 +937,7 @@
       if (x.t.steps && x.t.steps.length) { var tb2 = el("div", "ptip"); tb2.appendChild(stepsBox(x.t.steps)); c.appendChild(linkTerms(tb2)); }
       grid.appendChild(c);
     });
-    container.appendChild(grid);
+    container.appendChild(block("ueberblick", "Überblick: Schaden, Siege, Gefechte, Spielstil", grid, true));
 
     // Verlauf: Schaden und Siege
     var charts = el("div", "pcharts");
@@ -1004,7 +1006,7 @@
       }), function (v) { return pct(v, 1); }, null, Object.assign(function (i) { return "Gefecht " + i; }, { clamp01: true })));
     }
     charts.appendChild(wc);
-    container.appendChild(charts);
+    container.appendChild(block("verlauf", "Verlauf deiner letzten Gefechte", charts, true));
 
     // Deine Panzer neben dem Schnitt aller Spieler (BlitzStars), falls die Daten geladen sind
     var sv = serverCard(data);
@@ -1016,7 +1018,7 @@
     container.appendChild(periodCard(data.history));
 
     // Spielstil-Balken
-    var sc = card("", "Alle Werte im Detail");
+    var sc = card("", "Alle Werte im Detail", "detail", false);
     sc.appendChild(el("p", "muted small", "Die Mitte jedes Balkens ist der Server-Richtwert. Nach rechts (grün) bist du besser, nach links (rot) schlechter, ganz außen sind 50 % Abweichung."));
     function group(title, rows) {
       var g = el("div", "pgroup");
