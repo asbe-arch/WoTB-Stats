@@ -72,7 +72,7 @@
     }
     // Auf dem Handy schmaler, aber höher zeichnen: gleiche Beschriftung wie am PC, gut lesbar
     var nw = narrow();
-    var W = nw ? 340 : 460, H = nw ? 230 : 170, L = 50, R = nw ? 30 : 12, T = 12, B = 26;
+    var W = nw ? 340 : 575, H = nw ? 230 : 170, L = 50, R = nw ? 30 : 12, T = 12, B = 26;
     var xs = points.map(function (p) { return p.t; });
     var ys = points.map(function (p) { return p.v; });
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
@@ -144,7 +144,7 @@
    */
   function roundsChart(rounds, key, format) {
     var wrap = el("div", "chart");
-    var W = narrow() ? 340 : 460, H = narrow() ? 240 : 180, L = 50, R = 10, T = 12, B = 26;
+    var W = narrow() ? 340 : 575, H = narrow() ? 240 : 180, L = 50, R = 10, T = 12, B = 26;
     var vals = rounds.map(function (p) { return p[key]; });
     var max = Math.max.apply(null, vals.concat([1])) * 1.1;
     var n = rounds.length;
@@ -411,7 +411,7 @@
     var n = groups.length;
     // Viele Gruppen auf schmalem Bildschirm: Beschriftung schräg, damit nichts überlappt
     var tilt = narrow() && n > 6 && by !== "tier";
-    var W = narrow() ? 340 : 720, H = (narrow() ? 260 : 250) + (tilt ? 22 : 0), L = 46, R = 46, T = 12, B = tilt ? 48 : 26;
+    var W = narrow() ? 340 : 900, H = (narrow() ? 260 : 250) + (tilt ? 22 : 0), L = 46, R = 46, T = 12, B = tilt ? 48 : 26;
     var maxB = niceMax(Math.max.apply(null, groups.map(function (g) { return g.battles; }).concat([1])));
     var hasLine = metric.key !== "battles";
     var vals = groups.map(function (g) { return g[metric.key]; }).filter(function (v) { return v !== null && v !== undefined; });

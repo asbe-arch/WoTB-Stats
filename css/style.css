@@ -41,7 +41,7 @@ h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
 }
 .conn.ok { background: var(--good); box-shadow: 0 0 6px var(--good); }
 .conn.err { background: var(--bad); box-shadow: 0 0 6px var(--bad); }
-main { max-width: 960px; margin: 0 auto; padding: 1rem; }
+main { max-width: 1200px; margin: 0 auto; padding: 1rem; }
 footer { text-align: center; padding: 2rem 1rem; }
 footer p { margin: .3rem auto; max-width: 640px; }
 .card {
