@@ -32,7 +32,12 @@ function deciles(arr, d, scale) {
 async function load() {
   if (input) return JSON.parse(await readFile(input, "utf8"));
   const res = await fetch(URL, { headers: { "User-Agent": "wotb-stats (GitHub Action, weekly)", Accept: "application/json" } });
-  if (!res.ok) throw new Error("BlitzStars antwortet mit HTTP " + res.status);
+  if (!res.ok) {
+    // Für die Fehlersuche: wer hat abgelehnt (z. B. Schutzdienst vor der Seite) und warum
+    const head = ["server", "cf-ray", "cf-mitigated", "content-type"].map((h) => h + ": " + res.headers.get(h)).join(", ");
+    const body = (await res.text()).replace(/\s+/g, " ").slice(0, 300);
+    throw new Error("BlitzStars antwortet mit HTTP " + res.status + " (" + head + ") " + body);
+  }
   return res.json();
 }
 
