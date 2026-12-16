@@ -334,7 +334,40 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .wentwell .steps { margin-top: .2rem; }
 .pgood { font-size: .85rem; background: var(--good-soft); border-left: 3px solid var(--good); border-radius: 8px; padding: .55rem .7rem; margin-bottom: .5rem; }
 .pgood::before { content: "Das lief gut"; display: block; margin-bottom: .1rem; font-weight: 700; color: var(--good); }
-.ptip::before { content: "Das musst du besser machen"; color: var(--mid); }
+.ptip::before { content: "Das kannst du besser machen"; color: var(--mid); }
 .ptip { border-left-color: var(--mid); }
 .ctip-good { margin: .3rem 0 .35rem; color: var(--good); }
 .ctip-good b { font-weight: 700; }
+
+/* Fachbegriffe in den Hinweisen: Link zur Taktik-Seite */
+a.term { color: inherit; text-decoration: underline dotted var(--accent); text-underline-offset: 2px; text-decoration-thickness: 1.5px; }
+a.term:hover { color: var(--accent); text-decoration-style: solid; }
+.taktik-link { text-align: center; margin: 0 0 1rem; }
+
+/* ---------- Taktik-Seite ---------- */
+.taktik main { max-width: 820px; }
+.taktik .back { margin: .2rem 0 1rem; }
+.taktik .back a, .taktik-link a { text-decoration: none; }
+.taktik .back a:hover, .taktik-link a:hover { text-decoration: underline; }
+.toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: .8rem 1.2rem; margin-top: .8rem; }
+.toc-group { display: flex; flex-direction: column; gap: .2rem; }
+.toc-title { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: .15rem; }
+.toc a { text-decoration: none; font-size: .92rem; }
+.toc a:hover { text-decoration: underline; }
+.term-card { scroll-margin-top: 1rem; }
+.term-card h3 { margin: 0 0 .5rem; font-size: 1.05rem; color: var(--accent); }
+.term-card p { margin: .4rem 0; }
+.term-card ul { margin: .3rem 0; padding-left: 1.15rem; }
+.term-card li { margin: .25rem 0; }
+.term-card:target { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.howto { background: var(--soft); border-left: 3px solid var(--accent); border-radius: 8px; padding: .55rem .8rem; margin: .6rem 0; font-size: .92rem; }
+.howto-title { font-weight: 700; font-size: .8rem; color: var(--accent); }
+.mistakes { background: var(--bad-soft); border-left: 3px solid var(--bad); border-radius: 8px; padding: .55rem .8rem; margin: .6rem 0; font-size: .9rem; }
+.mistakes b { color: var(--bad); }
+.for { font-size: .85rem; color: var(--muted); margin-top: .5rem; }
+@media (max-width: 560px) {
+  .toc { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .toc a { font-size: .88rem; padding: .1rem 0; }
+  .term-card h3 { font-size: 1rem; }
+  .howto, .mistakes { padding: .5rem .65rem; }
+}
