@@ -582,6 +582,12 @@
     $("#btnSettings").addEventListener("click", switchPlayer);
     $("#btnWidget").addEventListener("click", function () { window.open(widgetUrl(), "_blank", "noopener"); });
     $("#btnWidgetCopy").addEventListener("click", copyWidgetLink);
+    // Bereiche zum Auf- und Zuklappen (Profilkarten klappt profile-view.js beim Zeichnen ein)
+    if (window.Fold) {
+      Fold.make($("#sessionBox"), $("#sessionBox > h2"), "session", true);
+      Fold.make($("#roundsBox"), $("#roundsBox > h2"), "runden", true);
+      Fold.make($("#historyBox"), $("#historyBox > h2"), "frueher", false);
+    }
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && pollTimer) check(false);
     });
