@@ -250,7 +250,8 @@
     return c;
   }
 
-  function tipBox(text) { return el("div", "ptip", text); }
+  function tipBox(text) { return linkTerms(el("div", "ptip", text)); }
+  function linkTerms(n) { return window.Glossary ? Glossary.linkify(n) : n; }
 
   // ---------- Textbausteine ----------
 
@@ -583,6 +584,7 @@
         if (t.good) { var gd = el("div", "ctip-good"); gd.appendChild(el("b", null, "Das läuft gut: ")); gd.appendChild(document.createTextNode(t.good)); it.appendChild(gd); }
         it.appendChild(el("div", null, t.text));
         if (t.steps && t.steps.length) it.appendChild(stepsBox(t.steps));
+        linkTerms(it); // Titel und "Das läuft gut" bleiben ohne Links
         if (t.tiers && t.tiers.length) {
           // Richtwerte nur je Stufe dieses Typs
           var spot = t.type === "lightTank" || t.type === "mediumTank";
@@ -930,7 +932,7 @@
       c.appendChild(el("p", null, x.t.text));
       if (x.t.good) c.appendChild(el("div", "pgood", x.t.good));
       if (x.t.tip) c.appendChild(tipBox(x.t.tip));
-      if (x.t.steps && x.t.steps.length) { var tb2 = el("div", "ptip"); tb2.appendChild(stepsBox(x.t.steps)); c.appendChild(tb2); }
+      if (x.t.steps && x.t.steps.length) { var tb2 = el("div", "ptip"); tb2.appendChild(stepsBox(x.t.steps)); c.appendChild(linkTerms(tb2)); }
       grid.appendChild(c);
     });
     container.appendChild(grid);

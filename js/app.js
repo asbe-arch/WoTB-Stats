@@ -524,7 +524,7 @@
     }
     if (imp) {
       var ib = el("div", "improve " + imp.type);
-      ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "So holst du noch mehr raus" : "Das musst du besser machen"));
+      ib.appendChild(el("div", "improve-title", imp.type === "polish" ? "So holst du noch mehr raus" : "Das kannst du besser machen"));
       if (imp.text) ib.appendChild(el("div", null, imp.text));
       if (imp.steps && imp.steps.length) {
         if (imp.type !== "polish") ib.appendChild(el("div", "improve-sub", TYPE_LABEL[v.type] ? "So machst du es als " + TYPE_LABEL[v.type] + ":" : "So machst du es:"));
@@ -532,6 +532,7 @@
         imp.steps.forEach(function (x) { sl.appendChild(el("li", null, x)); });
         ib.appendChild(sl);
       }
+      if (window.Glossary) Glossary.linkify(ib); // Fachbegriffe → Taktik-Seite
       c.appendChild(ib);
     }
     if (res.feedback.length) {
