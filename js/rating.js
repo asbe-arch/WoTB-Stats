@@ -45,13 +45,15 @@
   /**
    * Vergleichswerte für einen Panzer:
    * - mit >= 10 Gefechten: dein eigener Karriere-Schnitt auf dem Panzer
-   * - sonst: Richtwert für Stufe und Klasse des Panzers (ohne bekannte Stufe: Faustregel aus der HP)
+   * - sonst: Durchschnitt aller Spieler auf dem Panzer (BlitzStars), ersatzweise Richtwert für Stufe und Klasse
+   *   (ohne bekannte Stufe: Faustregel aus der HP)
    * vehicle: {tier, type} (optional). Leichte Panzer werden bei der Aufklärung strenger gemessen.
    */
-  function reference(careerAll, tankHp, vehicle) {
+  function reference(careerAll, tankHp, vehicle, tankId) {
     var avg = averages(careerAll);
     var type = vehicle && vehicle.type;
-    var cls = vehicle ? Classes.expect(vehicle.tier, type) : null;
+    // Echte Durchschnittswerte aller Spieler auf diesem Panzer, sonst Schätzwert für Stufe und Klasse
+    var cls = vehicle ? Classes.expectTank(tankId, vehicle.tier, type) : null;
     var ref;
     if (avg && avg.battles >= MIN_CAREER_BATTLES) {
       ref = {
@@ -68,7 +70,7 @@
       if (cls && type === "lightTank") ref.spotted = Math.max(ref.spotted, cls.spotted * 0.8);
     } else if (cls) {
       ref = {
-        source: "class",
+        source: cls.real ? "server" : "class",
         damage: cls.damage,
         frags: cls.frags,
         spotted: cls.spotted,
@@ -90,6 +92,7 @@
     if (type) ref.type = type;
     if (vehicle && vehicle.tier) ref.tier = vehicle.tier;
     if (cls) ref.classDamage = cls.damage;
+    if (cls && cls.real) ref.server = { damage: cls.damage, winRate: cls.winRate, players: cls.players };
     return ref;
   }
 
@@ -167,7 +170,7 @@
 
   function feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received, spotted, type) {
     var tips = [];
-    var refName = ref.source === "career" ? (ref.ranked ? "deinem Ranked-Schnitt" : "deinem Schnitt auf diesem Panzer") : ref.source === "class" ? "dem Richtwert für " + Classes.label(ref.tier, ref.type) : "der HP deines Panzers";
+    var refName = ref.source === "career" ? (ref.ranked ? "deinem Ranked-Schnitt" : "deinem Schnitt auf diesem Panzer") : ref.source === "server" ? "dem Schnitt aller Spieler auf diesem Panzer" : ref.source === "class" ? "dem Richtwert für " + Classes.label(ref.tier, ref.type) : "der HP deines Panzers";
     var dRatio = dmg / ref.damage;
     if (dRatio >= 1.3) tips.push({ type: "good", text: "Schaden " + pct(dRatio - 1) + " % über " + refName + "." });
     else if (dRatio <= 0.7) tips.push({ type: "bad", key: "damage", text: "Schaden " + pct(1 - dRatio) + " % unter " + refName + "." });
@@ -186,8 +189,9 @@
     if (survival >= 0.99 && dRatio < 0.6) tips.push({ type: "bad", text: "Überlebt, aber kaum Schaden gemacht." });
     if (ref.classDamage && ref.source === "career") {
       var cRatio = dmg / ref.classDamage;
-      if (cRatio >= 1.3) tips.push({ type: "good", text: "Schaden " + pct(cRatio - 1) + " % über dem Richtwert für " + Classes.label(ref.tier, ref.type) + " (" + n0(ref.classDamage) + ")." });
-      else if (cRatio <= 0.7) tips.push({ type: "bad", key: "classDamage", text: "Schaden " + pct(1 - cRatio) + " % unter dem Richtwert für " + Classes.label(ref.tier, ref.type) + " (" + n0(ref.classDamage) + ")." });
+      var cName = ref.server ? "dem Schnitt aller Spieler auf diesem Panzer" : "dem Richtwert für " + Classes.label(ref.tier, ref.type);
+      if (cRatio >= 1.3) tips.push({ type: "good", text: "Schaden " + pct(cRatio - 1) + " % über " + cName + " (" + n0(ref.classDamage) + ")." });
+      else if (cRatio <= 0.7) tips.push({ type: "bad", key: "classDamage", text: "Schaden " + pct(1 - cRatio) + " % unter " + cName + " (" + n0(ref.classDamage) + ")." });
     }
     if (type === "lightTank" && spotted !== undefined && ref.spotted) {
       if (spotted >= ref.spotted * 1.5 && spotted >= 2) tips.push({ type: "good", text: "Starke Aufklärung für einen Leichten Panzer." });
@@ -216,7 +220,7 @@
     var died = v.survival < 0.5;
     var per = many ? " pro Runde" : "";
     var seed = Math.round(v.damage || 0) + Math.round((v.xp || 0));
-    var cmpName = ref.source === "career" ? (ref.ranked ? "dein Ranked-Schnitt" : "dein Schnitt auf diesem Panzer") : ref.source === "class" ? "der Richtwert für " + Classes.label(ref.tier, ref.type) : "die HP des Panzers";
+    var cmpName = ref.source === "career" ? (ref.ranked ? "dein Ranked-Schnitt" : "dein Schnitt auf diesem Panzer") : ref.source === "server" ? "der Schnitt aller Spieler auf diesem Panzer" : ref.source === "class" ? "der Richtwert für " + Classes.label(ref.tier, ref.type) : "die HP des Panzers";
     function add(key, gap, text) { cands.push({ key: key, gap: gap, text: text }); }
 
     if (p.damage < 0.45) {

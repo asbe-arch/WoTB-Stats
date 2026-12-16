@@ -339,6 +339,24 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .ctip-good { margin: .3rem 0 .35rem; color: var(--good); }
 .ctip-good b { font-weight: 700; }
 
+/* Vergleich mit allen Spielern je Panzer */
+.stable td.pctcell { min-width: 7.5rem; }
+.pctbar { display: inline-block; vertical-align: middle; width: 3.6rem; height: .45rem; border-radius: 4px; background: rgba(255, 255, 255, .08); margin-right: .45rem; overflow: hidden; }
+.pctbar-fill { display: block; height: 100%; border-radius: 4px; }
+.pctbar-fill.hi { background: var(--good); }
+.pctbar-fill.mid { background: var(--mid); }
+.pctbar-fill.lo { background: var(--bad); }
+.pctnum { display: inline-block; min-width: 3.6rem; text-align: right; }
+.more-btn { margin-top: .6rem; }
+.pserver .pgood, .pserver .ptip { margin-top: .5rem; }
+.tupdate { margin-top: .6rem; background: var(--soft); border-radius: 8px; padding: .7rem .8rem; }
+.tupdate-steps { margin: .3rem 0 .2rem 1.2rem; padding: 0; display: grid; gap: .45rem; }
+.tupdate-steps li { line-height: 1.5; }
+.tupdate-msg { margin-top: .4rem; min-height: 1.1em; }
+.btnlink { display: inline-block; padding: .3rem .7rem; border: 1px solid var(--accent); border-radius: 8px; text-decoration: none; font-size: .85rem; }
+.tupdate-wrap { margin-top: .6rem; }
+.tupdate-wrap summary { cursor: pointer; color: var(--accent); }
+
 /* Fachbegriffe in den Hinweisen: Link zur Taktik-Seite */
 a.term { color: inherit; text-decoration: underline dotted var(--accent); text-underline-offset: 2px; text-decoration-thickness: 1.5px; }
 a.term:hover { color: var(--accent); text-decoration-style: solid; }
