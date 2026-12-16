@@ -1,6 +1,6 @@
 /*
  * Durchschnittswerte aller Spieler je Panzer (Quelle: BlitzStars, alle Server).
- * Die Datei data/tank-averages.json wird wöchentlich per GitHub Action erneuert
+ * Die Datei data/tank-averages.json wird aus einer im Browser gespeicherten BlitzStars-Datei erzeugt
  * (scripts/update-tank-averages.mjs). Fehlt sie oder ein Panzer, gelten weiter die Schätzwerte
  * aus classes.js. Reine Funktionen plus ein kleiner Lader für den Browser.
  */

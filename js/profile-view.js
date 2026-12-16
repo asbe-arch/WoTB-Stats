@@ -695,7 +695,7 @@
     var a = el("a", null, "BlitzStars");
     a.href = info.url || "https://www.blitzstars.com/"; a.target = "_blank"; a.rel = "noopener";
     note.appendChild(a);
-    note.appendChild(document.createTextNode(", Durchschnitt von bis zu 10.000 Spielern je Panzer, alle Server zusammen" + (when ? ", Stand " + when : "") + ". Wird wöchentlich aktualisiert." +
+    note.appendChild(document.createTextNode(", Durchschnitt von bis zu 10.000 Spielern je Panzer, alle Server zusammen" + (when ? ", Stand " + when : "") + "." +
       (tc.missing ? " " + tc.missing + " deiner Panzer fehlen dort, für sie gelten weiter die Schätzwerte." : "")));
     c.appendChild(note);
     return c;

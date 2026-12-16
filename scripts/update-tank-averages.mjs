@@ -1,7 +1,8 @@
 /*
  * Lädt die Durchschnittswerte aller Spieler je Panzer von BlitzStars und speichert eine
  * verkleinerte Fassung in data/tank-averages.json (nur, was die App braucht).
- * Läuft wöchentlich als GitHub Action (.github/workflows/tank-averages.yml).
+ * BlitzStars sperrt automatische Abrufe (Cloudflare-Bot-Schutz, auch für GitHub Actions). Deshalb:
+ * Datei im normalen Browser öffnen und speichern, dann mit --input umwandeln.
  *
  * Quelle: https://www.blitzstars.com/api/tankaverages.json
  * Je Panzer: Mittelwerte und Dezile (10 %, 20 %, … 90 %) von bis zu 10.000 Spielern, alle Server zusammen.
@@ -31,7 +32,7 @@ function deciles(arr, d, scale) {
 
 async function load() {
   if (input) return JSON.parse(await readFile(input, "utf8"));
-  const res = await fetch(URL, { headers: { "User-Agent": "wotb-stats (GitHub Action, weekly)", Accept: "application/json" } });
+  const res = await fetch(URL, { headers: { Accept: "application/json" } });
   if (!res.ok) {
     // Für die Fehlersuche: wer hat abgelehnt (z. B. Schutzdienst vor der Seite) und warum
     const head = ["server", "cf-ray", "cf-mitigated", "content-type"].map((h) => h + ": " + res.headers.get(h)).join(", ");
