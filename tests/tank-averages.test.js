@@ -1,0 +1,129 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const TankAvg = require("../js/tank-averages.js");
+const Classes = require("../js/classes.js");
+const Rating = require("../js/rating.js");
+const Profile = require("../js/profile.js");
+
+const DMG = [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800];
+const WR = [0.44, 0.46, 0.48, 0.5, 0.52, 0.54, 0.56, 0.58, 0.62];
+const DATA = {
+  source: "BlitzStars", url: "https://www.blitzstars.com/", updated: "2026-12-15T10:00:00.000Z", count: 2,
+  tanks: {
+    "100": { n: 9000, wr: 0.52, dmg: 1420, rec: 1250, xp: 760, frags: 0.8, spot: 1.1, hit: 0.8, surv: 0.33, p: { dmg: DMG, wr: WR } },
+    "200": { n: 40, wr: 0.5, dmg: 900, rec: 900, xp: 500, frags: 0.7, spot: 1, hit: 0.8, surv: 0.3, p: { dmg: DMG, wr: WR } }
+  }
+};
+
+test("ohne Daten: Schätzwerte wie bisher", () => {
+  TankAvg.setData(null);
+  assert.strictEqual(TankAvg.expect(100), null);
+  assert.deepStrictEqual(Classes.expectTank(100, 8, "mediumTank"), Classes.expect(8, "mediumTank"));
+  assert.strictEqual(Profile.tankCompare([], {}), null);
+});
+
+test("echte Werte ersetzen die Schätzung, zu kleine Stichprobe nicht", () => {
+  TankAvg.setData(DATA);
+  const e = Classes.expectTank(100, 8, "mediumTank");
+  assert.strictEqual(e.real, true);
+  assert.strictEqual(e.damage, 1420);
+  assert.strictEqual(e.winRate, 0.52);
+  assert.strictEqual(e.tier, 8);
+  // 40 Spieler sind zu wenig
+  assert.deepStrictEqual(Classes.expectTank(200, 8, "mediumTank"), Classes.expect(8, "mediumTank"));
+  // unbekannte Stufe, aber echte Daten: trotzdem nutzbar
+  assert.strictEqual(Classes.expectTank(100, null, null).damage, 1420);
+});
+
+test("Perzentile: Dezile, Ränder, Texte", () => {
+  TankAvg.setData(DATA);
+  assert.strictEqual(TankAvg.percentile(100, "dmg", 1400), 50);
+  assert.strictEqual(TankAvg.percentile(100, "dmg", 1450), 55);
+  assert.ok(TankAvg.percentile(100, "dmg", 900) < 10);
+  assert.ok(TankAvg.percentile(100, "dmg", 2500) > 90 && TankAvg.percentile(100, "dmg", 2500) <= 100);
+  assert.strictEqual(TankAvg.percentile(100, "dmg", 0), 0);
+  assert.strictEqual(TankAvg.percentile(100, "wr", 0.5), 40);
+  assert.strictEqual(TankAvg.percentile(100, "hit", 0.8), null);
+  assert.strictEqual(TankAvg.percentile(999, "dmg", 1000), null);
+  assert.strictEqual(TankAvg.pctText(63.4), "besser als 63 % der Spieler");
+  assert.strictEqual(TankAvg.pctText(95), "unter den besten 10 % der Spieler");
+  assert.strictEqual(TankAvg.pctText(4), "unter den schwächsten 10 % der Spieler");
+});
+
+test("Rundenbewertung: unter 10 Gefechten Maßstab = Schnitt aller Spieler", () => {
+  TankAvg.setData(DATA);
+  const v = { tier: 8, type: "mediumTank", hp: 1600 };
+  const ref = Rating.reference({ battles: 3, damage_dealt: 3000, damage_received: 3000, spotted: 3, hits: 20, shots: 25, frags: 2, xp: 2000, wins: 2 }, 1600, v, 100);
+  assert.strictEqual(ref.source, "server");
+  assert.strictEqual(ref.damage, 1420);
+  assert.deepStrictEqual(ref.server, { damage: 1420, winRate: 0.52, players: 9000 });
+  const r = Rating.rate({ battles: 1, wins: 1, losses: 0, damage_dealt: 1420, damage_received: 1000, frags: 1, spotted: 1, hits: 8, shots: 10, survived_battles: 1, xp: 800 }, ref, 1600, "mediumTank");
+  assert.ok(r.score > 40);
+  // anderer Panzer ohne Daten: Schätzwert wie bisher
+  assert.strictEqual(Rating.reference(null, 1600, v, 300).source, "class");
+});
+
+test("Profil: Richtwerte und Vergleich je Panzer", () => {
+  TankAvg.setData(DATA);
+  const vehicles = { 100: { name: "Testpanzer", tier: 8, type: "mediumTank", hp: 1600 }, 300: { name: "Ohne Daten", tier: 8, type: "mediumTank", hp: 1600 } };
+  const tanks = [
+    { tank_id: 100, all: { battles: 100, wins: 55, damage_dealt: 145000, damage_received: 120000 } },
+    { tank_id: 300, all: { battles: 100, wins: 50, damage_dealt: 120000, damage_received: 120000 } }
+  ];
+  const overall = { battles: 200, wins: 105, damage_dealt: 265000, damage_received: 240000, xp: 150000, frags: 150, spotted: 200, shots: 1600, hits: 1300, survived_battles: 70 };
+  const met = Profile.metrics(overall, tanks, vehicles, null, null, Date.now());
+  assert.strictEqual(met.bench.realShare, 0.5);
+  const est = Classes.expect(8, "mediumTank");
+  assert.ok(Math.abs(met.bench.damage - (1420 + est.damage) / 2) < 1e-6);
+  assert.ok(Math.abs(met.bench.winRate - (0.52 + 0.52) / 2) < 1e-9);
+
+  const tc = Profile.tankCompare(tanks, vehicles, 10);
+  assert.strictEqual(tc.rows.length, 1);
+  assert.strictEqual(tc.missing, 1);
+  assert.strictEqual(tc.rows[0].name, "Testpanzer");
+  assert.strictEqual(tc.rows[0].avgDamage, 1420);
+  assert.strictEqual(tc.rows[0].dmgPct, 55);
+  assert.strictEqual(tc.rows[0].wrPct, 65);
+  assert.strictEqual(tc.dmgPct, 55);
+
+  const cs = Profile.cells(tanks, vehicles, 10);
+  assert.strictEqual(cs.length, 1);
+  assert.ok(Math.abs(cs[0].bench.damage - (1420 + est.damage) / 2) < 1e-6);
+  assert.strictEqual(cs[0].bench.real, 0.5);
+  TankAvg.setData(null);
+});
+
+test("Update-Skript: verkleinert die BlitzStars-Datei", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ta-"));
+  const pct = (a) => a.map((x) => x);
+  const raw = [];
+  for (let i = 1; i <= 250; i++) {
+    raw.push({
+      tank_id: i * 16 + 1, number_of_players: i === 1 ? 10 : 10000, last_update: 1797398387687,
+      all: { battles: 500, damage_dealt: 500 * 1400, damage_received: 500 * 1200, xp: 500 * 700 },
+      special: { winrate: 51.5, damagePerBattle: 1420.44, killsPerBattle: 0.81, spotsPerBattle: 1.1, hitRate: 78.1, survivalRate: 31 },
+      percentiles: { damagePerBattle: pct(DMG), winRate: WR.map((x) => x * 100), hitRate: [1, 2] }
+    });
+  }
+  fs.writeFileSync(path.join(dir, "in.json"), JSON.stringify(raw));
+  const out = path.join(dir, "out.json");
+  execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "update-tank-averages.mjs"), out, "--input", path.join(dir, "in.json")]);
+  const d = JSON.parse(fs.readFileSync(out, "utf8"));
+  assert.strictEqual(d.count, 249);
+  assert.strictEqual(d.source, "BlitzStars");
+  const t = d.tanks["33"];
+  assert.strictEqual(t.dmg, 1420.4);
+  assert.strictEqual(t.wr, 0.515);
+  assert.strictEqual(t.rec, 1200);
+  assert.deepStrictEqual(t.p.wr, WR);
+  assert.strictEqual(t.p.hit, undefined);
+  assert.strictEqual(d.tanks["17"], undefined);
+  // zu wenige Panzer: Fehler, Datei bleibt
+  fs.writeFileSync(path.join(dir, "in.json"), JSON.stringify(raw.slice(0, 20)));
+  assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "update-tank-averages.mjs"), out, "--input", path.join(dir, "in.json")], { stdio: "pipe" }));
+  assert.strictEqual(JSON.parse(fs.readFileSync(out, "utf8")).count, 249);
+});

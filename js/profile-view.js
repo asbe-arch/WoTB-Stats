@@ -611,6 +611,96 @@
     return c;
   }
 
+  // ---------- Vergleich mit allen Spielern je Panzer ----------
+
+  /** Balken 0–100 % mit Zahl: wie viel Prozent der Spieler man auf dem Panzer hinter sich hat. */
+  function pctCell(x) {
+    var td = el("td", "pctcell");
+    if (x === null || x === undefined) { td.textContent = "–"; return td; }
+    var v = Math.round(x);
+    var wrap = el("span", "pctbar");
+    var fill = el("span", "pctbar-fill " + (v >= 60 ? "hi" : v >= 40 ? "mid" : "lo"));
+    fill.style.width = Math.max(3, v) + "%";
+    wrap.appendChild(fill);
+    td.appendChild(wrap);
+    td.appendChild(el("span", "pctnum c-" + (v >= 60 ? "hi" : v >= 40 ? "mid" : "lo"), v >= 90 ? "Top 10 %" : v < 10 ? "< 10 %" : v + " %"));
+    return td;
+  }
+
+  function serverCard(data) {
+    var tc = Profile.tankCompare && Profile.tankCompare(data.tanks, data.vehicles, 10);
+    if (!tc) return null;
+    var c = card("pserver", "Deine Panzer im Vergleich mit allen Spielern");
+    if (!tc.rows.length) {
+      c.appendChild(el("p", "muted", "Für den Vergleich braucht es mindestens 10 Gefechte auf einem Panzer, für den es Durchschnittswerte gibt."));
+      return c;
+    }
+    var info = tc.info || {};
+    var sumTxt = "Auf jedem Panzer vergleicht die App dich mit allen Spielern, die genau diesen Panzer fahren.";
+    if (tc.dmgPct !== null) sumTxt += " Über deine " + fmt(tc.rows.length) + " Panzer gesehen (nach Gefechten gewichtet) bist du beim Schaden " + TankAvg.pctText(tc.dmgPct) +
+      (tc.wrPct !== null ? " und bei den Siegen " + TankAvg.pctText(tc.wrPct) : "") + ".";
+    c.appendChild(el("p", null, sumTxt));
+
+    // Zuerst, was gut läuft, dann die größte Baustelle (nur Panzer mit genug Gefechten)
+    var solid = tc.rows.filter(function (r) { return r.battles >= 30 && r.dmgPct !== null; });
+    if (solid.length) {
+      var best = solid.slice().sort(function (a, b) { return b.dmgPct - a.dmgPct; })[0];
+      var worst = solid.slice().sort(function (a, b) { return (a.dmgPct - 50) * Math.sqrt(a.battles) - (b.dmgPct - 50) * Math.sqrt(b.battles); })[0];
+      if (best.dmgPct >= 50) c.appendChild(el("div", "pgood", best.name + ": " + fmt(best.damage) + " Schaden pro Gefecht, der Schnitt aller Spieler liegt bei " + fmt(best.avgDamage) +
+        ". Damit bist du " + TankAvg.pctText(best.dmgPct) + "."));
+      if (worst !== best && worst.dmgPct < 50) {
+        c.appendChild(tipBox(worst.name + " (" + fmt(worst.battles) + " Gefechte): " + fmt(worst.damage) + " Schaden pro Gefecht, alle Spieler schaffen im Schnitt " + fmt(worst.avgDamage) +
+          ". Ziel: mindestens " + fmt(Math.ceil(worst.avgDamage / 10) * 10) + " Schaden pro Gefecht, das sind " + fmt(worst.avgDamage - worst.damage) + " mehr als jetzt."));
+      }
+    }
+
+    var wrap = el("div", "gtable-wrap");
+    var t = el("table", "gtable stable");
+    var hr = el("tr");
+    ["Panzer", "Gefechte", "Dein Schaden", "Ø alle", "Besser als", "Deine Siege", "Ø alle", "Besser als"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+    var th = el("thead"); th.appendChild(hr); t.appendChild(th);
+    var tb = el("tbody");
+    var LIMIT = 10;
+    tc.rows.forEach(function (r, i) {
+      var tr = el("tr", i >= LIMIT ? "more" : "");
+      if (i >= LIMIT) tr.hidden = true;
+      tr.appendChild(el("td", null, (r.tier ? ROMAN[r.tier] + " · " : "") + r.name));
+      tr.appendChild(el("td", null, fmt(r.battles)));
+      tr.appendChild(el("td", "c-" + cmp(r.damage, r.avgDamage), fmt(r.damage)));
+      tr.appendChild(el("td", "muted", fmt(r.avgDamage)));
+      tr.appendChild(pctCell(r.dmgPct));
+      tr.appendChild(el("td", "c-" + cmp(r.winRate, r.avgWinRate), pct(r.winRate, 1)));
+      tr.appendChild(el("td", "muted", pct(r.avgWinRate, 1)));
+      tr.appendChild(pctCell(r.wrPct));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    wrap.appendChild(t);
+    c.appendChild(wrap);
+    if (tc.rows.length > LIMIT) {
+      var btn = el("button", "ghost small more-btn", "Alle " + tc.rows.length + " Panzer anzeigen");
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        var open = btn.dataset.open === "1";
+        Array.prototype.forEach.call(tb.querySelectorAll("tr.more"), function (x) { x.hidden = open; });
+        btn.dataset.open = open ? "0" : "1";
+        btn.textContent = open ? "Alle " + tc.rows.length + " Panzer anzeigen" : "Weniger anzeigen";
+      });
+      c.appendChild(btn);
+    }
+    var when = info.updated ? new Date(info.updated).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : null;
+    var note = el("p", "muted small pnote");
+    note.appendChild(document.createTextNode("Panzer mit mindestens 10 Gefechten, sortiert nach Gefechten. „Besser als“: so viel Prozent der Spieler auf diesem Panzer hast du hinter dir. " +
+      "Quelle: "));
+    var a = el("a", null, "BlitzStars");
+    a.href = info.url || "https://www.blitzstars.com/"; a.target = "_blank"; a.rel = "noopener";
+    note.appendChild(a);
+    note.appendChild(document.createTextNode(", Durchschnitt von bis zu 10.000 Spielern je Panzer, alle Server zusammen" + (when ? ", Stand " + when : "") + ". Wird wöchentlich aktualisiert." +
+      (tc.missing ? " " + tc.missing + " deiner Panzer fehlen dort, für sie gelten weiter die Schätzwerte." : "")));
+    c.appendChild(note);
+    return c;
+  }
+
   // ---------- Zeiträume ----------
 
   var PERIOD_ROWS = [
@@ -756,7 +846,7 @@
     [
       { title: "Schaden", value: ratio(m.damageRatio), vs: "Schadensverhältnis", cls: "",
         extra: fmt(m.damage) + " verursacht · " + fmt(m.damageReceived) + " erhalten pro Gefecht", t: dT },
-      { title: "Siege", value: pct(m.winRate, 2), vs: "Richtwert " + pct(b.winRate), cls: cmp(m.winRate, b.winRate),
+      { title: "Siege", value: pct(m.winRate, 2), vs: (b.realShare > 0.5 ? "Ø aller Spieler " : "Richtwert ") + pct(b.winRate), cls: cmp(m.winRate, b.winRate),
         extra: fmt(m.battles) + " Gefechte insgesamt", t: wT },
       { title: "Gefechte", value: m.battlesPerYear ? fmt(m.battlesPerYear) + "/Jahr" : fmt(m.battles), vs: m.battlesPerYear ? "Richtwert " + fmt(b.battlesPerYear) + "/Jahr" : "",
         cls: cmp(m.battlesPerYear, b.battlesPerYear), extra: "", t: bT },
@@ -846,6 +936,10 @@
     charts.appendChild(wc);
     container.appendChild(charts);
 
+    // Deine Panzer neben dem Schnitt aller Spieler (BlitzStars), falls die Daten geladen sind
+    var sv = serverCard(data);
+    if (sv) container.appendChild(sv);
+
     // Werte nach Stufe, Nation und Typ (wie Gefechte und Kennzahlen sich auf deine Panzer verteilen)
     container.appendChild(groupCard(data));
     // Zeiträume aus dem gespeicherten Tagesverlauf
@@ -885,7 +979,8 @@
     sc.appendChild(el("p", "muted small pnote",
       "Hier stehen nur Werte, deren Richtwert nicht von Stufe und Typ abhängt. Schaden, Aufklärung, Überleben und Treffer vergleicht die App " +
       "nur innerhalb eines Panzertyps auf derselben Stufe, siehe „Werte nach Stufe, Nation und Typ“. Ein Richtwert über mehrere Stufen oder Typen hinweg wäre ein Mischwert ohne Aussage. " +
-      "Richtwerte sind Näherungen für einen typischen aktiven Spieler, weil Wargaming keine Serverdurchschnitte veröffentlicht."));
+      (b.realShare ? "Schaden, Aufklärung, Überleben und Siege vergleicht die App mit dem echten Durchschnitt aller Spieler auf deinen Panzern (BlitzStars). Die Werte hier sind Näherungen für einen typischen aktiven Spieler." :
+       "Richtwerte sind Näherungen für einen typischen aktiven Spieler, weil Wargaming keine Serverdurchschnitte veröffentlicht.")));
     container.appendChild(sc);
   }
 

@@ -1,0 +1,53 @@
+# Holt einmal pro Woche die Durchschnittswerte aller Spieler je Panzer von BlitzStars
+# und legt sie als data/tank-averages.json in die App. Manuell startbar unter "Actions".
+name: Panzer-Durchschnittswerte aktualisieren
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"   # montags 04:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - scripts/update-tank-averages.mjs
+      - .github/workflows/tank-averages.yml
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: tank-averages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Daten laden
+        run: node scripts/update-tank-averages.mjs data/tank-averages.json
+      - name: Speichern, falls sich etwas geändert hat
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tank-averages.json
+          if git diff --cached --quiet; then
+            echo "Keine Änderung."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Panzer-Durchschnittswerte von BlitzStars aktualisieren"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # Commits mit dem Action-Token starten GitHub Pages nicht immer von selbst.
+      - name: GitHub Pages neu bauen
+        if: steps.commit.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

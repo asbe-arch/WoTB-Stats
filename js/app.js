@@ -549,11 +549,19 @@
         (r.tank_id ? "" : " Welchen Panzer du gefahren bist, gibt Wargaming bei Ranked nicht an.")
       : r.ref.source === "career"
       ? "Maßstab: dein Schnitt aus " + fmt(r.ref.battles) + " Gefechten auf diesem Panzer (Ø " + fmt(r.ref.damage) + " Schaden)."
+      : r.ref.source === "server"
+        ? "Maßstab: Schnitt aller Spieler auf diesem Panzer (" + fmt(r.ref.damage) + " Schaden, " + fmt(r.ref.spotted, 1) + " aufgeklärt), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte damit hast."
       : r.ref.source === "class"
         ? "Maßstab: Richtwert für " + Classes.label(r.ref.tier, r.ref.type) + " (" + fmt(r.ref.damage) + " Schaden, " + fmt(r.ref.spotted, 1) + " aufgeklärt), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte mit dem Panzer hast."
         : "Maßstab: HP des Panzers (" + fmt(r.ref.damage) + "), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte damit hast.";
     if (r.ref.source === "career" && r.ref.damageReceived) refText = refText.replace(" Schaden).", " verursacht, Ø " + fmt(r.ref.damageReceived) + " erhalten).");
-    if (r.ref.source === "career" && r.ref.classDamage) refText += " Richtwert für " + Classes.label(r.ref.tier, r.ref.type) + ": " + fmt(r.ref.classDamage) + " Schaden.";
+    // Vergleich mit allen Spielern auf diesem Panzer (BlitzStars), sonst Schätzwert für Stufe und Klasse
+    var srv = !r.ref.ranked && window.TankAvg ? TankAvg.expect(r.tank_id) : null;
+    if (srv && r.ref.source === "career") {
+      var pp = TankAvg.percentile(r.tank_id, "dmg", r.ref.damage);
+      refText += " Alle Spieler auf diesem Panzer: Ø " + fmt(srv.damage) + " Schaden, " + pct(srv.winRate) + " Siege." +
+        (pp !== null ? " Mit deinem Schnitt bist du " + TankAvg.pctText(pp) + "." : "");
+    } else if (r.ref.source === "career" && r.ref.classDamage) refText += " Richtwert für " + Classes.label(r.ref.tier, r.ref.type) + ": " + fmt(r.ref.classDamage) + " Schaden.";
     c.appendChild(el("div", "ref muted", refText));
     return c;
   }
@@ -575,6 +583,9 @@
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && pollTimer) check(false);
     });
+
+    // Durchschnittswerte aller Spieler je Panzer (BlitzStars) nachladen; danach neu zeichnen.
+    if (window.TankAvg) TankAvg.load(BASE).then(function (info) { if (info && state && !$("#main").hidden) render(); });
 
     // Vor/Zurück im Browser wechselt zwischen Spielerauswahl und Spielern.
     window.addEventListener("popstate", route);

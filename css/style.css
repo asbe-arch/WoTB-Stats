@@ -338,3 +338,14 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
 .ptip { border-left-color: var(--mid); }
 .ctip-good { margin: .3rem 0 .35rem; color: var(--good); }
 .ctip-good b { font-weight: 700; }
+
+/* Vergleich mit allen Spielern je Panzer */
+.stable td.pctcell { min-width: 7.5rem; }
+.pctbar { display: inline-block; vertical-align: middle; width: 3.6rem; height: .45rem; border-radius: 4px; background: rgba(255, 255, 255, .08); margin-right: .45rem; overflow: hidden; }
+.pctbar-fill { display: block; height: 100%; border-radius: 4px; }
+.pctbar-fill.hi { background: var(--good); }
+.pctbar-fill.mid { background: var(--mid); }
+.pctbar-fill.lo { background: var(--bad); }
+.pctnum { display: inline-block; min-width: 3.6rem; text-align: right; }
+.more-btn { margin-top: .6rem; }
+.pserver .pgood, .pserver .ptip { margin-top: .5rem; }
