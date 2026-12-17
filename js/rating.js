@@ -44,9 +44,9 @@
 
   /**
    * Vergleichswerte für einen Panzer:
-   * - mit >= 10 Gefechten: dein eigener Karriere-Schnitt auf dem Panzer
-   * - sonst: Durchschnitt aller Spieler auf dem Panzer (BlitzStars), ersatzweise Richtwert für Stufe und Klasse
-   *   (ohne bekannte Stufe: Faustregel aus der HP)
+   * - gibt es den Durchschnitt aller Spieler auf dem Panzer (BlitzStars-Datei geladen): immer dieser
+   * - sonst mit >= 10 Gefechten: dein eigener Karriere-Schnitt auf dem Panzer
+   * - sonst Richtwert für Stufe und Klasse (ohne bekannte Stufe: Faustregel aus der HP)
    * vehicle: {tier, type} (optional). Leichte Panzer werden bei der Aufklärung strenger gemessen.
    */
   function reference(careerAll, tankHp, vehicle, tankId) {
@@ -55,7 +55,18 @@
     // Echte Durchschnittswerte aller Spieler auf diesem Panzer, sonst Schätzwert für Stufe und Klasse
     var cls = vehicle ? Classes.expectTank(tankId, vehicle.tier, type) : null;
     var ref;
-    if (avg && avg.battles >= MIN_CAREER_BATTLES) {
+    if (cls && cls.real) {
+      // Durchschnitt aller Spieler hat Vorrang vor deinem eigenen Schnitt
+      ref = {
+        source: "server",
+        damage: Math.max(cls.damage || 1, 1),
+        frags: cls.frags || null,
+        spotted: Math.max(cls.spotted || 0, 0.3),
+        hitRate: cls.accuracy || 0.75,
+        damageReceived: Math.max(cls.damageReceived || 1, 1),
+        battles: avg ? avg.battles : 0
+      };
+    } else if (avg && avg.battles >= MIN_CAREER_BATTLES) {
       ref = {
         source: "career",
         damage: Math.max(avg.damage, 1),
@@ -70,7 +81,7 @@
       if (cls && type === "lightTank") ref.spotted = Math.max(ref.spotted, cls.spotted * 0.8);
     } else if (cls) {
       ref = {
-        source: cls.real ? "server" : "class",
+        source: "class",
         damage: cls.damage,
         frags: cls.frags,
         spotted: cls.spotted,
@@ -168,6 +179,14 @@
 
   function pct(x) { return Math.round(x * 100); }
 
+  /** Kurzer Vergleichsname für "sonst"-Stellen: alle Spieler, dein Schnitt oder der Richtwert. */
+  function usual(ref) {
+    if (ref.source === "server") return "alle Spieler";
+    if (ref.source === "career") return "sonst";
+    return "Richtwert";
+  }
+  function isAll(ref) { return ref.source === "server"; }
+
   function feedback(dmg, frags, hitRate, winRate, survival, ref, tankHp, n, received, spotted, type) {
     var tips = [];
     var refName = ref.source === "career" ? (ref.ranked ? "deinem Ranked-Schnitt" : "deinem Schnitt auf diesem Panzer") : ref.source === "server" ? "dem Schnitt aller Spieler auf diesem Panzer" : ref.source === "class" ? "dem Richtwert für " + Classes.label(ref.tier, ref.type) : "der HP deines Panzers";
@@ -178,14 +197,14 @@
 
     if (ref.damageReceived && received !== undefined) {
       var rRatio = received / ref.damageReceived;
-      var refRecName = ref.source === "career" ? "deinem Schnitt" : "einem typischen Gefecht";
-      if (rRatio <= 0.7) tips.push({ type: "good", text: "Wenig Schaden erhalten: " + pct(1 - rRatio) + " % weniger als in " + refRecName + "." });
-      else if (rRatio >= 1.3) tips.push({ type: "bad", key: "received", text: "Viel Schaden erhalten: " + pct(rRatio - 1) + " % mehr als in " + refRecName + "." });
+      var refRecName = ref.source === "career" ? "in deinem Schnitt" : isAll(ref) ? "der Schnitt aller Spieler auf diesem Panzer" : "in einem typischen Gefecht";
+      if (rRatio <= 0.7) tips.push({ type: "good", text: "Wenig Schaden erhalten: " + pct(1 - rRatio) + " % weniger als " + refRecName + "." });
+      else if (rRatio >= 1.3) tips.push({ type: "bad", key: "received", text: "Viel Schaden erhalten: " + pct(rRatio - 1) + " % mehr als " + refRecName + "." });
     }
     if (tankHp && dmg >= tankHp * 1.5) tips.push({ type: "good", text: "Mehr als das 1,5-fache deiner eigenen HP an Schaden verursacht." });
     if (ref.frags && frags / ref.frags >= 1.5 && frags >= 1) tips.push({ type: "good", text: "Starke Abschussquote." });
     if (hitRate !== null && hitRate < ref.hitRate - 0.1) tips.push({ type: "bad", key: "hitRate", text: "Trefferquote nur " + pct(hitRate) + " %." });
-    if (survival < 0.34 && n >= 1 && dRatio < 1) tips.push({ type: "bad", key: "died", text: "Zerstört, bevor du deinen üblichen Schaden gemacht hast." });
+    if (survival < 0.34 && n >= 1 && dRatio < 1) tips.push({ type: "bad", key: "died", text: isAll(ref) ? "Zerstört, bevor du den üblichen Schaden auf diesem Panzer gemacht hast." : "Zerstört, bevor du deinen üblichen Schaden gemacht hast." });
     if (survival >= 0.99 && dRatio < 0.6) tips.push({ type: "bad", text: "Überlebt, aber kaum Schaden gemacht." });
     if (ref.classDamage && ref.source === "career") {
       var cRatio = dmg / ref.classDamage;
@@ -227,10 +246,10 @@
       add("damage", 0.5 - p.damage, "Schaden " + n0(v.damage) + per + ", " + cmpName + " ist " + n0(ref.damage) + ".");
     }
     if (p.received !== undefined && p.received < 0.4 && ref.damageReceived) {
-      add("received", 0.5 - p.received, "Eingesteckt " + n0(v.damageReceived) + per + ", sonst sind es " + n0(ref.damageReceived) + ".");
+      add("received", 0.5 - p.received, "Eingesteckt " + n0(v.damageReceived) + per + (isAll(ref) ? ", alle Spieler auf diesem Panzer stecken im Schnitt " + n0(ref.damageReceived) + " ein." : ", sonst sind es " + n0(ref.damageReceived) + "."));
     }
     if (v.hitRate !== null && v.hitRate !== undefined && ref.hitRate && v.hitRate < ref.hitRate - 0.08) {
-      add("hitRate", (ref.hitRate - v.hitRate) * 2, "Nur " + Math.round(v.hitRate * 100) + " % getroffen, sonst " + Math.round(ref.hitRate * 100) + " %.");
+      add("hitRate", (ref.hitRate - v.hitRate) * 2, "Nur " + Math.round(v.hitRate * 100) + " % getroffen, " + (isAll(ref) ? "alle Spieler auf diesem Panzer treffen im Schnitt " : "sonst ") + Math.round(ref.hitRate * 100) + " %.");
     }
     if (died && p.damage < 0.5) {
       add("died", 0.3 + (0.5 - p.damage), many ? "Zu oft zerstört, bevor du deinen Schaden gemacht hast." : "Zerstört, bevor du deinen Schaden gemacht hast.");
@@ -274,24 +293,44 @@
     if (many && v.winRate >= 0.5 && n < 3) out.push(Math.round(v.winRate * n) + " von " + n + " Runden gewonnen.");
     if (!many && v.survival >= 1) out.push("Bis zum Ende überlebt.");
     if (v.hitRate !== null && v.hitRate !== undefined && ref.hitRate && v.hitRate >= ref.hitRate + 0.03 && out.length < 3)
-      out.push("Trefferquote " + Math.round(v.hitRate * 100) + " %, besser als sonst (" + Math.round(ref.hitRate * 100) + " %).");
+      out.push("Trefferquote " + Math.round(v.hitRate * 100) + " %, besser als " + (isAll(ref) ? "der Schnitt aller Spieler" : "sonst") + " (" + Math.round(ref.hitRate * 100) + " %).");
     if (ref.spotted && v.spotted >= ref.spotted * 1.2 && v.spotted >= 1 && (tankType === "lightTank" || tankType === "mediumTank") && out.length < 3 &&
         !out.some(function (x) { return x.indexOf("Aufklärung") >= 0; }))
-      out.push((many ? v.spotted.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Gegner pro Runde" : Math.round(v.spotted) + " Gegner") + " aufgeklärt, mehr als sonst.");
+      out.push((many ? v.spotted.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Gegner pro Runde" : Math.round(v.spotted) + " Gegner") + " aufgeklärt, mehr als " + (isAll(ref) ? "der Schnitt aller Spieler (" + String(Math.round(ref.spotted * 10) / 10).replace(".", ",") + ")" : "sonst") + ".");
     if (!out.length) {
       // Nichts Herausragendes: den Bereich nennen, der am nächsten an deinem üblichen Wert lag, ehrlich mit Vergleich
+      var u = usual(ref);
       var cand = [
-        ["damage", "Schaden (" + n0(v.damage) + ", sonst " + n0(ref.damage) + ")"],
-        ["received", "eingesteckter Schaden (" + n0(v.damageReceived) + ", sonst " + n0(ref.damageReceived || 0) + ")"],
-        ["hitRate", v.hitRate === null ? null : "Treffer (" + Math.round(v.hitRate * 100) + " %, sonst " + Math.round((ref.hitRate || 0) * 100) + " %)"],
-        ["spotted", "Aufklärung (" + String(Math.round(v.spotted * 10) / 10).replace(".", ",") + ", sonst " + String(Math.round((ref.spotted || 0) * 10) / 10).replace(".", ",") + ")"]
+        ["damage", "Schaden (" + n0(v.damage) + ", " + u + " " + n0(ref.damage) + ")"],
+        ["received", "eingesteckter Schaden (" + n0(v.damageReceived) + ", " + u + " " + n0(ref.damageReceived || 0) + ")"],
+        ["hitRate", v.hitRate === null ? null : "Treffer (" + Math.round(v.hitRate * 100) + " %, " + u + " " + Math.round((ref.hitRate || 0) * 100) + " %)"],
+        ["spotted", "Aufklärung (" + String(Math.round(v.spotted * 10) / 10).replace(".", ",") + ", " + u + " " + String(Math.round((ref.spotted || 0) * 10) / 10).replace(".", ",") + ")"]
       ].filter(function (x) { return x[1] && p[x[0]] !== undefined; }).sort(function (x, y) { return p[y[0]] - p[x[0]]; })[0];
-      if (cand) out.push((p[cand[0]] >= 0.5 ? "Am besten lief: " : "Am nächsten an deinem üblichen Wert war: ") + cand[1] + ".");
+      if (cand) out.push((p[cand[0]] >= 0.5 ? "Am besten lief: " : isAll(ref) ? "Am nächsten am Schnitt aller Spieler war: " : "Am nächsten an deinem üblichen Wert war: ") + cand[1] + ".");
     }
     return out.slice(0, 3);
   }
 
+  /**
+   * Bewertet eine gespeicherte Standard-Runde neu, wenn es inzwischen den Durchschnitt aller Spieler
+   * auf diesem Panzer gibt, sie aber noch mit deinem eigenen Schnitt oder einem Richtwert bewertet war.
+   * Ändert den Record direkt; gibt true zurück, wenn neu bewertet wurde. Ranked bleibt unverändert.
+   */
+  function rerate(rec, vehicle) {
+    if (!rec || !rec.ref || rec.ref.ranked || rec.mode === "ranked" || rec.ref.source === "server" || !rec.tank_id || !rec.delta) return false;
+    var v = vehicle || {};
+    var cls = Classes.expectTank(rec.tank_id, v.tier || rec.ref.tier, v.type || rec.ref.type);
+    if (!cls || !cls.real) return false;
+    var ref = reference(null, v.hp, { tier: v.tier || rec.ref.tier, type: v.type || rec.ref.type }, rec.tank_id);
+    ref.battles = rec.ref.battles || 0;
+    var result = rate(rec.delta, ref, v.hp, v.type || ref.type);
+    if (!result) return false;
+    rec.ref = ref; rec.result = result;
+    return true;
+  }
+
   var api = {
+    rerate: rerate,
     improve: improve,
     wentWell: wentWell,
     STAT_FIELDS: STAT_FIELDS,

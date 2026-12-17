@@ -359,6 +359,12 @@
 
   // ---------- Darstellung ----------
   function render() {
+    // Liegt der Schnitt aller Spieler (BlitzStars) inzwischen vor, gilt er auch für schon erkannte Runden.
+    if (window.TankAvg && TankAvg.info && TankAvg.info()) {
+      var changed = false;
+      state.records.forEach(function (r) { if (Rating.rerate(r, state.vehicles[r.tank_id])) changed = true; });
+      if (changed) save();
+    }
     $("#playerName").textContent = state.player ? state.player.nickname + " · " + state.realm.toUpperCase() : "";
     $("#playerBox").hidden = !state.player;
     renderProfile();
@@ -552,17 +558,19 @@
       : r.ref.source === "career"
       ? "Maßstab: dein Schnitt aus " + fmt(r.ref.battles) + " Gefechten auf diesem Panzer (Ø " + fmt(r.ref.damage) + " Schaden)."
       : r.ref.source === "server"
-        ? "Maßstab: Schnitt aller Spieler auf diesem Panzer (" + fmt(r.ref.damage) + " Schaden, " + fmt(r.ref.spotted, 1) + " aufgeklärt), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte damit hast."
+        ? "Maßstab: Schnitt aller Spieler auf diesem Panzer (Ø " + fmt(r.ref.damage) + " verursacht, Ø " + fmt(r.ref.damageReceived) + " erhalten, " + fmt(r.ref.spotted, 1) + " aufgeklärt, Quelle BlitzStars)."
       : r.ref.source === "class"
         ? "Maßstab: Richtwert für " + Classes.label(r.ref.tier, r.ref.type) + " (" + fmt(r.ref.damage) + " Schaden, " + fmt(r.ref.spotted, 1) + " aufgeklärt), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte mit dem Panzer hast."
         : "Maßstab: HP des Panzers (" + fmt(r.ref.damage) + "), da du weniger als " + Rating.MIN_CAREER_BATTLES + " Gefechte damit hast.";
     if (r.ref.source === "career" && r.ref.damageReceived) refText = refText.replace(" Schaden).", " verursacht, Ø " + fmt(r.ref.damageReceived) + " erhalten).");
     // Vergleich mit allen Spielern auf diesem Panzer (BlitzStars), sonst Schätzwert für Stufe und Klasse
     var srv = !r.ref.ranked && window.TankAvg ? TankAvg.expect(r.tank_id) : null;
-    if (srv && r.ref.source === "career") {
-      var pp = TankAvg.percentile(r.tank_id, "dmg", r.ref.damage);
-      refText += " Alle Spieler auf diesem Panzer: Ø " + fmt(srv.damage) + " Schaden, " + pct(srv.winRate) + " Siege." +
-        (pp !== null ? " Mit deinem Schnitt bist du " + TankAvg.pctText(pp) + "." : "");
+    if (srv && r.ref.source === "server") {
+      // Wo du mit deinem Gesamtschnitt auf dem Panzer unter allen Spielern stehst (nur Einordnung, kein Maßstab)
+      var car = state.snapshot && state.snapshot[r.tank_id] && Rating.averages(state.snapshot[r.tank_id].all);
+      var pp = car && car.battles >= Rating.MIN_CAREER_BATTLES ? TankAvg.percentile(r.tank_id, "dmg", car.damage) : null;
+      refText += " Siegquote aller Spieler: " + pct(srv.winRate) + "." +
+        (pp !== null ? " Mit deinem Schaden auf diesem Panzer bist du " + TankAvg.pctText(pp) + "." : "");
     } else if (r.ref.source === "career" && r.ref.classDamage) refText += " Richtwert für " + Classes.label(r.ref.tier, r.ref.type) + ": " + fmt(r.ref.classDamage) + " Schaden.";
     c.appendChild(el("div", "ref muted", refText));
     return c;
