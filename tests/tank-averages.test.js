@@ -67,6 +67,35 @@ test("Rundenbewertung: unter 10 Gefechten Maßstab = Schnitt aller Spieler", () 
   assert.strictEqual(Rating.reference(null, 1600, v, 300).source, "class");
 });
 
+test("mit BlitzStars-Daten: Schnitt aller Spieler auch bei vielen eigenen Gefechten", () => {
+  TankAvg.setData(DATA);
+  const v = { tier: 8, type: "mediumTank", hp: 1600 };
+  const career = { battles: 200, damage_dealt: 400000, damage_received: 200000, spotted: 200, hits: 1600, shots: 2000, frags: 150, xp: 150000, wins: 110, survived_battles: 80 };
+  const ref = Rating.reference(career, 1600, v, 100);
+  assert.strictEqual(ref.source, "server");
+  assert.strictEqual(ref.damage, 1420);
+  assert.strictEqual(ref.battles, 200);
+  const delta = { battles: 1, wins: 1, losses: 0, damage_dealt: 2700, damage_received: 600, frags: 2, spotted: 1, hits: 10, shots: 11, survived_battles: 1, xp: 1200 };
+  const r = Rating.rate(delta, ref, 1600, "mediumTank");
+  assert.ok(r.feedback.some((t) => t.text === "Schaden 90 % über dem Schnitt aller Spieler auf diesem Panzer."));
+  assert.ok(!r.feedback.some((t) => /deinem Schnitt/.test(t.text)));
+  // ohne Daten für den Panzer: eigener Schnitt wie bisher
+  assert.strictEqual(Rating.reference(career, 1600, v, 300).source, "career");
+  // gespeicherte Runde mit eigenem Schnitt wird neu bewertet, Ranked nicht
+  TankAvg.setData(null);
+  const old = { mode: "standard", tank_id: 100, delta, ref: Rating.reference(career, 1600, v, 100) };
+  old.result = Rating.rate(delta, old.ref, 1600, "mediumTank");
+  assert.strictEqual(old.ref.source, "career");
+  TankAvg.setData(DATA);
+  assert.strictEqual(Rating.rerate(old, v), true);
+  assert.strictEqual(old.ref.source, "server");
+  assert.strictEqual(old.ref.battles, 200);
+  assert.strictEqual(Rating.rerate(old, v), false);
+  const rk = { mode: "ranked", tank_id: 100, delta, ref: { source: "career", ranked: true } };
+  assert.strictEqual(Rating.rerate(rk, v), false);
+  TankAvg.setData(null);
+});
+
 test("Profil: Richtwerte und Vergleich je Panzer", () => {
   TankAvg.setData(DATA);
   const vehicles = { 100: { name: "Testpanzer", tier: 8, type: "mediumTank", hp: 1600 }, 300: { name: "Ohne Daten", tier: 8, type: "mediumTank", hp: 1600 } };

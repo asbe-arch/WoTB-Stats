@@ -527,7 +527,7 @@
         var gap = 1 - x[1] / x[2];
         if (gap < 0.03) return;
         var score = gap * x[3] * c.battles;
-        if (!best || score > best.score) best = { type: c.type, tier: c.tier, battles: c.battles, area: x[0], label: AREA_LABEL[x[0]], value: x[1], bench: x[2], gap: gap, score: score };
+        if (!best || score > best.score) best = { type: c.type, tier: c.tier, battles: c.battles, area: x[0], label: AREA_LABEL[x[0]], value: x[1], bench: x[2], real: c.bench.real, gap: gap, score: score };
       });
     });
     return best;
@@ -548,7 +548,7 @@
         var lead = x[1] / x[2] - 1;
         if (lead < 0.03) return;
         var score = lead * x[3] * c.battles;
-        if (!best || score > best.score) best = { type: c.type, tier: c.tier, battles: c.battles, area: x[0], label: AREA_LABEL[x[0]], value: x[1], bench: x[2], lead: lead, score: score };
+        if (!best || score > best.score) best = { type: c.type, tier: c.tier, battles: c.battles, area: x[0], label: AREA_LABEL[x[0]], value: x[1], bench: x[2], real: c.bench.real, lead: lead, score: score };
       });
     });
     return best;
@@ -558,8 +558,11 @@
   function cellValues(w) {
     var val = w.area === "survival" ? Math.round(w.value * 100) + " % überlebt" : (w.area === "spotted" ? fmt2(w.value) + " aufgeklärt" : fmt0(w.value) + " Schaden");
     var ref = w.area === "survival" ? Math.round(w.bench * 100) + " %" : (w.area === "spotted" ? fmt2(w.bench) : fmt0(w.bench));
-    return val + ", Richtwert " + ref;
+    return val + ", " + refWord(w.real) + " " + ref;
   }
+
+  /** Echte Werte (BlitzStars) überwiegen → "Ø aller Spieler", sonst "Richtwert". */
+  function refWord(real) { return real > 0.5 ? "Ø aller Spieler" : "Richtwert"; }
 
   /**
    * Hinweise je Panzerklasse (ab 30 Gefechten): Tabelle je Stufe mit eigenem Richtwert, die größte
@@ -585,7 +588,7 @@
         head = role.job + " Deine größte Baustelle: " + w.label + " auf Stufe " + Classes.ROMAN[w.tier] + " (" + cellValues(w) + ").";
         st = Classes.steps(type, w.area, 3);
       } else {
-        head = role.job + " Auf keiner Stufe liegst du deutlich unter dem Richtwert. So holst du noch mehr raus:";
+        head = role.job + " Auf keiner Stufe liegst du deutlich unter " + (cs.some(function (c) { return c.bench.real > 0.5; }) ? "dem Schnitt aller Spieler" : "dem Richtwert") + ". So holst du noch mehr raus:";
         st = Classes.steps(type, "damage", 2).concat(Classes.steps(type, "winRate", 1));
       }
       tips.push({ type: type, battles: battles, bad: !!w, weak: w, strong: g, good: good, text: head, steps: st, tiers: cs });
@@ -679,6 +682,7 @@
   }
 
   var api = {
+    refWord: refWord,
     BENCH: BENCH, DAY: DAY, AREA: AREA, AREA_TIP: AREA_TIP, areaTip: areaTip,
     aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
     historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,

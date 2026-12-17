@@ -281,7 +281,7 @@
   function cellText(w) {
     var v = w.area === "survival" ? pct(w.value, 0) + " überlebt" : w.area === "spotted" ? fmt(w.value, 2) + " aufgeklärt" : fmt(w.value) + " Schaden";
     var r = w.area === "survival" ? pct(w.bench, 0) : w.area === "spotted" ? fmt(w.bench, 2) : fmt(w.bench);
-    return Classes.TYPE_PLURAL[w.type] + ", Stufe " + ROMAN[w.tier] + " (" + v + ", Richtwert " + r + ")";
+    return Classes.TYPE_PLURAL[w.type] + ", Stufe " + ROMAN[w.tier] + " (" + v + ", " + Profile.refWord(w.real) + " " + r + ")";
   }
 
   function stepsBox(list) {
@@ -303,7 +303,7 @@
       t += " Am meisten Schaden fehlt dir hier: " + cellText(w) + ".";
       steps = Classes.steps(w.type, "damage", 3);
     } else if (cs.length) {
-      t += " Auf allen Stufen und Typen liegst du beim Schaden über dem Richtwert.";
+      t += " Auf allen Stufen und Typen liegst du beim Schaden über " + (cs.some(function (c) { return c.bench.real > 0.5; }) ? "dem Schnitt aller Spieler." : "dem Richtwert.");
       var main = cs.slice().sort(function (x, y) { return y.battles - x.battles; })[0];
       steps = Classes.steps(main.type, "damage", 2);
     } else steps = Classes.steps(null, "damage", 2);
@@ -311,9 +311,9 @@
   }
 
   function winTexts(m, b, vi) {
-    var t = "Siegquote " + pct(m.winRate) + ", Richtwert " + pct(b.winRate) + ".";
+    var t = "Siegquote " + pct(m.winRate) + ", " + Profile.refWord(b.realShare) + " " + pct(b.winRate) + ".";
     var tiers = vi.tiers.slice().sort(function (x, y) { return y.winRate - x.winRate; });
-    var tip, good = m.winRate >= b.winRate ? "Du gewinnst " + pct(m.winRate) + " deiner Gefechte, mehr als ein typischer Spieler (" + pct(b.winRate, 0) + ")." : "";
+    var tip, good = m.winRate >= b.winRate ? "Du gewinnst " + pct(m.winRate) + " deiner Gefechte, mehr als " + (b.realShare > 0.5 ? "der Schnitt aller Spieler auf deinen Panzern" : "ein typischer Spieler") + " (" + pct(b.winRate, 0) + ")." : "";
     if (tiers.length && tiers[0].winRate > 0.5) good = (good ? good + " " : "") + "Auf Stufe " + ROMAN[tiers[0].tier] + " gewinnst du " + pct(tiers[0].winRate) + ".";
     if (tiers.length >= 2) {
       var top = tiers[0], low = tiers[tiers.length - 1];
@@ -606,7 +606,8 @@
           var spot = t.type === "lightTank" || t.type === "mediumTank";
           var tt = el("table", "gtable ttable");
           var hr = el("tr");
-          ["Stufe", "Gefechte", "Schaden", "Richtw.", "Ziel"].concat(spot ? ["Aufkl.", "Richtw."] : []).concat(["Überlebt", "Richtw."]).forEach(function (h) { hr.appendChild(el("th", null, h)); });
+          var rw = t.tiers.some(function (x) { return x.bench.real > 0.5; }) ? "Ø alle" : "Richtw.";
+          ["Stufe", "Gefechte", "Schaden", rw, "Ziel"].concat(spot ? ["Aufkl.", rw] : []).concat(["Überlebt", rw]).forEach(function (h) { hr.appendChild(el("th", null, h)); });
           var th = el("thead"); th.appendChild(hr); tt.appendChild(th);
           var tbody = el("tbody");
           t.tiers.forEach(function (x) {
@@ -988,7 +989,7 @@
 
     var wc = card("", "Siege");
     var kw = el("div", "kpis");
-    kw.appendChild(kpi("Siegquote gesamt", pct(m.winRate, 2), "Richtwert " + pct(b.winRate, 2), "c-" + cmp(m.winRate, b.winRate)));
+    kw.appendChild(kpi("Siegquote gesamt", pct(m.winRate, 2), Profile.refWord(b.realShare) + " " + pct(b.winRate, 2), "c-" + cmp(m.winRate, b.winRate)));
     if (hasRounds) {
       var last = rounds[rounds.length - 1];
       var w = Math.round(last.runningWin * nBattles);
