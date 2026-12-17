@@ -106,6 +106,8 @@ button.ghost { background: transparent; }
   padding: .8rem; align-content: start;
   scrollbar-width: thin; scrollbar-color: var(--line) transparent;
 }
+/* Runden dieser Session: 75 % höher als das normale Feld (Wunsch 2026-12-17) */
+#sessionList.chat-box { max-height: min(1260px, 131vh); }
 .chat-box::-webkit-scrollbar { width: 8px; }
 .chat-box::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 .battle { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.25rem; }
@@ -148,6 +150,7 @@ button.ghost { background: transparent; }
   .summary .grade { align-self: flex-start; }
   .summary .stats { grid-template-columns: repeat(3, 1fr); gap: .4rem; }
   .chat-box { max-height: 70vh; padding: .5rem; }
+  #sessionList.chat-box { max-height: 122vh; }
   .tank-img { width: 52px; }
 }
 
