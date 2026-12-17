@@ -111,8 +111,12 @@ test("Profil: Richtwerte und Vergleich je Panzer", () => {
   assert.ok(Math.abs(met.bench.winRate - (0.52 + 0.52) / 2) < 1e-9);
 
   const tc = Profile.tankCompare(tanks, vehicles, 10);
-  assert.strictEqual(tc.rows.length, 1);
+  assert.strictEqual(tc.rows.length, 2);
   assert.strictEqual(tc.missing, 1);
+  assert.strictEqual(tc.rated, 1);
+  assert.strictEqual(tc.rows[1].noData, true);
+  assert.strictEqual(tc.rows[1].avgDamage, null);
+  assert.strictEqual(tc.rows[1].dmgPct, null);
   assert.strictEqual(tc.rows[0].name, "Testpanzer");
   assert.strictEqual(tc.rows[0].avgDamage, 1420);
   assert.strictEqual(tc.rows[0].dmgPct, 55);
@@ -124,6 +128,46 @@ test("Profil: Richtwerte und Vergleich je Panzer", () => {
   assert.ok(Math.abs(cs[0].bench.damage - (1420 + est.damage) / 2) < 1e-6);
   assert.strictEqual(cs[0].bench.real, 0.5);
   TankAvg.setData(null);
+});
+
+test("Vergleich: jeder Panzer bekommt eine Zeile, auch ohne Wargaming-Eintrag oder mit wenigen Spielern", () => {
+  TankAvg.setData(DATA);
+  const vehicles = { 100: { name: "Testpanzer", tier: 8, type: "mediumTank" }, 200: { name: "Sammlerpanzer", tier: 8, type: "heavyTank", src: "blitzkit" } };
+  const tanks = [
+    { tank_id: 100, all: { battles: 100, wins: 55, damage_dealt: 145000 } },
+    { tank_id: 200, all: { battles: 50, wins: 30, damage_dealt: 60000 } },   // nur 40 Spieler bei BlitzStars
+    { tank_id: 999, all: { battles: 20, wins: 10, damage_dealt: 20000 } },   // nirgends bekannt
+    { tank_id: 100, all: { battles: 0 } }
+  ];
+  const tc = Profile.tankCompare(tanks.slice(0, 3), vehicles, 10);
+  assert.strictEqual(tc.rows.length, 3);
+  const few = tc.rows.find((r) => r.tank_id === 200);
+  assert.strictEqual(few.name, "Sammlerpanzer");
+  assert.strictEqual(few.few, true);
+  assert.strictEqual(few.avgDamage, 900);
+  assert.ok(few.dmgPct !== null);
+  const unk = tc.rows.find((r) => r.tank_id === 999);
+  assert.strictEqual(unk.name, "Panzer #999");
+  assert.strictEqual(unk.noData, true);
+  assert.strictEqual(tc.few, 1);
+  assert.strictEqual(tc.missing, 1);
+  assert.strictEqual(tc.rated, 1);
+  // Gesamtwert nur aus dem sicheren Panzer
+  assert.strictEqual(tc.dmgPct, tc.rows.find((r) => r.tank_id === 100).dmgPct);
+  // Bewertung bleibt bei mindestens 100 Spielern
+  assert.strictEqual(TankAvg.expect(200), null);
+  TankAvg.setData(null);
+});
+
+test("Import behält auch seltene Panzer", () => {
+  const mk = (id, n) => ({ tank_id: id, number_of_players: n, last_update: 1, all: { battles: 100, damage_received: 90000, xp: 60000 },
+    special: { winrate: 50, damagePerBattle: 1000, killsPerBattle: 0.8, spotsPerBattle: 1, hitRate: 80, survivalRate: 30 }, percentiles: {} });
+  const raw = [];
+  for (let i = 1; i <= 210; i++) raw.push(mk(i, 500));
+  raw.push(mk(5000, 3));
+  const d = TankAvg.fromBlitzStars(raw);
+  assert.ok(d.tanks[5000]);
+  assert.strictEqual(d.keep, 1);
 });
 
 test("Update-Skript: verkleinert die BlitzStars-Datei", () => {
@@ -142,7 +186,7 @@ test("Update-Skript: verkleinert die BlitzStars-Datei", () => {
   const out = path.join(dir, "out.json");
   execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "update-tank-averages.mjs"), out, "--input", path.join(dir, "in.json")], { stdio: "pipe" });
   const d = JSON.parse(fs.readFileSync(out, "utf8"));
-  assert.strictEqual(d.count, 249);
+  assert.strictEqual(d.count, 250); // seltene Panzer (10 Spieler) bleiben drin
   assert.strictEqual(d.source, "BlitzStars");
   const t = d.tanks["33"];
   assert.strictEqual(t.dmg, 1420.4);
@@ -150,11 +194,11 @@ test("Update-Skript: verkleinert die BlitzStars-Datei", () => {
   assert.strictEqual(t.rec, 1200);
   assert.deepStrictEqual(t.p.wr, WR);
   assert.strictEqual(t.p.hit, undefined);
-  assert.strictEqual(d.tanks["17"], undefined);
+  assert.strictEqual(d.tanks["17"].n, 10); // auch seltene Panzer werden übernommen
   // zu wenige Panzer: Fehler, Datei bleibt
   fs.writeFileSync(path.join(dir, "in.json"), JSON.stringify(raw.slice(0, 20)));
   assert.throws(() => execFileSync(process.execPath, [path.join(__dirname, "..", "scripts", "update-tank-averages.mjs"), out, "--input", path.join(dir, "in.json")], { stdio: "pipe" }));
-  assert.strictEqual(JSON.parse(fs.readFileSync(out, "utf8")).count, 249);
+  assert.strictEqual(JSON.parse(fs.readFileSync(out, "utf8")).count, 250);
 });
 
 test("Datei aus dem Browser: reines JSON und als Webseite gespeichert", () => {

@@ -325,29 +325,35 @@
 
   /**
    * Deine Panzer neben dem Durchschnitt aller Spieler auf genau diesem Panzer, mit Perzentil
-   * ("besser als X % der Spieler"). Nur Panzer mit mindestens minBattles Gefechten und echten Daten.
-   * overall: nach Gefechten gewichtete Perzentile über alle diese Panzer.
+   * ("besser als X % der Spieler"). Jeder gespielte Panzer bekommt eine Zeile, auch wenn Wargaming
+   * ihn nicht kennt (Name dann von BlitzKit oder "Panzer #ID") oder BlitzStars keine Werte hat (dann "–").
+   * Perzentile erst ab minBattles Gefechten. few: BlitzStars hat weniger als TankAvg.MIN_PLAYERS Spieler.
+   * overall: nach Gefechten gewichtete Perzentile über die Panzer mit sicheren Werten.
    */
   function tankCompare(tankStats, vehicles, minBattles) {
     var TA = TankAvg;
     minBattles = minBattles || 10;
     vehicles = vehicles || {};
-    var rows = [], sum = { b: 0, dmg: 0, wr: 0, nd: 0, nw: 0 }, missing = 0;
+    var rows = [], sum = { b: 0, dmg: 0, wr: 0, nd: 0, nw: 0 }, missing = 0, few = 0, rated = 0;
     if (!TA || !TA.info()) return null;
     (tankStats || []).forEach(function (t) {
       var a = t.all || {}, n = num(a.battles);
-      if (n < minBattles) return;
+      if (!n) return;
       var v = vehicles[t.tank_id] || {};
-      var e = TA.expect(t.tank_id, v.tier, v.type);
-      if (!e) { missing++; return; }
+      var e = TA.expect(t.tank_id, v.tier, v.type, 1);
       var dmg = num(a.damage_dealt) / n, wr = num(a.wins) / n;
+      var enough = n >= minBattles;
       var row = {
         tank_id: t.tank_id, name: v.name || ("Panzer #" + t.tank_id), tier: v.tier || null, type: v.type || null, battles: n,
-        damage: dmg, avgDamage: e.damage, dmgPct: TA.percentile(t.tank_id, "dmg", dmg),
-        winRate: wr, avgWinRate: e.winRate, wrPct: TA.percentile(t.tank_id, "wr", wr),
-        players: e.players
+        damage: dmg, avgDamage: e ? e.damage : null, dmgPct: e && enough ? TA.percentile(t.tank_id, "dmg", dmg, 1) : null,
+        winRate: wr, avgWinRate: e ? e.winRate : null, wrPct: e && enough ? TA.percentile(t.tank_id, "wr", wr, 1) : null,
+        players: e ? e.players : 0, few: !!e && e.players < TA.MIN_PLAYERS, noData: !e
       };
       rows.push(row);
+      if (!e) { missing++; return; }
+      if (row.few) { few++; return; }   // kleine Stichprobe: anzeigen, aber nicht in den Gesamtwert
+      if (!enough) return;
+      rated++;
       sum.b += n;
       if (row.dmgPct !== null) { sum.dmg += n * row.dmgPct; sum.nd += n; }
       if (row.wrPct !== null) { sum.wr += n * row.wrPct; sum.nw += n; }
@@ -356,6 +362,8 @@
     return {
       rows: rows,
       missing: missing,
+      few: few,
+      rated: rated,
       battles: sum.b,
       dmgPct: sum.nd ? sum.dmg / sum.nd : null,
       wrPct: sum.nw ? sum.wr / sum.nw : null,
