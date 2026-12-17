@@ -19,6 +19,7 @@
   var api = null;
   var pollTimer = null;
   var busy = false;
+  var lastSig = null; // Fingerabdruck der zuletzt gezeichneten Anzeige
   var running = null; // laufende Prüfung (Promise)
 
   function loadGlobal() {
@@ -259,7 +260,11 @@
         state.history = Profile.addHistory(state.history, Profile.historyEntry(state.player.overall, state.player.achievements, Date.now(), tanks, state.vehicles));
       }
       save();
-      render();
+      // Seite nur neu aufbauen, wenn sich etwas Sichtbares geändert hat (neues Gefecht, neue Session usw.).
+      // Sonst bleibt alles stehen, nur „Zuletzt geprüft“ wird aktualisiert.
+      var sig = viewSignature();
+      if (sig !== lastSig) render();
+      else showLastCheck();
       if (!hadSnapshot) status("Startpunkt gespeichert. Spiel jetzt ein paar Runden, die App erkennt sie automatisch.");
       else if (fresh.length) status(fresh.length === 1 ? "1 neue Runde erkannt." : fresh.length + " neue Einträge erkannt.");
       else status("Keine neuen Runden. Hinweis: Wargaming aktualisiert die Statistik oft erst einige Minuten nach dem Gefecht.");
@@ -374,7 +379,29 @@
     var older = state.records.filter(function (r) { return r.detectedAt < state.sessionStart; });
     $("#historyBox").hidden = !older.length;
     renderList($("#historyList"), older, "");
+    showLastCheck();
+    lastSig = viewSignature();
+  }
+
+  function showLastCheck() {
     $("#lastCheck").textContent = state.lastCheck ? "Zuletzt geprüft: " + timeStr(state.lastCheck) : "";
+  }
+
+  /** Kurzer Fingerabdruck aller Daten, die die Anzeige bestimmen. Gleich = nichts neu zu zeichnen. */
+  function viewSignature() {
+    var o = state.player && state.player.overall;
+    var rk = state.rating;
+    var h = state.history || [];
+    var last = h.length ? h[h.length - 1] : null;
+    return JSON.stringify([
+      state.player && state.player.account_id, state.realm, state.sessionStart, state.sessionFrom,
+      JSON.stringify(state.records),
+      o ? [o.battles, o.wins, o.damage_dealt, o.xp, o.frags, o.spotted] : null,
+      rk ? JSON.stringify(rk) : null,
+      Object.keys(state.vehicles).length,
+      state.player && state.player.achievements ? JSON.stringify(state.player.achievements).length : 0,
+      h.length, last ? last.d + JSON.stringify(last.s) : ""
+    ]);
   }
 
   /** Panzerliste aus dem gespeicherten Snapshot (für Profilwerte wie Lebenszeit und Rest-HP). */
