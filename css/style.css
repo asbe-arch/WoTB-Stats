@@ -418,3 +418,4 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 }
 .help[open] summary::after { transform: rotate(45deg); margin-top: -.25rem; }
 .help summary:hover::after { border-color: var(--accent); }
+.stable .tnote { display: block; font-size: 0.75rem; color: var(--muted, #8b9bb4); font-weight: 400; }

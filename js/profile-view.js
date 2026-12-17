@@ -710,12 +710,12 @@
       return c;
     }
     if (!tc.rows.length) {
-      c.appendChild(el("p", "muted", "Für den Vergleich braucht es mindestens 10 Gefechte auf einem Panzer, für den es Durchschnittswerte gibt."));
+      c.appendChild(el("p", "muted", "Noch keine Gefechte vorhanden."));
       return c;
     }
     var info = tc.info || {};
     var sumTxt = "Auf jedem Panzer vergleicht die App dich mit allen Spielern, die genau diesen Panzer fahren.";
-    if (tc.dmgPct !== null) sumTxt += " Über deine " + fmt(tc.rows.length) + " Panzer gesehen (nach Gefechten gewichtet) bist du beim Schaden " + TankAvg.pctText(tc.dmgPct) +
+    if (tc.dmgPct !== null) sumTxt += " Über deine " + fmt(tc.rated) + " Panzer mit sicheren Werten gesehen (nach Gefechten gewichtet) bist du beim Schaden " + TankAvg.pctText(tc.dmgPct) +
       (tc.wrPct !== null ? " und bei den Siegen " + TankAvg.pctText(tc.wrPct) : "") + ".";
     c.appendChild(el("p", null, sumTxt));
 
@@ -729,13 +729,17 @@
     tc.rows.forEach(function (r, i) {
       var tr = el("tr", i >= LIMIT ? "more" : "");
       if (i >= LIMIT) tr.hidden = !ui.allTanks;
-      tr.appendChild(el("td", null, (r.tier ? ROMAN[r.tier] + " · " : "") + r.name));
+      var nameTd = el("td", null, (r.tier ? ROMAN[r.tier] + " · " : "") + r.name);
+      if (r.noData) nameTd.appendChild(el("span", "tnote", "keine Werte bei BlitzStars"));
+      else if (r.few) nameTd.appendChild(el("span", "tnote", "nur " + fmt(r.players) + " Spieler"));
+      tr.appendChild(nameTd);
       tr.appendChild(el("td", null, fmt(r.battles)));
-      tr.appendChild(el("td", "c-" + pctCls(r.dmgPct), fmt(r.damage)));
-      tr.appendChild(el("td", "muted", fmt(r.avgDamage)));
+      var plain = r.noData || r.dmgPct === null;
+      tr.appendChild(el("td", plain ? null : "c-" + pctCls(r.dmgPct), fmt(r.damage)));
+      tr.appendChild(el("td", "muted", r.avgDamage === null ? "–" : fmt(r.avgDamage)));
       tr.appendChild(pctCell(r.dmgPct));
-      tr.appendChild(el("td", "c-" + pctCls(r.wrPct), pct(r.winRate, 1)));
-      tr.appendChild(el("td", "muted", pct(r.avgWinRate, 1)));
+      tr.appendChild(el("td", r.noData || r.wrPct === null ? null : "c-" + pctCls(r.wrPct), pct(r.winRate, 1)));
+      tr.appendChild(el("td", "muted", r.avgWinRate === null ? "–" : pct(r.avgWinRate, 1)));
       tr.appendChild(pctCell(r.wrPct));
       tb.appendChild(tr);
     });
@@ -756,14 +760,17 @@
     }
     var when = info.updated ? new Date(info.updated).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : null;
     var note = el("p", "muted small pnote");
-    note.appendChild(document.createTextNode("Panzer mit mindestens 10 Gefechten, sortiert nach Gefechten. „Besser als“: so viel Prozent der Spieler auf diesem Panzer hast du hinter dir. " +
+    note.appendChild(document.createTextNode("Alle deine Panzer, sortiert nach Gefechten. „Besser als“: so viel Prozent der Spieler auf diesem Panzer hast du hinter dir, ab 10 Gefechten. " +
+      "Panzer, die Wargaming nicht kennt, sind trotzdem dabei (Name von BlitzKit). " +
       "Quelle: "));
     var a = el("a", null, "BlitzStars");
     a.href = info.url || "https://www.blitzstars.com/"; a.target = "_blank"; a.rel = "noopener";
     note.appendChild(a);
     note.appendChild(document.createTextNode(", Durchschnitt von bis zu 10.000 Spielern je Panzer, alle Server zusammen" + (when ? ", Stand " + when : "") + "." +
       (info.local ? " Diese Werte hast du selbst in diesem Browser geladen." : "") +
-      (tc.missing ? " " + tc.missing + " deiner Panzer fehlen dort, für sie gelten weiter die Schätzwerte." : "")));
+      (tc.few ? " „Nur … Spieler“: Diesen Panzer fahren bei BlitzStars weniger als " + TankAvg.MIN_PLAYERS + " Spieler. Der Schnitt ist dann nur grob und zählt nicht in deinen Gesamtwert oben." : "") +
+      (tc.missing ? " Für " + tc.missing + " deiner Panzer hat BlitzStars keine Werte („–“)." +
+        (info.keep > 1 ? " Lade die Datei unten bei „Werte aktualisieren“ einmal neu: Dein gespeicherter Stand lässt seltene Panzer weg." : "") : "")));
     c.appendChild(note);
     // Aktualisieren: zugeklappt, damit die Karte übersichtlich bleibt
     var det = el("details", "tupdate-wrap");

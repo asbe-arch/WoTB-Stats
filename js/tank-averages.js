@@ -12,13 +12,13 @@
   var FILE = "data/tank-averages.json";
   var LOCAL_KEY = "wotb-stats:tank-averages";
   var MIN_PLAYERS = 100;     // darunter ist der Schnitt zu unsicher
-  var KEEP_PLAYERS = 50;     // so viele braucht ein Panzer, um überhaupt gespeichert zu werden
+  var KEEP_PLAYERS = 1;      // jeder Panzer aus der Datei wird gespeichert, damit der Vergleich alle zeigen kann
   var MIN_TANKS = 200;       // weniger Panzer heißt: falsche oder kaputte Datei
   var data = null;
   var loading = null;
 
   function setData(d) { data = d && d.tanks ? d : null; }
-  function info() { return data ? { source: data.source, url: data.url, updated: data.updated, fetched: data.fetched, count: data.count, local: !!data.local } : null; }
+  function info() { return data ? { source: data.source, url: data.url, updated: data.updated, fetched: data.fetched, count: data.count, local: !!data.local, keep: data.keep || 50 } : null; }
 
   // ---------- BlitzStars-Datei verkleinern ----------
 
@@ -83,24 +83,28 @@
       fetched: new Date().toISOString(),
       updated: newest ? new Date(newest).toISOString() : null,
       count: count,
+      keep: KEEP_PLAYERS,   // ab so vielen Spielern gespeichert (ältere Stände: 50, ohne Feld)
       tanks: tanks
     };
   }
 
   // ---------- Abfragen ----------
 
-  /** Rohdaten eines Panzers oder null. */
-  function raw(id) {
+  /**
+   * Rohdaten eines Panzers oder null. min: so viele Spieler muss die Stichprobe haben
+   * (Standard MIN_PLAYERS; für die reine Anzeige im Vergleich reicht 1).
+   */
+  function raw(id, min) {
     var t = data && id ? data.tanks[id] : null;
-    return t && t.n >= MIN_PLAYERS ? t : null;
+    return t && t.n >= (min || MIN_PLAYERS) ? t : null;
   }
 
   /**
    * Werte eines durchschnittlichen Spielers auf diesem Panzer, im selben Format wie Classes.expect().
    * Null, wenn es keine echten Daten gibt.
    */
-  function expect(id, tier, type) {
-    var t = raw(id);
+  function expect(id, tier, type, min) {
+    var t = raw(id, min);
     if (!t) return null;
     var rec = t.rec || t.dmg;
     return {
@@ -125,8 +129,8 @@
    * key: dmg, wr, frags, spot, hit, surv. Wert in derselben Einheit (Siegquote 0–1).
    * Liefert 0–100 (linear zwischen den Dezilen; unter 10 % und über 90 % grob geschätzt) oder null.
    */
-  function percentile(id, key, value) {
-    var t = raw(id);
+  function percentile(id, key, value, min) {
+    var t = raw(id, min);
     var p = t && t.p && t.p[key];
     if (!p || typeof value !== "number" || !isFinite(value)) return null;
     if (value <= p[0]) {
