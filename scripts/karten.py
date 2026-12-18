@@ -122,17 +122,23 @@ def build(name, m, terrain, bases_top, bases_bottom, cap_xy, plans):
 # ---------------------------------------------------------------- Himmelsdorf (Screenshot 950 px)
 def himmelsdorf():
     m = Map((65, 765, 70, 888))
-    t = ""
-    # Ring-Straße um die Stadt
-    t += m.line([(240, 170), (330, 150), (620, 150), (720, 200), (740, 330), (730, 600), (720, 760), (620, 860), (330, 860), (240, 800), (235, 500), (240, 170)], COL["road"], 22)
-    t += m.line([(330, 330), (640, 330), (640, 640), (330, 640), (330, 330)], COL["road"], 16, op=.7)
-    # Bahnhof links: Gleise + Bahnsteig
+    th = THEMES["schnee"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
+    # Ring-Straße und Straßen um den Platz
+    t += g_road(m, [(240, 170), (330, 150), (620, 150), (720, 200), (740, 330), (730, 600), (720, 760), (620, 860), (330, 860), (240, 800), (235, 500), (240, 170)], th, 24)
+    t += g_road(m, [(330, 330), (640, 330), (640, 640), (330, 640), (330, 330)], th, 18)
+    # Platz (offen, heller Schnee) mit Denkmal
+    a, b = m.p(345, 395); c, d = m.p(645, 640)
+    t += f'<rect x="{a:.0f}" y="{b:.0f}" width="{c-a:.0f}" height="{d-b:.0f}" rx="20" fill="#3b4558" opacity=".8"/>'
+    t += g_hill(m, 510, 490, 26, 26, th, 2)
+    # Bahnhof: Gleise, Bahnsteig, Waggons
     for x in (112, 128, 145, 222, 236):
-        t += m.line([(x, 60), (x, 900)], COL["rail"], 3, op=.6)
-    t += m.rect(160, 215, 212, 690, "house")
+        t += m.line([(x, 60), (x, 900)], "#7d8698", 3, op=.8)
+        t += m.line([(x, 60), (x, 900)], "#4a5262", 9, dash="2 10", op=.6)
+    t += g_block(m, 160, 215, 212, 690, roof="#5c6474", ridge="#434a58", flat=True)
     t += text(*m.p(186, 455), "Bahnhof", 30, COL["text"]).replace('text-anchor="middle"', 'text-anchor="middle" transform="rotate(-90 %.0f %.0f)"' % m.p(186, 455))
     for y in (120, 300, 520, 760, 840):
-        t += m.rect(122, y, 150, y + 50, "house")
+        t += g_block(m, 122, y, 150, y + 50, roof="#6b4a3e", ridge="#4a3229")
     # Häuserblöcke
     blocks = [(290, 60, 410, 128), (460, 60, 650, 128), (640, 128, 760, 210),
               (330, 185, 410, 285), (430, 190, 500, 300), (530, 200, 595, 330), (615, 205, 680, 315), (695, 230, 740, 310),
@@ -142,10 +148,12 @@ def himmelsdorf():
               (390, 588, 480, 616), (520, 588, 600, 612),
               (310, 668, 400, 772), (420, 660, 500, 772), (530, 648, 620, 742), (605, 700, 692, 800),
               (240, 800, 400, 900), (630, 790, 722, 880), (700, 620, 765, 700), (440, 820, 520, 900)]
+    rnd = random.Random(5)
     for bl in blocks:
-        t += m.rect(*bl)
-    t += m.ellipse(510, 490, 22, 22, "hill")
-    t += text(*m.p(430, 450), "Platz", 30)
+        t += g_block(m, *bl, roof=rnd.choice(["#7a5446", "#6e4c40", "#5f6676"]), ridge="#43302a")
+    # Bäume und Büsche zwischen den Blöcken
+    t += g_bushes(m, [(300, 300), (290, 650), (560, 360), (420, 640), (690, 520), (520, 640), (250, 760), (700, 340), (360, 560), (610, 560)], th, 9)
+    t += text(*m.p(430, 450), "Platz", 30, COL["text"])
     plans = {
         "unten": [
             ("S", (722, 610), [(490, 770), (580, 790), (712, 712)]),
@@ -168,66 +176,12 @@ def himmelsdorf():
 
 
 # ---------------------------------------------------------------- Mine (Screenshot 996 px)
-def mine():
-    m = Map((120, 890, 80, 900))
-    t = ""
-    # Wasser und Inseln im Westen
-    t += m.poly([(0, 0), (120, 0), (150, 260), (240, 290), (330, 330), (300, 420), (270, 560), (330, 620), (300, 700), (330, 800), (340, 1000), (0, 1000)], "water")
-    t += m.poly([(40, 300), (215, 300), (220, 470), (200, 640), (90, 640), (40, 470)], "hill")
-    t += m.poly([(110, 690), (260, 680), (280, 800), (250, 1000), (110, 1000)], "hill")
-    # Wald / Steilhänge im Osten
-    t += m.poly([(560, 0), (1000, 0), (1000, 420), (880, 400), (840, 260), (700, 120), (600, 90)], "forest")
-    t += m.poly([(1000, 470), (840, 470), (760, 560), (740, 680), (780, 800), (800, 1000), (1000, 1000)], "forest")
-    t += m.poly([(400, 900), (720, 880), (760, 1000), (380, 1000)], "forest")
-    # Felsrücken am Ufer und im Nordwesten
-    t += m.poly([(300, 330), (380, 320), (420, 420), (400, 560), (380, 650), (320, 640), (330, 560), (320, 420)], "hill")
-    t += m.poly([(150, 40), (300, 30), (460, 70), (440, 160), (330, 170), (210, 130)], "hill")
-    t += m.poly([(350, 760), (440, 760), (460, 880), (360, 900)], "hill")
-    # Hügel in der Mitte mit Felsring
-    t += m.ellipse(545, 470, 125, 135, "hill")
-    t += m.ellipse(545, 470, 80, 85, "hill")
-    t += m.ellipse(540, 475, 30, 30, "hill")
-    t += text(*m.p(545, 470), "Hügel", 34, COL["text"])
-    # Straßen
-    t += m.line([(160, 170), (330, 200), (480, 220), (620, 300), (780, 385), (900, 380)], COL["road"], 18)
-    t += m.line([(550, 0), (490, 230), (420, 420), (425, 640), (520, 800), (560, 900)], COL["road"], 18)
-    t += m.line([(780, 385), (700, 520), (620, 630), (460, 650)], COL["road"], 16)
-    t += m.line([(620, 610), (700, 760), (770, 880)], COL["road"], 14)
-    # Dorf (Häuser entlang der Straßen)
-    houses = [(470, 105), (520, 145), (480, 160), (510, 195), (560, 215), (455, 240), (500, 250), (590, 280), (640, 295),
-              (660, 325), (630, 370), (690, 345), (690, 380), (720, 355), (725, 400), (770, 330), (830, 400), (755, 450),
-              (690, 475), (680, 555), (700, 600), (650, 635)]
-    for x, y in houses:
-        t += m.rect(x - 13, y - 11, x + 13, y + 11)
-    t += text(*m.p(700, 300), "Dorf", 32, COL["text"])
-    plans = {
-        "unten": [
-            ("S", (700, 520), [(680, 735), (690, 620)]),
-            ("S", (650, 590), None),
-            ("M", (560, 590), [(570, 820), (520, 700)]),
-            ("M", (470, 560), None),
-            ("J", (470, 720), None),
-            ("J", (640, 700), None),
-            ("L", (520, 520), [(560, 820), (480, 640)]),
-        ],
-        "oben": [
-            ("S", (660, 330), [(580, 180), (610, 270)]),
-            ("S", (720, 390), None),
-            ("M", (520, 380), [(570, 180), (500, 290)]),
-            ("M", (600, 400), None),
-            ("J", (400, 250), None),
-            ("J", (360, 330), None),
-            ("L", (560, 430), [(320, 220), (470, 330)]),
-        ],
-    }
-    build("mine", m, t, [(305, 220), (580, 170)], [(568, 838), (678, 730)], (785, 390), plans)
-
-
 # ---------------------------------------------------------------- Wüstensand / Desert Sands (Screenshot 980 px)
 def wuestensand():
     m = Map((70, 918, 72, 900))
-    t = ""
-    # Dünen im Westen (Kämme als Linien mit Schatten)
+    th = THEMES["wueste"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
+    # Dünen im Westen: Kamm mit Sonnen- und Schattenseite
     ridges = [[(170, 190), (230, 170), (300, 175), (380, 200), (450, 170)],
               [(240, 270), (330, 250), (420, 285), (520, 250)],
               [(200, 345), (300, 330), (420, 335), (500, 300)],
@@ -239,16 +193,20 @@ def wuestensand():
               [(380, 775), (460, 760), (525, 800)],
               [(150, 650), (200, 700), (190, 780)]]
     for r in ridges:
-        t += m.line([(x + 6, y + 14) for x, y in r], "#141d33", 30, op=.9)
-        t += m.line(r, COL["ridge"], 12)
+        t += m.line([(x + 4, y + 22) for x, y in r], "#2a2219", 46, op=.8)
+        t += m.line([(x - 2, y - 10) for x, y in r], "#5d4d37", 30, op=.9)
+        t += m.line(r, "#8a7553", 5)
+    t += f'<g transform="translate({m.p(245, 450)[0]:.0f},{m.p(245, 450)[1]:.0f})"><path d="M-14,22 L0,-26 L14,22 M-9,4 H9 M-5,-10 H5" stroke="#b9a37c" stroke-width="4" fill="none"/></g>'
     t += text(*m.p(300, 470), "Dünen", 34, COL["text"])
-    # Bahnlinie mit Zug in der Mitte
-    t += m.line([(565, 0), (565, 1000)], COL["rail"], 4)
-    t += m.rect(558, 165, 572, 800, "house")
-    t += m.rect(540, 265, 560, 290)
-    t += m.rect(540, 620, 560, 640)
+    # Bahnlinie mit Zug
+    t += m.line([(565, 0), (565, 1000)], "#8a7f6c", 4)
+    t += m.line([(565, 0), (565, 1000)], "#5a5040", 14, dash="2 10", op=.7)
+    for y in range(165, 800, 52):
+        t += g_block(m, 558, y, 572, y + 46, roof="#6f5d48", ridge="#4b3e2f", flat=True)
+    t += g_block(m, 540, 265, 560, 290, roof="#8a7457", ridge="#5d4c38", flat=True)
+    t += g_block(m, 540, 620, 560, 640, roof="#8a7457", ridge="#5d4c38", flat=True)
     t += text(*m.p(600, 110), "Zug", 28, COL["text"])
-    # Stadt im Osten
+    # Stadt im Osten: Flachdächer
     houses = [(640, 110, 660, 135), (600, 150, 625, 175), (645, 180, 665, 220), (710, 190, 725, 245), (790, 145, 830, 190),
               (755, 240, 805, 260), (840, 265, 865, 290), (690, 285, 750, 300), (795, 300, 810, 360), (640, 330, 660, 380),
               (650, 350, 700, 365), (730, 355, 805, 365), (860, 355, 895, 380), (900, 290, 940, 305), (760, 425, 785, 450),
@@ -258,11 +216,11 @@ def wuestensand():
               (645, 680, 660, 720), (600, 735, 620, 755), (655, 765, 670, 800), (810, 785, 830, 805), (610, 835, 635, 870),
               (845, 865, 870, 885)]
     for h in houses:
-        t += m.rect(*h)
-    # Halbrunde Mauer am Platz
+        t += g_block(m, *h, roof="#b49c76", ridge="#7c6748", flat=True)
     for y in range(392, 496, 16):
         dx = int(((y - 444) / 52) ** 2 * 26)
-        t += m.rect(795 + dx, y, 812 + dx, y + 14)
+        t += g_block(m, 795 + dx, y, 812 + dx, y + 14, roof="#c2aa82", ridge="#7c6748", flat=True)
+    t += g_bushes(m, [(630, 420), (700, 470), (860, 600), (620, 560), (240, 210), (330, 640), (470, 520), (200, 580)], th, 4)
     t += text(*m.p(760, 230), "Stadt", 32, COL["text"])
     plans = {
         "unten": [
@@ -285,6 +243,188 @@ def wuestensand():
         ],
     }
     build("wuestensand", m, t, [(245, 165), (717, 165)], [(282, 755), (717, 786)], (706, 460), plans)
+
+
+# ---------------------------------------------------------------- Gelände-Stil (Höhenlinien, Wald, Büsche, Wasser)
+import random
+
+def _inside(pt, poly):
+    x, y = pt
+    c = False
+    for i in range(len(poly)):
+        x1, y1 = poly[i]
+        x2, y2 = poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+THEMES = {
+    "gras": {"ground": "#1c2a25", "ground2": "#213229", "hill": ["#26392f", "#2e4436", "#37503e", "#425c47"], "line": "#56705d",
+             "tree": "#1f4a33", "tree_s": "#2f6a4a", "bush": "#2f6b48", "sand": "#4a4636", "road": "#4b4637", "rock": "#5a6470"},
+    "schnee": {"ground": "#2a3343", "ground2": "#313b4d", "hill": ["#323d50", "#3a465b", "#435066", "#4d5a71"], "line": "#6b7892",
+               "tree": "#1f3a35", "tree_s": "#2d5249", "bush": "#2f5a4c", "sand": "#3a4252", "road": "#4a4340", "rock": "#6a7486"},
+    "wueste": {"ground": "#3a3226", "ground2": "#43392b", "hill": ["#463b2c", "#504331", "#5a4b37", "#65543e"], "line": "#7d6a4e",
+               "tree": "#3d4a2c", "tree_s": "#55663a", "bush": "#5a6a3a", "sand": "#4a4030", "road": "#55493a", "rock": "#6f6555"},
+}
+
+
+def gel_defs(th):
+    return (f'<defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b4a6e"/><stop offset="1" stop-color="#123352"/></linearGradient>'
+            f'<pattern id="feld" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="14" height="14" fill="#2c3b2a"/><line x1="0" y1="0" x2="0" y2="14" stroke="#3d5238" stroke-width="5"/></pattern>'
+            f'<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="5" dy="7" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs>')
+
+
+def g_hill(m, cx, cy, rx, ry, th, levels=4, label=None):
+    out = ""
+    for i in range(levels):
+        k = 1 - i / levels
+        a, b = m.p(cx, cy)
+        sx, sy = S / (m.x1 - m.x0), S / (m.y1 - m.y0)
+        out += (f'<ellipse cx="{a:.0f}" cy="{b:.0f}" rx="{rx*k*sx:.0f}" ry="{ry*k*sy:.0f}" fill="{th["hill"][min(i, 3)]}" '
+                f'stroke="{th["line"]}" stroke-width="2" stroke-opacity=".7"/>')
+    return out
+
+
+def g_poly_hill(m, pts, th, steps=3):
+    """Hügel aus einem Umriss: nach innen geschrumpfte Kopien als Höhenlinien."""
+    cx = sum(x for x, _ in pts) / len(pts)
+    cy = sum(y for _, y in pts) / len(pts)
+    out = ""
+    for i in range(steps):
+        k = 1 - i * 0.28
+        q = [(cx + (x - cx) * k, cy + (y - cy) * k) for x, y in pts]
+        out += f'<polygon points="{m.pts(q)}" fill="{th["hill"][min(i, 3)]}" stroke="{th["line"]}" stroke-width="2" stroke-opacity=".7" stroke-linejoin="round"/>'
+    return out
+
+
+def g_rocks(m, pts, th, n, seed):
+    rnd = random.Random(seed)
+    xs = [x for x, _ in pts]; ys = [y for _, y in pts]
+    out, tries = "", 0
+    while n and tries < 4000:
+        tries += 1
+        p = (rnd.uniform(min(xs), max(xs)), rnd.uniform(min(ys), max(ys)))
+        if not _inside(p, pts):
+            continue
+        a, b = m.p(*p)
+        r = rnd.uniform(6, 13)
+        out += f'<ellipse cx="{a:.0f}" cy="{b:.0f}" rx="{r:.0f}" ry="{r*.7:.0f}" fill="{th["rock"]}" opacity=".8"/>'
+        n -= 1
+    return out
+
+
+def g_forest(m, pts, th, seed, density=1.0):
+    out = f'<polygon points="{m.pts(pts)}" fill="{th["tree"]}" stroke="none"/>'
+    rnd = random.Random(seed)
+    xs = [x for x, _ in pts]; ys = [y for _, y in pts]
+    area = (max(xs) - min(xs)) * (max(ys) - min(ys))
+    n = int(area / 900 * density)
+    for _ in range(n):
+        p = (rnd.uniform(min(xs), max(xs)), rnd.uniform(min(ys), max(ys)))
+        if not _inside(p, pts):
+            continue
+        a, b = m.p(*p)
+        r = rnd.uniform(9, 15)
+        out += f'<circle cx="{a:.0f}" cy="{b:.0f}" r="{r:.0f}" fill="{th["tree_s"]}" stroke="#163826" stroke-width="2"/>'
+    return out
+
+
+def g_bushes(m, spots, th, seed):
+    rnd = random.Random(seed)
+    out = ""
+    for x, y in spots:
+        a, b = m.p(x, y)
+        for _ in range(4):
+            out += (f'<circle cx="{a + rnd.uniform(-12, 12):.0f}" cy="{b + rnd.uniform(-9, 9):.0f}" r="{rnd.uniform(7, 11):.0f}" '
+                    f'fill="{th["bush"]}" stroke="#1d4a31" stroke-width="2"/>')
+    return out
+
+
+def g_water(m, pts, th):
+    return (f'<polygon points="{m.pts(pts)}" fill="{th["sand"]}" stroke="{th["sand"]}" stroke-width="26" stroke-linejoin="round"/>'
+            f'<polygon points="{m.pts(pts)}" fill="url(#wg)" stroke="#2f6d99" stroke-width="3" stroke-linejoin="round"/>')
+
+
+def g_road(m, pts, th, w=16):
+    return (m.line(pts, "#14201b", w + 6, op=.6) + m.line(pts, th["road"], w))
+
+
+def g_house(m, x, y, w=26, h=22, rot=0):
+    a, b = m.p(x, y)
+    return (f'<g transform="translate({a:.0f},{b:.0f}) rotate({rot})" filter="url(#sh)">'
+            f'<rect x="{-w/2*1.3:.0f}" y="{-h/2*1.3:.0f}" width="{w*1.3:.0f}" height="{h*1.3:.0f}" rx="3" fill="#8a5a43"/>'
+            f'<line x1="{-w/2*1.3+3:.0f}" y1="0" x2="{w/2*1.3-3:.0f}" y2="0" stroke="#5e3a2b" stroke-width="3"/></g>')
+
+
+def g_block(m, x0, y0, x1, y1, roof="#7d5a4c", ridge="#5a3e33", flat=False):
+    """Häuserblock von oben: Dach mit First (oder Flachdach) und Schatten."""
+    a, b = m.p(x0, y0); c, d = m.p(x1, y1)
+    w, h = c - a, d - b
+    out = f'<g filter="url(#sh)"><rect x="{a:.0f}" y="{b:.0f}" width="{w:.0f}" height="{h:.0f}" rx="3" fill="{roof}" stroke="{ridge}" stroke-width="2"/>'
+    if flat:
+        out += f'<rect x="{a+5:.0f}" y="{b+5:.0f}" width="{max(w-10,2):.0f}" height="{max(h-10,2):.0f}" rx="2" fill="none" stroke="{ridge}" stroke-width="2" opacity=".6"/>'
+    elif w >= h:
+        out += f'<line x1="{a+4:.0f}" y1="{b+h/2:.0f}" x2="{c-4:.0f}" y2="{b+h/2:.0f}" stroke="{ridge}" stroke-width="3"/>'
+    else:
+        out += f'<line x1="{a+w/2:.0f}" y1="{b+4:.0f}" x2="{a+w/2:.0f}" y2="{d-4:.0f}" stroke="{ridge}" stroke-width="3"/>'
+    return out + '</g>'
+
+
+def mine():
+    m = Map((120, 890, 80, 900))
+    th = THEMES["gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
+    # Wasser, Strände, Inseln
+    t += g_water(m, [(0, 0), (120, 0), (150, 260), (240, 290), (330, 330), (300, 420), (270, 560), (330, 620), (300, 700), (330, 800), (340, 1000), (0, 1000)], th)
+    t += g_poly_hill(m, [(40, 300), (215, 300), (220, 470), (200, 640), (90, 640), (40, 470)], th, 2)
+    t += g_poly_hill(m, [(110, 690), (260, 680), (280, 800), (250, 1000), (110, 1000)], th, 2)
+    # Wald / Steilhänge im Osten und Süden
+    t += g_forest(m, [(560, 0), (1000, 0), (1000, 420), (880, 400), (840, 260), (700, 120), (600, 90)], th, 1)
+    t += g_forest(m, [(1000, 470), (840, 470), (760, 560), (740, 680), (780, 800), (800, 1000), (1000, 1000)], th, 2)
+    t += g_forest(m, [(400, 900), (720, 880), (760, 1000), (380, 1000)], th, 3)
+    # Felsrücken
+    ufer = [(300, 330), (380, 320), (420, 420), (400, 560), (380, 650), (320, 640), (330, 560), (320, 420)]
+    nw = [(150, 40), (300, 30), (460, 70), (440, 160), (330, 170), (210, 130)]
+    sued = [(350, 760), (440, 760), (460, 880), (360, 900)]
+    for i, poly in enumerate((ufer, nw, sued)):
+        t += g_poly_hill(m, poly, th, 3) + g_rocks(m, poly, th, 14, 10 + i)
+    # Felder beim Dorf
+    for x0, y0, x1, y1 in [(600, 470, 660, 540), (640, 430, 700, 470), (520, 300, 580, 340), (420, 280, 470, 320)]:
+        a, b = m.p(x0, y0); c, d = m.p(x1, y1)
+        t += f'<rect x="{a:.0f}" y="{b:.0f}" width="{c-a:.0f}" height="{d-b:.0f}" fill="url(#feld)" opacity=".9"/>'
+    # Hügel in der Mitte (Höhenstufen) mit Felsring
+    t += g_hill(m, 545, 470, 135, 145, th, 4)
+    ring = [(545 + 92 * __import__("math").cos(a / 10), 470 + 98 * __import__("math").sin(a / 10)) for a in range(0, 63, 5)]
+    for x, y in ring:
+        a, b = m.p(x, y)
+        t += f'<ellipse cx="{a:.0f}" cy="{b:.0f}" rx="15" ry="11" fill="{th["rock"]}" opacity=".85"/>'
+    # Straßen
+    t += g_road(m, [(160, 170), (330, 200), (480, 220), (620, 300), (780, 385), (900, 380)], th)
+    t += g_road(m, [(550, 0), (490, 230), (420, 420), (425, 640), (520, 800), (560, 900)], th)
+    t += g_road(m, [(780, 385), (700, 520), (620, 630), (460, 650)], th, 14)
+    t += g_road(m, [(620, 610), (700, 760), (770, 880)], th, 12)
+    # Büsche
+    t += g_bushes(m, [(455, 330), (610, 360), (450, 610), (640, 580), (380, 300), (520, 640), (470, 700), (640, 700), (360, 250),
+                      (300, 260), (700, 430), (600, 760), (420, 520), (660, 470)], th, 7)
+    # Dorf
+    houses = [(470, 105), (520, 145), (480, 160), (510, 195), (560, 215), (455, 240), (500, 250), (590, 280), (640, 295),
+              (660, 325), (630, 370), (690, 345), (690, 380), (720, 355), (725, 400), (770, 330), (830, 400), (755, 450),
+              (690, 475), (680, 555), (700, 600), (650, 635)]
+    rnd = random.Random(3)
+    for x, y in houses:
+        t += g_house(m, x, y, rot=rnd.choice([0, 20, -25, 35]))
+    t += text(*m.p(545, 470), "Hügel", 34, COL["text"])
+    t += text(*m.p(700, 290), "Dorf", 32, COL["text"])
+    plans = {
+        "unten": [("S", (700, 520), [(680, 735), (690, 620)]), ("S", (650, 590), None),
+                  ("M", (560, 590), [(570, 820), (520, 700)]), ("M", (470, 560), None),
+                  ("J", (470, 720), None), ("J", (640, 700), None), ("L", (520, 520), [(560, 820), (480, 640)])],
+        "oben": [("S", (660, 330), [(580, 180), (610, 270)]), ("S", (720, 390), None),
+                 ("M", (520, 380), [(570, 180), (500, 290)]), ("M", (600, 400), None),
+                 ("J", (400, 250), None), ("J", (360, 330), None), ("L", (560, 430), [(320, 220), (470, 330)])],
+    }
+    build("mine", m, t, [(305, 220), (580, 170)], [(568, 838), (678, 730)], (785, 390), plans)
 
 
 if __name__ == "__main__":
