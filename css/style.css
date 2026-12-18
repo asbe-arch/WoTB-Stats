@@ -393,6 +393,14 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .map-legend .base { width: .8rem; height: .8rem; border: 3px solid; transform: rotate(45deg); border-radius: 2px; }
 .map-legend .base.own { border-color: var(--accent); } .map-legend .base.enemy { border-color: var(--bad); }
 .map-legend .capi { width: 1rem; height: 1rem; border: 2px dashed var(--text); border-radius: 50%; }
+.map-index-title { margin: 1rem 0 .5rem; font-size: .95rem; }
+.map-index { display: flex; flex-wrap: wrap; gap: .4rem; }
+.map-chip { font-size: .85rem; padding: .25rem .6rem; border-radius: 999px; background: var(--soft); color: var(--muted); border: 1px solid var(--line); text-decoration: none; }
+a.map-chip.done { background: var(--accent-soft); color: var(--text); border-color: var(--accent); font-weight: 600; }
+a.map-chip.done:hover { background: var(--btn); }
+.karten-link { margin: .7rem 0 0; font-weight: 600; }
+.karten-link a { text-decoration: none; }
+.karten-link a:hover { text-decoration: underline; }
 .map-switch { display: inline-flex; gap: .3rem; margin: .4rem 0 .7rem; background: var(--soft); padding: .25rem; border-radius: 10px; }
 .map-switch button { background: transparent; color: var(--muted); border: 0; padding: .4rem .8rem; border-radius: 8px; font: inherit; font-size: .9rem; cursor: pointer; }
 .map-switch button.on { background: var(--btn); color: var(--text); font-weight: 600; }
