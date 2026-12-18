@@ -396,7 +396,7 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .map-switch { display: inline-flex; gap: .3rem; margin: .4rem 0 .7rem; background: var(--soft); padding: .25rem; border-radius: 10px; }
 .map-switch button { background: transparent; color: var(--muted); border: 0; padding: .4rem .8rem; border-radius: 8px; font: inherit; font-size: .9rem; cursor: pointer; }
 .map-switch button.on { background: var(--btn); color: var(--text); font-weight: 600; }
-.map-img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto .6rem; border-radius: 12px; }
+.map-img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto .6rem; border-radius: 12px; }
 .map-plan { list-style: none; padding-left: 0 !important; }
 .map-plan li { display: flex; gap: .5rem; align-items: flex-start; }
 .map-plan li .dot { margin-top: .1rem; }
