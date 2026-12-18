@@ -149,24 +149,33 @@ def anwinkeln():
 
 # ---------------------------------------------------------------- Sidescraping
 def sidescraping():
-    # 1: richtig – Front hinter der Hausecke, Seite sehr schräg zum Gegner
-    b = block(14, 12, 182, 108)
-    b += text(105, 70, "Haus", 13, C["muted"], weight=500)
-    b += tank(262, 20, 180, "enemy", tur=110)
-    b += tank(206, 160, -66, "own", tur=-90, s=1.2)
-    for tx, ty in [(232, 150), (228, 175)]:
-        b += shot(258, 40, tx, ty, "enemy")
-    b += text(258, 118, "prallt ab", 13, C["good"], "start", 500)
-    b += badge(298, 200, True)
+    # Nachgebaut nach dem bekannten Schema aus WG-Guides: Nase an die Deckung, Heck schaut
+    # seitlich heraus, der Gegner hinter der Deckung trifft die Seite nur streifend.
+    # Sichtbarkeit mit Strahlen gegen das Haus (30..210 x 62..128) nachgerechnet.
+    def scene():
+        b = block(20, 50, 210, 70)
+        b += text(110, 90, "Haus", 13, C["muted"], weight=500)
+        b += tank(222, 18, 90, "enemy", tur=85)
+        return b
+    # 1: richtig
+    b = scene()
+    b += tank(233, 149, -106, "own", tur=-100, s=1.2)
+    b += shot(226, 36, 246, 160, "enemy")
+    b += shot(226, 36, 249, 172, "enemy")
+    b += text(284, 120, "prallt", 13, C["good"], "middle", 600)
+    b += text(284, 136, "ab", 13, C["good"], "middle", 600)
+    b += text(40, 150, "Nase an der Wand,", 12, C["muted"], "start", 500)
+    b += text(40, 166, "Front verdeckt", 12, C["good"], "start", 600)
+    b += text(40, 196, "Zum Schießen kurz zurück", 12, C["muted"], "start", 500)
+    b += badge(298, 22, True)
     save("sidescraping-1", b)
-    # 2: falsch – zu weit vorgefahren, Front sichtbar
-    b = block(14, 12, 182, 108)
-    b += text(105, 70, "Haus", 13, C["muted"], weight=500)
-    b += tank(262, 20, 180, "enemy", tur=110)
-    b += tank(214, 134, -66, "own", tur=-90, s=1.2)
-    b += shot(258, 40, 206, 112, "enemy")
-    b += text(150, 160, "Front frei", 15, C["bad"])
-    b += badge(298, 200, False)
+    # 2: falsch – Nase schaut an der Hausecke vorbei
+    b = scene()
+    b += tank(246, 150, -80, "own", tur=-95, s=1.2)
+    b += shot(226, 36, 248, 122, "enemy")
+    b += text(110, 160, "Nase schaut vorbei:", 13, C["bad"], weight=500)
+    b += text(110, 180, "Front frei", 15, C["bad"])
+    b += badge(298, 22, False)
     save("sidescraping-2", b)
 
 
