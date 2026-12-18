@@ -643,9 +643,10 @@ def deadrail():
     th = THEMES["schnee"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
     # Senke im Westen (dunkler), Hügel im Osten
-    t += f'<ellipse cx="{m.p(200, 460)[0]:.0f}" cy="{m.p(200, 460)[1]:.0f}" rx="210" ry="390" fill="#252d3b" opacity=".7"/>'
-    east = [(610, 120), (800, 110), (845, 300), (835, 700), (790, 830), (610, 830), (630, 620), (615, 330)]
-    t += g_poly_hill(m, east, th, 3)
+    # (laut Mathias: Senke im Osten, Hügel im Westen)
+    t += f'<ellipse cx="{m.p(705, 460)[0]:.0f}" cy="{m.p(705, 460)[1]:.0f}" rx="210" ry="390" fill="#252d3b" opacity=".7"/>'
+    west = [(905 - x, y) for x, y in [(610, 120), (800, 110), (845, 300), (835, 700), (790, 830), (610, 830), (630, 620), (615, 330)]]
+    t += g_poly_hill(m, west, th, 3)
     # Wege
     t += g_road(m, [(60, 100), (300, 108), (450, 105), (720, 92)], th, 10)
     t += g_road(m, [(230, 250), (300, 205), (360, 190)], th, 10)
@@ -680,8 +681,8 @@ def deadrail():
         r = 14 if x > 600 else 10
         t += g_boulder(m, x, y, r, r * .8, (i * 37) % 90)
     t += g_bushes(m, [(110, 270), (110, 650), (335, 205), (335, 720), (655, 320), (655, 605), (600, 260), (600, 660), (250, 300), (250, 625)], th, 19)
-    t += text(*m.p(190, 470), "Senke", 32, COL["text"])
-    t += text(*m.p(735, 410), "Hügel", 32, COL["text"])
+    t += text(*m.p(735, 410), "Senke", 32, COL["text"])
+    t += text(*m.p(190, 470), "Hügel", 32, COL["text"])
     plans = {
         "oben": [
             ("S", (250, 330), [(387, 121), (300, 220)]),
@@ -702,6 +703,15 @@ def deadrail():
             ("L", (615, 530), [(491, 809), (600, 675)]),
         ],
     }
+    starts = {"oben": [(558, 116), (387, 121)], "unten": [(491, 809), (378, 798)]}
+    for side, lst in plans.items():
+        new = []
+        for c, (x, y), r in lst:
+            if r:
+                r = [(905 - a, b) for a, b in r]
+                r[0] = min(starts[side], key=lambda q: abs(q[0] - r[0][0]))
+            new.append((c, (905 - x, y), r))
+        plans[side] = new
     build("deadrail", m, t, [(558, 116), (387, 121)], [(491, 809), (378, 798)], (558, 450), plans)
 
 
