@@ -419,6 +419,7 @@ a.map-chip.done:hover { background: var(--btn); }
 .map-plan li { display: flex; gap: .5rem; align-items: flex-start; }
 .map-plan li .dot { margin-top: .1rem; }
 .map-card[data-side="unten"] .map-plan[data-side="oben"], .map-card[data-side="oben"] .map-plan[data-side="unten"] { display: none; }
+.map-card[data-side="links"] .map-plan[data-side="rechts"], .map-card[data-side="rechts"] .map-plan[data-side="links"] { display: none; }
 /* Erklär-Bilder auf der Taktik-Seite */
 .tbild { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin: .7rem 0 .4rem; }
 .tbild.n1 { grid-template-columns: minmax(0, 420px); justify-content: center; }
