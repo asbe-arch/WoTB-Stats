@@ -385,6 +385,12 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .mistakes { background: var(--bad-soft); border-left: 3px solid var(--bad); border-radius: 8px; padding: .55rem .8rem; margin: .6rem 0; font-size: .9rem; }
 .mistakes b { color: var(--bad); }
 .for { font-size: .85rem; color: var(--muted); margin-top: .5rem; }
+/* Erklär-Bilder auf der Taktik-Seite */
+.tbild { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin: .7rem 0 .4rem; }
+.tbild.n1 { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.tbild > div { margin: 0; }
+.tbild img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.tbild figcaption { font-size: .82rem; color: var(--muted); margin-top: .3rem; line-height: 1.35; }
 @media (max-width: 560px) {
   .toc { grid-template-columns: 1fr 1fr; gap: .7rem; }
   .toc a { font-size: .88rem; padding: .1rem 0; }
