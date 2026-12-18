@@ -385,6 +385,22 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .mistakes { background: var(--bad-soft); border-left: 3px solid var(--bad); border-radius: 8px; padding: .55rem .8rem; margin: .6rem 0; font-size: .9rem; }
 .mistakes b { color: var(--bad); }
 .for { font-size: .85rem; color: var(--muted); margin-top: .5rem; }
+/* Kartenskizzen auf der Taktik-Seite */
+.map-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .6rem; font-size: .88rem; color: var(--muted); }
+.map-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.dot { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; font-style: normal; font-weight: 800; font-size: .75rem; color: #0e1627; flex: none; }
+.dot.cS { background: #5b9dff; } .dot.cM { background: #3cc483; } .dot.cJ { background: #e3b94f; } .dot.cL { background: #c08bff; }
+.map-legend .base { width: .8rem; height: .8rem; border: 3px solid; transform: rotate(45deg); border-radius: 2px; }
+.map-legend .base.own { border-color: var(--accent); } .map-legend .base.enemy { border-color: var(--bad); }
+.map-legend .capi { width: 1rem; height: 1rem; border: 2px dashed var(--text); border-radius: 50%; }
+.map-switch { display: inline-flex; gap: .3rem; margin: .4rem 0 .7rem; background: var(--soft); padding: .25rem; border-radius: 10px; }
+.map-switch button { background: transparent; color: var(--muted); border: 0; padding: .4rem .8rem; border-radius: 8px; font: inherit; font-size: .9rem; cursor: pointer; }
+.map-switch button.on { background: var(--btn); color: var(--text); font-weight: 600; }
+.map-img { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto .6rem; border-radius: 12px; }
+.map-plan { list-style: none; padding-left: 0 !important; }
+.map-plan li { display: flex; gap: .5rem; align-items: flex-start; }
+.map-plan li .dot { margin-top: .1rem; }
+.map-card[data-side="unten"] .map-plan[data-side="oben"], .map-card[data-side="oben"] .map-plan[data-side="unten"] { display: none; }
 /* Erklär-Bilder auf der Taktik-Seite */
 .tbild { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .7rem; margin: .7rem 0 .4rem; }
 .tbild.n1 { grid-template-columns: minmax(0, 420px); justify-content: center; }
