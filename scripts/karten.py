@@ -372,63 +372,6 @@ def g_block(m, x0, y0, x1, y1, roof="#7d5a4c", ridge="#5a3e33", flat=False):
     return out + '</g>'
 
 
-def mine():
-    m = Map((120, 890, 80, 900))
-    th = THEMES["gras"]
-    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
-    # Wasser, Strände, Inseln
-    t += g_water(m, [(0, 0), (120, 0), (150, 260), (240, 290), (330, 330), (300, 420), (270, 560), (330, 620), (300, 700), (330, 800), (340, 1000), (0, 1000)], th)
-    t += g_poly_hill(m, [(40, 300), (215, 300), (220, 470), (200, 640), (90, 640), (40, 470)], th, 2)
-    t += g_poly_hill(m, [(110, 690), (260, 680), (280, 800), (250, 1000), (110, 1000)], th, 2)
-    # Wald / Steilhänge im Osten und Süden
-    t += g_forest(m, [(560, 0), (1000, 0), (1000, 420), (880, 400), (840, 260), (700, 120), (600, 90)], th, 1)
-    t += g_forest(m, [(1000, 470), (840, 470), (760, 560), (740, 680), (780, 800), (800, 1000), (1000, 1000)], th, 2)
-    t += g_forest(m, [(400, 900), (720, 880), (760, 1000), (380, 1000)], th, 3)
-    # Felsrücken
-    ufer = [(300, 330), (380, 320), (420, 420), (400, 560), (380, 650), (320, 640), (330, 560), (320, 420)]
-    nw = [(150, 40), (300, 30), (460, 70), (440, 160), (330, 170), (210, 130)]
-    sued = [(350, 760), (440, 760), (460, 880), (360, 900)]
-    for i, poly in enumerate((ufer, nw, sued)):
-        t += g_poly_hill(m, poly, th, 3) + g_rocks(m, poly, th, 14, 10 + i)
-    # Felder beim Dorf
-    for x0, y0, x1, y1 in [(600, 470, 660, 540), (640, 430, 700, 470), (520, 300, 580, 340), (420, 280, 470, 320)]:
-        a, b = m.p(x0, y0); c, d = m.p(x1, y1)
-        t += f'<rect x="{a:.0f}" y="{b:.0f}" width="{c-a:.0f}" height="{d-b:.0f}" fill="url(#feld)" opacity=".9"/>'
-    # Hügel in der Mitte (Höhenstufen) mit Felsring
-    t += g_hill(m, 545, 470, 135, 145, th, 4)
-    ring = [(545 + 92 * __import__("math").cos(a / 10), 470 + 98 * __import__("math").sin(a / 10)) for a in range(0, 63, 5)]
-    for x, y in ring:
-        a, b = m.p(x, y)
-        t += f'<ellipse cx="{a:.0f}" cy="{b:.0f}" rx="15" ry="11" fill="{th["rock"]}" opacity=".85"/>'
-    # Straßen
-    t += g_road(m, [(160, 170), (330, 200), (480, 220), (620, 300), (780, 385), (900, 380)], th)
-    t += g_road(m, [(550, 0), (490, 230), (420, 420), (425, 640), (520, 800), (560, 900)], th)
-    t += g_road(m, [(780, 385), (700, 520), (620, 630), (460, 650)], th, 14)
-    t += g_road(m, [(620, 610), (700, 760), (770, 880)], th, 12)
-    # Büsche
-    t += g_bushes(m, [(455, 330), (610, 360), (450, 610), (640, 580), (380, 300), (520, 640), (470, 700), (640, 700), (360, 250),
-                      (300, 260), (700, 430), (600, 760), (420, 520), (660, 470)], th, 7)
-    # Dorf
-    houses = [(470, 105), (520, 145), (480, 160), (510, 195), (560, 215), (455, 240), (500, 250), (590, 280), (640, 295),
-              (660, 325), (630, 370), (690, 345), (690, 380), (720, 355), (725, 400), (770, 330), (830, 400), (755, 450),
-              (690, 475), (680, 555), (700, 600), (650, 635)]
-    rnd = random.Random(3)
-    for x, y in houses:
-        t += g_house(m, x, y, rot=rnd.choice([0, 20, -25, 35]))
-    t += text(*m.p(545, 470), "Hügel", 34, COL["text"])
-    t += text(*m.p(700, 290), "Dorf", 32, COL["text"])
-    t += text(*m.p(190, 470), "Inseln", 28, COL["text"])
-    plans = {
-        "unten": [("S", (625, 612), [(680, 735), (650, 660)]), ("S", (555, 628), None),
-                  ("M", (610, 540), [(570, 820), (560, 700), (600, 600)]), ("M", (475, 545), None),
-                  ("J", (470, 720), None), ("J", (640, 700), None), ("L", (530, 505), [(560, 820), (480, 640)])],
-        "oben": [("S", (600, 338), [(580, 180), (590, 270)]), ("S", (480, 345), None),
-                 ("M", (500, 405), [(570, 180), (470, 290), (480, 370)]), ("M", (610, 410), None),
-                 ("J", (400, 250), None), ("J", (360, 330), None), ("L", (555, 412), [(320, 220), (470, 330)])],
-    }
-    build("mine", m, t, [(305, 220), (580, 170)], [(568, 838), (678, 730)], (785, 390), plans)
-
-
 # ---------------------------------------------------------------- Rockfield (Screenshot 968 px), Start oben links / unten rechts
 def g_boulder(m, x, y, rx, ry, rot=0):
     a, b = m.p(x, y)
@@ -765,6 +708,147 @@ def fortdespair():
         ],
     }
     build("fortdespair", m, t, [(510, 115)], [(110, 510)], (250, 245), plans)
+
+
+# ---------------------------------------------------------------- Stil 2: näher am Original, mehrere nummerierte Positionen je Typ
+ORIG = {"grass": "#556f3a", "grass2": "#647f43", "field": "#7c8f4a", "sand": "#c8b27a", "water": "#5f8590", "water_s": "#7fa3a8",
+        "road": "#c9b98d", "road_s": "#8d7e57", "roof": "#b4552f", "roof_s": "#7a3519", "rock": "#9a9786", "rock_s": "#6a6758",
+        "cliff": "#7d7a63", "forest": "#2f4a26", "tree": "#3d5e2f", "tree_s": "#24381c"}
+
+
+def o_poly(m, pts, fill, stroke=None, w=3, op=1):
+    st = f'stroke="{stroke}" stroke-width="{w}" stroke-linejoin="round"' if stroke else 'stroke="none"'
+    return f'<polygon points="{m.pts(pts)}" fill="{fill}" {st} opacity="{op}"/>'
+
+
+def o_road(m, pts, w=14):
+    return m.line(pts, ORIG["road_s"], w + 6, op=.8) + m.line(pts, ORIG["road"], w)
+
+
+def o_rockfield(m, pts, n, seed, rmin=7, rmax=16):
+    rnd = random.Random(seed)
+    xs = [x for x, _ in pts]; ys = [y for _, y in pts]
+    out, tries = "", 0
+    while n and tries < 5000:
+        tries += 1
+        q = (rnd.uniform(min(xs), max(xs)), rnd.uniform(min(ys), max(ys)))
+        if not _inside(q, pts):
+            continue
+        a, b = m.p(*q)
+        r = rnd.uniform(rmin, rmax)
+        out += (f'<ellipse cx="{a+3:.0f}" cy="{b+4:.0f}" rx="{r:.0f}" ry="{r*.75:.0f}" fill="#000" opacity=".25"/>'
+                f'<ellipse cx="{a:.0f}" cy="{b:.0f}" rx="{r:.0f}" ry="{r*.75:.0f}" fill="{ORIG["rock"]}" stroke="{ORIG["rock_s"]}" stroke-width="2"/>')
+        n -= 1
+    return out
+
+
+def o_forest(m, pts, seed, density=1.0):
+    out = o_poly(m, pts, ORIG["forest"])
+    rnd = random.Random(seed)
+    xs = [x for x, _ in pts]; ys = [y for _, y in pts]
+    for _ in range(int((max(xs) - min(xs)) * (max(ys) - min(ys)) / 700 * density)):
+        q = (rnd.uniform(min(xs), max(xs)), rnd.uniform(min(ys), max(ys)))
+        if _inside(q, pts):
+            a, b = m.p(*q)
+            out += f'<circle cx="{a:.0f}" cy="{b:.0f}" r="{rnd.uniform(9, 15):.0f}" fill="{ORIG["tree"]}" stroke="{ORIG["tree_s"]}" stroke-width="2"/>'
+    return out
+
+
+def o_house(m, x, y, rot=0, w=28, h=20):
+    a, b = m.p(x, y)
+    return (f'<g transform="translate({a:.0f},{b:.0f}) rotate({rot})"><rect x="{-w/2+3:.0f}" y="{-h/2+4:.0f}" width="{w}" height="{h}" fill="#000" opacity=".3"/>'
+            f'<rect x="{-w/2:.0f}" y="{-h/2:.0f}" width="{w}" height="{h}" rx="2" fill="{ORIG["roof"]}" stroke="{ORIG["roof_s"]}" stroke-width="2"/>'
+            f'<line x1="{-w/2+3:.0f}" y1="0" x2="{w/2-3:.0f}" y2="0" stroke="{ORIG["roof_s"]}" stroke-width="2"/></g>')
+
+
+def nmarker(m, x, y, cls, n):
+    a, b = m.p(x, y)
+    return (f'<g transform="translate({a:.0f},{b:.0f})"><circle r="25" fill="{CLS[cls]}" stroke="#0e1627" stroke-width="4"/>'
+            f'<text y="9" font-size="24" font-weight="800" text-anchor="middle" fill="#0e1627">{cls}{n}</text></g>')
+
+
+def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unten", "oben")):
+    """spots = {"unten": {"S": [(x,y), ...], ...}, "oben": {...}}: alle sinnvollen Positionen je Typ, nummeriert."""
+    for side in sides:
+        b = terrain
+        for x, y in bases_top:
+            b += base(m, x, y, own=(side == sides[1]))
+        for x, y in bases_bottom:
+            b += base(m, x, y, own=(side == sides[0]))
+        if cap_xy:
+            b += cap(m, *cap_xy)
+        for cls in "JMSL":
+            for i, (x, y) in enumerate(spots[side].get(cls, []), 1):
+                b += nmarker(m, x, y, cls, i)
+        save(f"{name}-{side}", b)
+
+
+def mine():
+    """Mines, nah am Original (Screenshot 996 px)."""
+    m = Map((120, 890, 80, 900))
+    t = gel_defs(THEMES["gras"]) + f'<rect width="{S}" height="{S}" fill="{ORIG["grass"]}"/>'
+    # Wasser mit Strand
+    water = [(-50, -50), (150, -50), (150, 30), (130, 90), (150, 180), (210, 230), (260, 270), (300, 300), (330, 330), (300, 345), (275, 390),
+             (290, 430), (300, 520), (290, 545), (300, 600), (330, 645), (305, 700), (320, 760), (340, 840), (330, 900), (360, 1050), (-50, 1050)]
+    t += o_poly(m, water, ORIG["sand"], ORIG["sand"], 30) + o_poly(m, water, ORIG["water"], ORIG["water_s"], 3)
+    # Inseln (Leuchtturm-Insel im Norden, zweite Insel im Süden)
+    for isl in ([(40, 290), (90, 280), (170, 300), (220, 330), (235, 420), (220, 500), (215, 590), (190, 640), (130, 650), (70, 620), (40, 540), (30, 430)],
+                [(110, 690), (170, 670), (230, 690), (260, 760), (290, 860), (260, 960), (170, 1000), (90, 930), (80, 820), (130, 780)],
+                [(10, 30), (70, 15), (95, 50), (80, 90), (20, 100)]):
+        t += o_poly(m, isl, ORIG["sand"], ORIG["sand"], 18) + o_poly(m, isl, ORIG["grass2"]) + o_rockfield(m, isl, 12, int(isl[0][0]), 6, 13)
+    a, b = m.p(150, 330)
+    t += f'<g transform="translate({a:.0f},{b:.0f})"><rect x="-7" y="-26" width="14" height="30" fill="#e8e2d0" stroke="#5a5040" stroke-width="2"/><circle cy="-30" r="7" fill="#f3d36b"/></g>'
+    t += text(a + 16, b + 8, "Leuchtturm", 22, COL["text"], anchor="start")
+    # Felsrücken und Berge
+    for poly, n in (([(300, 320), (360, 310), (390, 350), (395, 430), (370, 520), (385, 600), (350, 640), (310, 610), (300, 520), (330, 450), (310, 380)], 26),
+                    ([(130, 40), (200, 25), (450, 30), (440, 170), (380, 160), (330, 120), (260, 110), (200, 140), (150, 120)], 30),
+                    ([(380, 770), (440, 780), (445, 900), (390, 905)], 10)):
+        t += o_poly(m, poly, ORIG["cliff"], ORIG["rock_s"], 3) + o_rockfield(m, poly, n, n)
+    # Wald und Steilhänge im Osten und Süden
+    t += o_forest(m, [(560, -20), (1020, -20), (1020, 420), (900, 410), (880, 330), (760, 260), (640, 160), (570, 80)], 1)
+    t += o_forest(m, [(1020, 470), (760, 560), (740, 700), (780, 800), (800, 1020), (1020, 1020)], 2)
+    t += o_forest(m, [(440, 880), (700, 870), (730, 1020), (430, 1020)], 3)
+    # Felder beim Dorf
+    for x0, y0, x1, y1 in [(440, 320, 500, 360), (520, 300, 580, 345), (640, 500, 700, 560), (600, 450, 650, 490)]:
+        t += o_poly(m, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], ORIG["field"], "#5d6d36", 2)
+        for k in range(x0 + 8, x1, 10):
+            t += m.line([(k, y0 + 3), (k, y1 - 3)], "#6b7b3d", 3)
+    # Hügel: Kuppe mit Felsring
+    a, b = m.p(545, 470)
+    sx, sy = S / (m.x1 - m.x0), S / (m.y1 - m.y0)
+    t += f'<ellipse cx="{a:.0f}" cy="{b:.0f}" rx="{135*sx:.0f}" ry="{140*sy:.0f}" fill="{ORIG["grass2"]}" stroke="#4a6232" stroke-width="3"/>'
+    t += f'<ellipse cx="{a:.0f}" cy="{b:.0f}" rx="{70*sx:.0f}" ry="{72*sy:.0f}" fill="#6f8a4a" stroke="#4a6232" stroke-width="3"/>'
+    import math
+    ring = [(545 + 100 * math.cos(k / 9), 470 + 105 * math.sin(k / 9)) for k in range(0, 57, 3)]
+    for i, (x, y) in enumerate(ring):
+        if 30 < i * 3 < 40:  # Lücke im Felsring nach Süden (Aufgang)
+            continue
+        t += o_rockfield(m, [(x - 14, y - 14), (x + 14, y - 14), (x + 14, y + 14), (x - 14, y + 14)], 2, i, 9, 15)
+    t += o_rockfield(m, [(515, 455), (560, 455), (560, 500), (515, 500)], 5, 77, 10, 18)
+    # Wege
+    t += o_road(m, [(550, -20), (500, 180), (470, 250), (430, 330), (410, 450), (425, 640), (470, 700), (520, 800), (580, 1020)])
+    t += o_road(m, [(150, 20), (250, 150), (330, 195), (480, 215), (620, 295), (760, 385), (1020, 370)])
+    t += o_road(m, [(760, 385), (700, 500), (640, 600), (610, 640), (460, 650)], 12)
+    t += o_road(m, [(620, 610), (680, 760), (750, 890), (770, 1020)], 12)
+    t += o_road(m, [(300, 300), (380, 285), (430, 330)], 10)
+    # Häuser
+    for x, y, r in [(478, 115, 10), (520, 150, -20), (480, 165, 15), (515, 200, 30), (560, 220, 0), (455, 245, 20), (500, 250, -10),
+                    (355, 218, 0), (635, 295, 30), (665, 330, 25), (690, 350, 30), (720, 355, 20), (770, 330, 0), (725, 400, 30),
+                    (690, 380, -20), (632, 372, 30), (750, 455, 0), (690, 480, 90), (830, 402, 0), (680, 555, 30), (700, 600, 20),
+                    (650, 635, 30), (490, 710, 0), (525, 705, 10), (735, 830, 90), (680, 880, 0), (750, 895, 90)]:
+        t += o_house(m, x, y, r)
+    t += text(*m.p(545, 485), "Hügel", 30, COL["text"]) + text(*m.p(720, 290), "Dorf", 30, COL["text"])
+    spots = {
+        "unten": {"S": [(560, 615), (640, 590), (430, 615), (700, 520)],
+                  "M": [(500, 530), (600, 525), (470, 700), (330, 560)],
+                  "J": [(470, 755), (640, 705), (400, 860)],
+                  "L": [(535, 565), (175, 520), (630, 560)]},
+        "oben": {"S": [(530, 335), (430, 378), (612, 298), (695, 352)],
+                 "M": [(545, 405), (470, 440), (450, 285), (300, 300)],
+                 "J": [(400, 250), (240, 180), (610, 250)],
+                 "L": [(625, 425), (150, 430), (505, 262)]},
+    }
+    build2("mine", m, t, [(305, 220), (580, 170)], [(568, 838), (678, 730)], (785, 390), spots)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Karten – World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=50">
+  <link rel="stylesheet" href="css/style.css?v=51">
 </head>
 <body class="taktik">
   <header class="topbar">
@@ -96,23 +96,43 @@
 
     <section class="card term-card map-card" id="karte-mine" data-side="unten">
       <h3>Mines</h3>
-      <p>Hügel in der Mitte, Dorf im Osten, Wasser im Westen. Wer den Hügel hält, sieht und beschießt fast die ganze Karte. Ganz im Westen liegen Inseln mit dem Leuchtturm. Dort flankieren manche Spieler, aber nur zu zweit oder mit Unterstützung.</p>
+      <p>Hügel in der Mitte, Dorf mit der Basis im Osten, Wasser mit Inseln und Leuchtturm im Westen. Wer den Hügel hält, sieht und beschießt fast die ganze Karte. Die Nummern sind alle guten Stellen je Panzertyp: Nimm die, die zur Lage passt.</p>
       <div class="map-switch" role="group" aria-label="Startseite">
         <button type="button" data-side="unten" class="on">Start unten</button>
         <button type="button" data-side="oben">Start oben</button>
       </div>
-      <img class="map-img" src="img/karten/mine-unten.svg?v=5" data-base="img/karten/mine" alt="Kartenskizze Mines mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
-      <ul class="map-plan" data-side="unten">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Zum Südaufgang des Hügels und dort hull-down hinter den Felsen stehen. Nur wenn ihr mindestens drei Schwere seid, gemeinsam über die Straße ins Dorf.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Früh auf den Hügel von Süden. Oben hull-down hinter den Felsen stehen und von dort ins Dorf und aufs Ufer schießen.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Südlich des Hügels mit Blick auf die Hügelkuppe und die Dorfstraße. Wer über den Hügel kommt, steht frei.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Auf den Hügelrand, aufdecken, wer von Norden kommt, und wieder zurück hinter die Kuppe.</span></li>
+      <img class="map-img" src="img/karten/mine-unten.svg?v=6" data-v="6" data-base="img/karten/mine" alt="Kartenskizze Mines mit allen Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Südaufgang des Hügels: hull-down hinter den Felsen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Hang über der Dorfstraße: anwinkeln, Gegner aus dem Dorf aufhalten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Aufgang an der Weststraße: hull-down, falls Gegner von der Wasserseite kommen.</span></li>
+        <li><i class="dot n cS">S4</i> <span>Rand des Dorfs: nur wenn ihr mindestens drei Schwere seid.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Oben auf dem Hügel: hull-down hinter dem Felsring, von hier sieht man fast die ganze Karte.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Ostseite des Hügels: von oben ins Dorf schießen.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Büsche südlich des Hügels: auf Gegner warten, die hochfahren, statt selbst früh hochzufahren.</span></li>
+        <li><i class="dot n cM">M4</i> <span>Felsrücken am Wasser: Flanke Richtung Inseln, nur wenn dort sonst niemand ist.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Mit Blick auf die Hügelkuppe: wer über die Kuppe kommt, steht frei.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>An der Dorfstraße mit langer Schusslinie.</span></li>
+        <li><i class="dot n cJ">J3</i> <span>Weiter hinten in Deckung, sicher vor Angriffen von hinten.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügelrand: aufdecken und zurück hinter die Kuppe.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Leuchtturm-Insel: flankieren, nur zu zweit oder mit Unterstützung.</span></li>
+        <li><i class="dot n cL">L3</i> <span>Osthang: Gegner im Dorf aufdecken.</span></li>
       </ul>
-      <ul class="map-plan" data-side="oben">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Zum Nordaufgang des Hügels und dort hull-down hinter den Felsen stehen. Nur wenn ihr mindestens drei Schwere seid, gemeinsam von Norden ins Dorf.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Früh auf den Hügel von Norden. Oben hull-down hinter den Felsen stehen und von dort ins Dorf schießen.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Im Nordwesten am Ufer mit Blick auf den Hügel. Wer über die Kuppe kommt, steht frei.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Auf die Nordseite des Hügels, aufdecken und wieder zurück hinter die Kuppe.</span></li>
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Nordaufgang des Hügels: hull-down hinter den Felsen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Hang über der Dorfstraße: anwinkeln, Gegner aus dem Dorf aufhalten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Aufgang an der Weststraße: hull-down, falls Gegner von der Wasserseite kommen.</span></li>
+        <li><i class="dot n cS">S4</i> <span>Rand des Dorfs: nur wenn ihr mindestens drei Schwere seid.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Oben auf dem Hügel: hull-down hinter dem Felsring, von hier sieht man fast die ganze Karte.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Ostseite des Hügels: von oben ins Dorf schießen.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Büsche nördlich des Hügels: auf Gegner warten, die hochfahren, statt selbst früh hochzufahren.</span></li>
+        <li><i class="dot n cM">M4</i> <span>Felsrücken am Wasser: Flanke Richtung Inseln, nur wenn dort sonst niemand ist.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Mit Blick auf die Hügelkuppe: wer über die Kuppe kommt, steht frei.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>An der Dorfstraße mit langer Schusslinie.</span></li>
+        <li><i class="dot n cJ">J3</i> <span>Weiter hinten in Deckung, sicher vor Angriffen von hinten.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügelrand: aufdecken und zurück hinter die Kuppe.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Leuchtturm-Insel: flankieren, nur zu zweit oder mit Unterstützung.</span></li>
+        <li><i class="dot n cL">L3</i> <span>Osthang: Gegner im Dorf aufdecken.</span></li>
       </ul>
     </section>
 
@@ -279,7 +299,7 @@
           card.setAttribute("data-side", side);
           card.querySelectorAll(".map-switch button").forEach(function (b) { b.classList.toggle("on", b === btn); });
           var img = card.querySelector(".map-img");
-          img.src = img.getAttribute("data-base") + "-" + side + ".svg?v=5";
+          img.src = img.getAttribute("data-base") + "-" + side + ".svg?v=" + (img.getAttribute("data-v") || "5");
         });
       });
     });

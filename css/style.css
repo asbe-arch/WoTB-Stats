@@ -400,6 +400,8 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .map-legend span { display: inline-flex; align-items: center; gap: .35rem; }
 .dot { display: inline-flex; align-items: center; justify-content: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; font-style: normal; font-weight: 800; font-size: .75rem; color: #0e1627; flex: none; }
 .dot.cS { background: #5b9dff; } .dot.cM { background: #3cc483; } .dot.cJ { background: #e3b94f; } .dot.cL { background: #c08bff; }
+.dot.n { width: auto; min-width: 1.6rem; padding: 0 .3rem; border-radius: .7rem; }
+.map-spots li { margin-bottom: .2rem; }
 .map-legend .base { width: .8rem; height: .8rem; border: 3px solid; transform: rotate(45deg); border-radius: 2px; }
 .map-legend .base.own { border-color: var(--accent); } .map-legend .base.enemy { border-color: var(--bad); }
 .map-legend .capi { width: 1rem; height: 1rem; border: 2px dashed var(--text); border-radius: 50%; }
