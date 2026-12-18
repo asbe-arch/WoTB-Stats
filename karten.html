@@ -75,7 +75,7 @@
         <button type="button" data-side="unten" class="on">Start unten</button>
         <button type="button" data-side="oben">Start oben</button>
       </div>
-      <img class="map-img" src="img/karten/himmelsdorf-unten.svg?v=1" data-base="img/karten/himmelsdorf" alt="Kartenskizze Himmelsdorf mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <img class="map-img" src="img/karten/himmelsdorf-unten.svg?v=2" data-base="img/karten/himmelsdorf" alt="Kartenskizze Himmelsdorf mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
       <ul class="map-plan" data-side="unten">
         <li><i class="dot cS">S</i> <span><b>Schwere:</b> Über die Ostseite der Stadt nach Norden. An den Häuserecken anwinkeln oder sidescrapen und die Straße halten.</span></li>
         <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Westseite zwischen Bahnhof und Häusern. Gegner abfangen, die über den Bahnhof kommen, und der Ostseite helfen, wenn sie kippt.</span></li>
@@ -97,7 +97,7 @@
         <button type="button" data-side="unten" class="on">Start unten</button>
         <button type="button" data-side="oben">Start oben</button>
       </div>
-      <img class="map-img" src="img/karten/mine-unten.svg?v=1" data-base="img/karten/mine" alt="Kartenskizze Mines mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <img class="map-img" src="img/karten/mine-unten.svg?v=2" data-base="img/karten/mine" alt="Kartenskizze Mines mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
       <ul class="map-plan" data-side="unten">
         <li><i class="dot cS">S</i> <span><b>Schwere:</b> Über die Straße im Osten ins Dorf. Zwischen den Häusern halten und die Gegner im Dorf binden.</span></li>
         <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Früh auf den Hügel von Süden. Oben hull-down hinter den Felsen stehen und von dort ins Dorf und aufs Ufer schießen.</span></li>
@@ -119,7 +119,7 @@
         <button type="button" data-side="unten" class="on">Start unten</button>
         <button type="button" data-side="oben">Start oben</button>
       </div>
-      <img class="map-img" src="img/karten/wuestensand-unten.svg?v=1" data-base="img/karten/wuestensand" alt="Kartenskizze Desert Sands mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <img class="map-img" src="img/karten/wuestensand-unten.svg?v=2" data-base="img/karten/wuestensand" alt="Kartenskizze Desert Sands mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
       <ul class="map-plan" data-side="unten">
         <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Stadt von Süden. An den Häuserecken anwinkeln und Richtung Basis drücken.</span></li>
         <li><i class="dot cM">M</i> <span><b>Mittlere:</b> In die Dünen. Hinter den Kämmen hull-down stehen, schießen und zurückrollen.</span></li>
@@ -160,7 +160,7 @@
           card.setAttribute("data-side", side);
           card.querySelectorAll(".map-switch button").forEach(function (b) { b.classList.toggle("on", b === btn); });
           var img = card.querySelector(".map-img");
-          img.src = img.getAttribute("data-base") + "-" + side + ".svg?v=1";
+          img.src = img.getAttribute("data-base") + "-" + side + ".svg?v=2";
         });
       });
     });
