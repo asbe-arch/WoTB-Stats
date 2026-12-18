@@ -4,16 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Karten – World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=48">
+  <link rel="stylesheet" href="css/style.css?v=49">
 </head>
 <body class="taktik">
   <header class="topbar">
     <h1>World of Tanks Blitz <span>–&nbsp;Stats</span></h1>
     <div class="player">Karten &amp; Positionen</div>
+    <nav class="menu" aria-label="Menü">
+      <a href="./" id="backLink">Stats</a>
+      <a href="taktik.html">Taktik &amp; Techniken</a>
+      <a href="karten.html" class="active" aria-current="page">Karten</a>
+    </nav>
   </header>
 
   <main>
-    <p class="back"><a href="./" id="backLink">← Zurück zur App</a> · <a href="taktik.html">Taktik &amp; Techniken</a></p>
 
     <section class="card intro">
       <h2>Karten</h2>
@@ -169,9 +173,14 @@
     (function () {
       try {
         var r = document.referrer ? new URL(document.referrer) : null;
+        var ziel = null;
         if (r && r.origin === location.origin && /\/WoTB-Stats\//i.test(r.pathname) && !/(taktik|karten)\.html/i.test(r.pathname)) {
-          document.querySelectorAll("#backLink, .backLink2").forEach(function (a) { a.href = r.href; });
+          ziel = r.href;
+          sessionStorage.setItem("wotb-stats:zurueck", ziel);
+        } else {
+          ziel = sessionStorage.getItem("wotb-stats:zurueck"); // Wechsel zwischen Taktik und Karten: Spielerseite merken
         }
+        if (ziel) document.querySelectorAll("#backLink, .backLink2").forEach(function (a) { a.href = ziel; });
       } catch (e) {}
     })();
     // Kartenskizzen: Startseite umschalten

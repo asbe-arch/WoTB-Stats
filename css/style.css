@@ -34,6 +34,14 @@ h2 { font-size: 1.05rem; margin: 0 0 .8rem; }
 }
 .player { color: var(--muted); font-weight: 600; }
 .player[hidden] { display: none; }
+/* Menü oben: Stats · Taktik & Techniken · Karten */
+.menu { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .45rem; }
+.menu a {
+  padding: .3rem .8rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--soft); color: var(--text); text-decoration: none; font-size: .9rem; font-weight: 600;
+}
+.menu a:hover { border-color: var(--accent); }
+.menu a.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 /* Verbindungspunkt oben rechts am Spielernamen: grün = Wargaming erreichbar, rot = Fehler, grau = wird geprüft */
 .conn {
   display: inline-block; width: .55rem; height: .55rem; border-radius: 50%;
@@ -262,6 +270,8 @@ h3 { margin: 1rem 0 .4rem; font-weight: 600; }
   .topbar { padding: .75rem 1rem; gap: .2rem; }
   h1 { font-size: 1.1rem; }
   .player { font-size: .85rem; }
+  .menu { gap: .3rem; margin-top: .35rem; }
+  .menu a { padding: .25rem .65rem; font-size: .82rem; }
   main { padding: .6rem; }
   .card, .battle { padding: .9rem 1rem; border-radius: 10px; }
   .profile { gap: .7rem; margin-bottom: .7rem; }
