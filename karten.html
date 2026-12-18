@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karten – World of Tanks Blitz – Stats</title>
+  <link rel="stylesheet" href="css/style.css?v=48">
+</head>
+<body class="taktik">
+  <header class="topbar">
+    <h1>World of Tanks Blitz <span>–&nbsp;Stats</span></h1>
+    <div class="player">Karten &amp; Positionen</div>
+  </header>
+
+  <main>
+    <p class="back"><a href="./" id="backLink">← Zurück zur App</a> · <a href="taktik.html">Taktik &amp; Techniken</a></p>
+
+    <section class="card intro">
+      <h2>Karten</h2>
+      <p>Eigene, vereinfachte Skizzen der Karten mit einem Vorschlag, wohin welcher Panzertyp am Anfang fährt.
+        Wähle bei jeder Karte, auf welcher Seite dein Team startet. Die Wege sind typische Aufteilungen, kein Muss:
+        Schau zu Beginn auf die Minikarte, wohin dein Team fährt.</p>
+      <div class="map-legend">
+        <span><i class="dot cS">S</i> Schwere</span>
+        <span><i class="dot cM">M</i> Mittlere</span>
+        <span><i class="dot cJ">J</i> Jagdpanzer</span>
+        <span><i class="dot cL">L</i> Leichte</span>
+        <span><i class="base own"></i> euer Start</span>
+        <span><i class="base enemy"></i> Gegner-Start</span>
+        <span><i class="capi"></i> Basis</span>
+      </div>
+      <h3 class="map-index-title">Alle Karten</h3>
+      <div class="map-index">
+          <span class="map-chip" title="Skizze folgt">Alpenstadt</span>
+          <span class="map-chip" title="Skizze folgt">Black Goldville</span>
+          <span class="map-chip" title="Skizze folgt">Canal</span>
+          <span class="map-chip" title="Skizze folgt">Canyon</span>
+          <span class="map-chip" title="Skizze folgt">Castilla</span>
+          <span class="map-chip" title="Skizze folgt">Copperfield</span>
+          <span class="map-chip" title="Skizze folgt">Dead Rail</span>
+          <a class="map-chip done" href="#karte-wuestensand">Desert Sands</a>
+          <span class="map-chip" title="Skizze folgt">Dynasty's Pearl</span>
+          <span class="map-chip" title="Skizze folgt">Falls Creek</span>
+          <span class="map-chip" title="Skizze folgt">Faust</span>
+          <span class="map-chip" title="Skizze folgt">Fort Despair</span>
+          <span class="map-chip" title="Skizze folgt">Ghost Factory</span>
+          <span class="map-chip" title="Skizze folgt">Hellas</span>
+          <a class="map-chip done" href="#karte-himmelsdorf">Himmelsdorf</a>
+          <span class="map-chip" title="Skizze folgt">Mayan Ruins</span>
+          <span class="map-chip" title="Skizze folgt">Middleburg</span>
+          <a class="map-chip done" href="#karte-mine">Mines</a>
+          <span class="map-chip" title="Skizze folgt">Naval Frontier</span>
+          <span class="map-chip" title="Skizze folgt">New Bay</span>
+          <span class="map-chip" title="Skizze folgt">Normandy</span>
+          <span class="map-chip" title="Skizze folgt">Oasis Palms</span>
+          <span class="map-chip" title="Skizze folgt">Port Bay</span>
+          <span class="map-chip" title="Skizze folgt">Rockfield</span>
+          <span class="map-chip" title="Skizze folgt">Vineyards</span>
+          <span class="map-chip" title="Skizze folgt">Winter Malinovka</span>
+          <span class="map-chip" title="Skizze folgt">Yamato Harbor</span>
+          <span class="map-chip" title="Skizze folgt">Yukon</span>
+      </div>
+      <p class="muted small">Hell: Skizze fertig, zum Anspringen antippen. Grau: Skizze folgt.</p>
+    </section>
+
+    <section class="card term-card map-card" id="karte-himmelsdorf" data-side="unten">
+      <h3>Himmelsdorf</h3>
+      <p>Stadtkarte mit Bahnhof im Westen und offenem Platz in der Mitte. Wer über den Platz fährt, wird von allen Seiten beschossen.</p>
+      <div class="map-switch" role="group" aria-label="Startseite">
+        <button type="button" data-side="unten" class="on">Start unten</button>
+        <button type="button" data-side="oben">Start oben</button>
+      </div>
+      <img class="map-img" src="img/karten/himmelsdorf-unten.svg?v=1" data-base="img/karten/himmelsdorf" alt="Kartenskizze Himmelsdorf mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan" data-side="unten">
+        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Über die Ostseite der Stadt nach Norden. An den Häuserecken anwinkeln oder sidescrapen und die Straße halten.</span></li>
+        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Westseite zwischen Bahnhof und Häusern. Gegner abfangen, die über den Bahnhof kommen, und der Ostseite helfen, wenn sie kippt.</span></li>
+        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Südende des Bahnhofs mit langer Schusslinie nach Norden, ein zweiter am Südrand des Platzes.</span></li>
+        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Kurz an den Platz, Gegner aufdecken und sofort zurück hinter die Häuser. Nicht über den Platz fahren.</span></li>
+      </ul>
+      <ul class="map-plan" data-side="oben">
+        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Über die Ostseite der Stadt nach Süden. An den Häuserecken anwinkeln oder sidescrapen und die Straße halten.</span></li>
+        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Westseite zwischen Bahnhof und Häusern. Gegner abfangen, die über den Bahnhof kommen, und der Ostseite helfen, wenn sie kippt.</span></li>
+        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Nordende des Bahnhofs mit langer Schusslinie nach Süden, ein zweiter am Nordrand des Platzes.</span></li>
+        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Kurz an den Platz, Gegner aufdecken und sofort zurück hinter die Häuser. Nicht über den Platz fahren.</span></li>
+      </ul>
+    </section>
+
+    <section class="card term-card map-card" id="karte-mine" data-side="unten">
+      <h3>Mines</h3>
+      <p>Hügel in der Mitte, Dorf im Osten, Wasser im Westen. Wer den Hügel hält, sieht und beschießt fast die ganze Karte.</p>
+      <div class="map-switch" role="group" aria-label="Startseite">
+        <button type="button" data-side="unten" class="on">Start unten</button>
+        <button type="button" data-side="oben">Start oben</button>
+      </div>
+      <img class="map-img" src="img/karten/mine-unten.svg?v=1" data-base="img/karten/mine" alt="Kartenskizze Mines mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan" data-side="unten">
+        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Über die Straße im Osten ins Dorf. Zwischen den Häusern halten und die Gegner im Dorf binden.</span></li>
+        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Früh auf den Hügel von Süden. Oben hull-down hinter den Felsen stehen und von dort ins Dorf und aufs Ufer schießen.</span></li>
+        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Südlich des Hügels mit Blick auf die Hügelkuppe und die Dorfstraße. Wer über den Hügel kommt, steht frei.</span></li>
+        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Auf den Hügelrand, aufdecken, wer von Norden kommt, und wieder zurück hinter die Kuppe.</span></li>
+      </ul>
+      <ul class="map-plan" data-side="oben">
+        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Von Norden ins Dorf. Zwischen den Häusern halten und die Gegner im Dorf binden.</span></li>
+        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Früh auf den Hügel von Norden. Oben hull-down hinter den Felsen stehen und von dort ins Dorf schießen.</span></li>
+        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Im Nordwesten am Ufer mit Blick auf den Hügel. Wer über die Kuppe kommt, steht frei.</span></li>
+        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Auf die Nordseite des Hügels, aufdecken und wieder zurück hinter die Kuppe.</span></li>
+      </ul>
+    </section>
+
+    <section class="card term-card map-card" id="karte-wuestensand" data-side="unten">
+      <h3>Desert Sands</h3>
+      <p>Dünen im Westen, ein langer Zug in der Mitte, Stadt mit der Basis im Osten. Der Zug trennt die beiden Hälften.</p>
+      <div class="map-switch" role="group" aria-label="Startseite">
+        <button type="button" data-side="unten" class="on">Start unten</button>
+        <button type="button" data-side="oben">Start oben</button>
+      </div>
+      <img class="map-img" src="img/karten/wuestensand-unten.svg?v=1" data-base="img/karten/wuestensand" alt="Kartenskizze Desert Sands mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan" data-side="unten">
+        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Stadt von Süden. An den Häuserecken anwinkeln und Richtung Basis drücken.</span></li>
+        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> In die Dünen. Hinter den Kämmen hull-down stehen, schießen und zurückrollen.</span></li>
+        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Am Zug im Süden mit Schusslinie entlang der Gleise, ein zweiter hinten in den Dünen.</span></li>
+        <li><i class="dot cL">L</i> <span><b>Leichte:</b> In die Mitte der Dünen, von einem Kamm aufdecken und wieder abtauchen.</span></li>
+      </ul>
+      <ul class="map-plan" data-side="oben">
+        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Stadt von Norden. An den Häuserecken anwinkeln und Richtung Basis drücken.</span></li>
+        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> In die Dünen. Hinter den Kämmen hull-down stehen, schießen und zurückrollen.</span></li>
+        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Am Zug im Norden mit Schusslinie entlang der Gleise, ein zweiter hinten in den Dünen.</span></li>
+        <li><i class="dot cL">L</i> <span><b>Leichte:</b> In die Mitte der Dünen, von einem Kamm aufdecken und wieder abtauchen.</span></li>
+      </ul>
+    </section>
+
+
+    <p class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ Nach oben</a> · <a href="./" class="backLink2">Zurück zur App</a></p>
+  </main>
+
+  <footer class="muted small">
+    <p>Eigene, vereinfachte Skizzen, gezeichnet nach Minimap-Screenshots. Keine Spielgrafik. Nicht mit Wargaming verbunden.</p>
+  </footer>
+
+  <script>
+    // Kommt man aus der App, führt "Zurück" zur zuletzt angesehenen Spielerseite
+    (function () {
+      try {
+        var r = document.referrer ? new URL(document.referrer) : null;
+        if (r && r.origin === location.origin && /\/WoTB-Stats\//i.test(r.pathname) && !/(taktik|karten)\.html/i.test(r.pathname)) {
+          document.querySelectorAll("#backLink, .backLink2").forEach(function (a) { a.href = r.href; });
+        }
+      } catch (e) {}
+    })();
+    // Kartenskizzen: Startseite umschalten
+    document.querySelectorAll(".map-card").forEach(function (card) {
+      card.querySelectorAll(".map-switch button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var side = btn.getAttribute("data-side");
+          card.setAttribute("data-side", side);
+          card.querySelectorAll(".map-switch button").forEach(function (b) { b.classList.toggle("on", b === btn); });
+          var img = card.querySelector(".map-img");
+          img.src = img.getAttribute("data-base") + "-" + side + ".svg?v=1";
+        });
+      });
+    });
+  </script>
+</body>
+</html>
