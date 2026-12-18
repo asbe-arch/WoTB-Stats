@@ -101,14 +101,15 @@ def save(name, body):
         f.write(frame_svg(body))
 
 
-def build(name, m, terrain, bases_top, bases_bottom, cap_xy, plans):
-    """plans = {"unten": [(cls, (x,y), [route...]), ...], "oben": [...]}"""
-    for side in ("unten", "oben"):
+def build(name, m, terrain, bases_top, bases_bottom, cap_xy, plans, sides=("unten", "oben")):
+    """plans = {"unten": [(cls, (x,y), [route...]), ...], "oben": [...]}
+    sides = (Seite der bases_bottom, Seite der bases_top), z. B. ("rechts", "links")."""
+    for side in sides:
         b = terrain
         for x, y in bases_top:
-            b += base(m, x, y, own=(side == "oben"))
+            b += base(m, x, y, own=(side == sides[1]))
         for x, y in bases_bottom:
-            b += base(m, x, y, own=(side == "unten"))
+            b += base(m, x, y, own=(side == sides[0]))
         if cap_xy:
             b += cap(m, *cap_xy)
         for cls, pos, rt in plans[side]:
@@ -565,10 +566,82 @@ def middleburg():
     build("middleburg", m, t, [(318, 117), (663, 137)], [(353, 747), (703, 770)], (205, 480), plans)
 
 
+# ---------------------------------------------------------------- Copperfield (Screenshot 722 px), Start links / rechts, beide im Süden
+def g_point(m, x, y, letter):
+    a, b = m.p(x, y)
+    return (f'<circle cx="{a:.0f}" cy="{b:.0f}" r="24" fill="#0e1627" fill-opacity=".75" stroke="#e7ecf5" stroke-width="3"/>'
+            + text(a, b + 10, letter, 26, COL["text"]))
+
+
+def copperfield():
+    m = Map((58, 680, 98, 630))
+    th = THEMES["wueste"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
+    # Felsrand außen und Steinbruchkante im Süden (nicht befahrbar)
+    for poly in ([(0, 0), (722, 0), (722, 722), (0, 722), (0, 640), (58, 640), (40, 520), (55, 380), (50, 250), (60, 120), (120, 85), (300, 70), (500, 75), (660, 85), (690, 200), (680, 400), (690, 560), (680, 640), (0, 640)],):
+        t += f'<polygon points="{m.pts(poly)}" fill="{th["hill"][1]}" stroke="{th["line"]}" stroke-width="2" fill-rule="evenodd"/>'
+    cliff = [(295, 640), (315, 585), (350, 572), (400, 572), (440, 585), (475, 600), (495, 640)]
+    t += g_poly_hill(m, cliff, th, 3) + g_rocks(m, cliff, th, 8, 31)
+    # Senke in der Mitte (heller Boden)
+    t += g_hill(m, 370, 320, 215, 110, th, 1).replace(th["hill"][0], th["ground2"])
+    # Wege: äußerer Ring, innerer Ring, Querwege
+    t += g_road(m, [(130, 160), (250, 115), (370, 100), (480, 115), (600, 130), (650, 200), (665, 330), (650, 450), (600, 530), (500, 560), (370, 575), (240, 560), (130, 520), (90, 420), (85, 300), (100, 220), (130, 160)], th, 12)
+    t += g_road(m, [(180, 290), (260, 225), (370, 250), (480, 225), (560, 250), (595, 330), (550, 405), (370, 425), (195, 405), (160, 345), (180, 290)], th, 12)
+    t += g_road(m, [(90, 420), (195, 405)], th, 10) + g_road(m, [(550, 405), (650, 450)], th, 10)
+    t += g_road(m, [(130, 520), (240, 470), (370, 455), (500, 470), (600, 530)], th, 10)
+    t += g_road(m, [(260, 225), (240, 160)], th, 10) + g_road(m, [(480, 225), (500, 160)], th, 10)
+    # Höhenzüge: wellige Rippe im Süden der Mitte, Sicheln im Norden
+    for r, w in [([(175, 395), (240, 382), (300, 400), (370, 418), (440, 400), (500, 385), (545, 400)], 40),
+                 ([(310, 200), (340, 220), (370, 228), (400, 220), (430, 200)], 22),
+                 ([(335, 175), (365, 168), (395, 175)], 16),
+                 ([(245, 160), (270, 148), (295, 160)], 20), ([(450, 160), (475, 148), (500, 160)], 20),
+                 ([(200, 225), (225, 215), (250, 225)], 14), ([(490, 210), (520, 220), (545, 235)], 14),
+                 ([(165, 280), (180, 310), (175, 340)], 14), ([(565, 290), (575, 320), (570, 350)], 14)]:
+        t += m.line([(x + 3, y + 12) for x, y in r], "#2a2219", w + 14, op=.75)
+        t += m.line(r, "#7a6a52", w, op=.95)
+        t += m.line(r, "#9c8a6c", 4)
+    # Hügel im Süden
+    for cx, cy, rx, ry in [(265, 520, 30, 22), (410, 505, 22, 18), (485, 515, 26, 22), (555, 562, 20, 16), (330, 505, 16, 14)]:
+        t += g_hill(m, cx, cy, rx, ry, th, 3)
+    # Gebäude: zwei Hallen und kleinere Bauten
+    t += g_block(m, 218, 312, 298, 355, roof="#b49c76", ridge="#7c6748") + g_block(m, 432, 268, 512, 310, roof="#b49c76", ridge="#7c6748")
+    for h in [(335, 293, 382, 307), (248, 262, 285, 280), (455, 347, 490, 360), (512, 333, 540, 345), (320, 342, 345, 352),
+              (390, 340, 410, 350), (250, 438, 280, 452), (408, 436, 430, 465), (225, 190, 250, 205), (170, 195, 190, 206),
+              (515, 178, 530, 190), (585, 210, 605, 225), (132, 275, 150, 295), (130, 350, 146, 368), (150, 405, 170, 430),
+              (118, 485, 133, 502), (175, 488, 195, 500), (215, 573, 250, 590), (360, 140, 378, 160), (600, 330, 610, 350)]:
+        t += g_block(m, *h, roof="#a08a66", ridge="#6e5a3e", flat=True)
+    # Turm südlich der Mitte
+    a, b = m.p(320, 452)
+    t += f'<g filter="url(#sh)"><circle cx="{a:.0f}" cy="{b:.0f}" r="16" fill="#8a7457" stroke="#5d4c38" stroke-width="3"/><circle cx="{a:.0f}" cy="{b:.0f}" r="6" fill="#5d4c38"/></g>'
+    t += text(a, b + 42, "Turm", 22, COL["text"])
+    # Felsen im Osten, Büsche
+    for x, y, rx, ry in [(580, 295, 12, 10), (612, 372, 10, 9), (605, 410, 12, 12), (300, 290, 12, 10), (410, 315, 12, 10)]:
+        t += g_boulder(m, x, y, rx, ry)
+    t += g_bushes(m, [(160, 250), (570, 250), (300, 130), (440, 130), (160, 520), (570, 520), (225, 455), (505, 455),
+                      (130, 330), (600, 300), (380, 470), (250, 405), (480, 405)], th, 17)
+    t += g_point(m, 375, 500, "A") + g_point(m, 368, 207, "C")
+    t += text(*m.p(370, 128), "Hügel", 28, COL["text"])
+    t += text(*m.p(300, 375), "Mitte", 26, COL["text"])
+    plans = {
+        "links": [
+            ("S", (255, 497), [(113, 567), (200, 540)]),
+            ("S", (200, 465), None),
+            ("M", (215, 238), [(96, 462), (88, 330), (150, 235)]),
+            ("M", (285, 180), None),
+            ("J", (160, 252), None),
+            ("J", (160, 520), None),
+            ("L", (325, 195), [(96, 462), (100, 300), (240, 165)]),
+        ],
+    }
+    plans["rechts"] = [(c, (730 - x, y), [(730 - a, b) for a, b in r] if r else None) for c, (x, y), r in plans["links"]]
+    build("copperfield", m, t, [(113, 567), (96, 462)], [(617, 575), (640, 470)], (370, 390), plans, sides=("rechts", "links"))
+
+
 if __name__ == "__main__":
     himmelsdorf()
     mine()
     wuestensand()
     rockfield()
     middleburg()
+    copperfield()
     print("ok:", sorted(os.listdir(OUT)))
