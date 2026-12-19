@@ -35,7 +35,7 @@
       </div>
       <h3 class="map-index-title" id="kartenuebersicht">Alle Karten</h3>
       <div class="map-index">
-          <span class="map-tile" title="Skizze folgt"><i class="map-tile-ph">Skizze folgt</i><span>Alpenstadt</span></span>
+          <a class="map-tile done" href="#karte-alpenstadt"><img src="img/karten/alpenstadt-mini.svg?v=1" alt="" width="1000" height="1000" loading="lazy"><span>Alpenstadt</span></a>
           <span class="map-tile" title="Skizze folgt"><i class="map-tile-ph">Skizze folgt</i><span>Black Goldville</span></span>
           <span class="map-tile" title="Skizze folgt"><i class="map-tile-ph">Skizze folgt</i><span>Canal</span></span>
           <span class="map-tile" title="Skizze folgt"><i class="map-tile-ph">Skizze folgt</i><span>Canyon</span></span>
@@ -425,6 +425,43 @@
         <li><i class="dot n cJ">J2</i> <span>Hausrückseiten nahe dem Kreis: kurz schießen, weg, bevor Flanker kommen.</span></li>
         <li><i class="dot n cL">L1</i> <span>Kirchhügel: zuerst die schnellen Gegner dort bekämpfen.</span></li>
         <li><i class="dot n cL">L2</i> <span>Mit Abstand zur Mitte: Gegner-Schwere aufdecken, die über die Ostseite drücken.</span></li>
+      </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
+    </section>
+
+    <section class="card term-card map-card" id="karte-alpenstadt" data-side="unten">
+      <h3>Alpenstadt</h3>
+      <p>Städtchen in den Alpen. Ein flacher Fluss teilt die Karte: Im Süden liegt die Stadt mit der Basis an der Kirche und dahinter die Burg, im Norden Hügel und offene Felder. Jeder Panzer kann durch den Fluss fahren. Über die Brücken geht es schneller, aber dort stehst du offen.</p>
+      <div class="map-switch" role="group" aria-label="Startseite">
+        <button type="button" data-side="unten" class="on">Start unten links</button>
+        <button type="button" data-side="oben">Start oben rechts</button>
+      </div>
+      <img class="map-img" src="img/karten/alpenstadt-unten.svg?v=6" data-v="6" data-base="img/karten/alpenstadt" alt="Kartenskizze Alpenstadt mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Stadt von Südwesten: langsam und gerade zur Basis an der Kirche. An Hausecken anwinkeln.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Hinter der Stadt vor der Burg: freie Schusslinien für Schwere und Jagdpanzer. Mit den Deckungen rund um die Stadt halten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Häuser am Südrand der Stadt: hinter Häusern nachladen, dann angewinkelt wieder raus.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Hügel im Nordwesten bei Punkt A: hull-down an den Hügelkämmen. Hier ist meist der Hauptkampf.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Offene Felder im Norden: Stellen zum Aufdecken. Nach dem Durchbruch nachrücken.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Zusätzlich über die Mitte am Fluss: mehr Panzer in den Kampf im Nordwesten bringen und den Gegnern in die Seite fahren.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Diesseits des Flusses hinter fester Deckung: die Mittleren schräg von hinten unterstützen.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Graben Richtung Punkt A: mittlere Schusslinien, gut geschützt.</span></li>
+        <li><i class="dot n cJ">J3</i> <span>Vor der Burg mit den Schweren: freie Schusslinien auf die Stadt.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Nordwesten aufdecken und um Punkt A kämpfen.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Fuß der Brücke zwischen A und der Stadt: kurz rausschauen. Auf Schüsse aus der Stadt achten.</span></li>
+      </ul>
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Stadt von Norden über die Ostbrücke: langsam zur Basis an der Kirche. An Hausecken anwinkeln.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Hinter der Stadt vor der Burg: freie Schusslinien für Schwere und Jagdpanzer. Mit den Deckungen rund um die Stadt halten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Häuser am Ostrand der Stadt: hinter Häusern nachladen, dann angewinkelt wieder raus.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Hügel im Norden Richtung Punkt A: hull-down an den Hügelkämmen. Hier ist meist der Hauptkampf.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Offene Felder im Norden: Stellen zum Aufdecken. Nach dem Durchbruch nachrücken.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Zusätzlich über die Mitte am Fluss: mehr Panzer in den Kampf im Nordwesten bringen und den Gegnern in die Seite fahren.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Nördlich des Flusses hinter fester Deckung: die Mittleren schräg von hinten unterstützen.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Anhöhe hinter den Feldern: lange Schusslinien nach Westen.</span></li>
+        <li><i class="dot n cJ">J3</i> <span>Vor der Burg mit den Schweren: freie Schusslinien auf die Stadt.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Nordwesten aufdecken und um Punkt A kämpfen.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Fuß der Brücke zwischen A und der Stadt: kurz rausschauen. Auf Schüsse aus der Stadt achten.</span></li>
       </ul>
       <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>

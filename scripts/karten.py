@@ -1035,12 +1035,102 @@ def castilla():
     build2("castilla", m, t, [(492, 175)], [(512, 773)], (492, 485), SPOTS["castilla"])
 
 
+AL_U = [
+ ("S1", (500, 640), "Stadt von Südwesten: langsam und gerade zur Basis an der Kirche. An Hausecken anwinkeln."),
+ ("S2", (770, 700), "Hinter der Stadt vor der Burg: freie Schusslinien für Schwere und Jagdpanzer. Mit den Deckungen rund um die Stadt halten."),
+ ("S3", (590, 740), "Häuser am Südrand der Stadt: hinter Häusern nachladen, dann angewinkelt wieder raus."),
+ ("M1", (250, 285), "Hügel im Nordwesten bei Punkt A: hull-down an den Hügelkämmen. Hier ist meist der Hauptkampf."),
+ ("M2", (470, 190), "Offene Felder im Norden: Stellen zum Aufdecken. Nach dem Durchbruch nachrücken."),
+ ("M3", (330, 420), "Zusätzlich über die Mitte am Fluss: mehr Panzer in den Kampf im Nordwesten bringen und den Gegnern in die Seite fahren."),
+ ("J1", (200, 470), "Diesseits des Flusses hinter fester Deckung: die Mittleren schräg von hinten unterstützen."),
+ ("J2", (165, 330), "Graben Richtung Punkt A: mittlere Schusslinien, gut geschützt."),
+ ("J3", (830, 790), "Vor der Burg mit den Schweren: freie Schusslinien auf die Stadt."),
+ ("L1", (360, 300), "Nordwesten aufdecken und um Punkt A kämpfen."),
+ ("L2", (405, 455), "Fuß der Brücke zwischen A und der Stadt: kurz rausschauen. Auf Schüsse aus der Stadt achten."),
+]
+AL_O = [
+ ("S1", (700, 455), "Stadt von Norden über die Ostbrücke: langsam zur Basis an der Kirche. An Hausecken anwinkeln."),
+ ("S2", (850, 640), "Hinter der Stadt vor der Burg: freie Schusslinien für Schwere und Jagdpanzer. Mit den Deckungen rund um die Stadt halten."),
+ ("S3", (765, 560), "Häuser am Ostrand der Stadt: hinter Häusern nachladen, dann angewinkelt wieder raus."),
+ ("M1", (470, 250), "Hügel im Norden Richtung Punkt A: hull-down an den Hügelkämmen. Hier ist meist der Hauptkampf."),
+ ("M2", (640, 230), "Offene Felder im Norden: Stellen zum Aufdecken. Nach dem Durchbruch nachrücken."),
+ ("M3", (560, 330), "Zusätzlich über die Mitte am Fluss: mehr Panzer in den Kampf im Nordwesten bringen und den Gegnern in die Seite fahren."),
+ ("J1", (640, 320), "Nördlich des Flusses hinter fester Deckung: die Mittleren schräg von hinten unterstützen."),
+ ("J2", (720, 180), "Anhöhe hinter den Feldern: lange Schusslinien nach Westen."),
+ ("J3", (900, 560), "Vor der Burg mit den Schweren: freie Schusslinien auf die Stadt."),
+ ("L1", (380, 200), "Nordwesten aufdecken und um Punkt A kämpfen."),
+ ("L2", (455, 385), "Fuß der Brücke zwischen A und der Stadt: kurz rausschauen. Auf Schüsse aus der Stadt achten."),
+]
+SPOTS["alpenstadt"] = {"unten": AL_U, "oben": AL_O}
+
+
+# ---------------------------------------------------------------- Alpenstadt (Draufsicht 1000 px), Start unten links / oben rechts
+def alpenstadt():
+    m = Map((46, 943, 12, 912))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
+    # Hügel mit felsigen Rändern
+    for poly, n in (([(110, 200), (220, 180), (300, 230), (290, 330), (200, 345), (120, 320)], 14),
+                    ([(330, 230), (420, 200), (520, 210), (560, 280), (480, 330), (380, 320)], 14),
+                    ([(400, 140), (520, 120), (600, 150), (580, 200), (450, 200)], 8),
+                    ([(690, 150), (800, 150), (810, 215), (700, 215)], 8), ([(690, 250), (780, 250), (780, 320), (700, 320)], 8),
+                    ([(200, 580), (330, 570), (380, 620), (330, 670), (220, 660)], 12),
+                    ([(240, 740), (370, 730), (400, 800), (310, 840), (250, 820)], 10),
+                    ([(830, 410), (920, 420), (920, 470), (840, 470)], 6), ([(40, 790), (150, 800), (130, 900), (40, 900)], 6),
+                    ([(120, 380), (190, 370), (200, 450), (130, 460)], 6)):
+        t += g_poly_hill(m, poly, th, 2) + g_rocks(m, poly, th, n, int(poly[0][0] + poly[0][1]))
+    # Bahn-Viadukt im Nordwesten und Gleise
+    t += m.line([(100, 0), (40, 230)], "#c9a48e", 26) + m.line([(100, 0), (40, 230)], "#8f6b5a", 4, dash="10 10")
+    for pts in ([(230, 125), (440, 112), (560, 95), (620, 120), (660, 160), (700, 230), (800, 240)], [(130, 330), (220, 250), (310, 230), (380, 200), (420, 160), (560, 100)]):
+        t += m.line(pts, "#6a5a4a", 7, op=.8) + m.line(pts, "#3e342b", 11, dash="2 9", op=.6)
+    # Wege
+    for pts, w in (([(300, 280), (400, 400), (440, 420), (480, 460), (560, 520), (630, 570), (700, 600), (760, 680), (830, 760), (900, 820)], 14),
+                   ([(480, 465), (620, 455), (780, 455)], 14), ([(780, 455), (790, 340), (810, 280), (870, 200), (960, 140)], 12),
+                   ([(590, 720), (592, 800), (580, 920)], 12), ([(130, 250), (100, 400), (130, 560), (150, 640), (190, 720), (220, 800), (190, 920)], 12),
+                   ([(220, 760), (330, 700), (480, 650)], 10), ([(230, 120), (400, 115), (540, 95), (600, 40)], 10),
+                   ([(370, 0), (380, 180), (320, 240), (300, 280)], 10), ([(640, 120), (680, 220), (800, 240)], 10),
+                   ([(790, 460), (900, 500), (965, 530)], 10), ([(760, 610), (910, 610)], 10),
+                   ([(490, 470), (490, 720), (600, 720), (700, 650), (760, 610), (785, 540), (780, 455)], 14),
+                   ([(130, 250), (180, 190), (260, 180), (300, 230)], 10), ([(620, 455), (640, 600)], 10)):
+        t += g_road(m, pts, th, w)
+    # Fluss mit vier Brücken
+    river = [(40, 655), (100, 615), (160, 590), (250, 565), (330, 530), (380, 490), (410, 450), (440, 415), (500, 385), (560, 370), (650, 358), (740, 352), (790, 345), (860, 330), (965, 310)]
+    t += g_water(m, river_poly(river, 26), th)
+    t += o_bridge(m, 410, 400, 465, 445, 26) + o_bridge(m, 785, 310, 778, 395, 26) + o_bridge(m, 140, 560, 152, 650, 26)
+    t += o_bridge(m, 592, 765, 590, 830, 26)
+    # Stadt
+    rnd = random.Random(3)
+    for x0, y0, x1, y1 in [(560, 470, 630, 540), (670, 470, 735, 560), (505, 540, 560, 620), (640, 600, 710, 680), (505, 665, 600, 715),
+                           (505, 395, 600, 440), (650, 385, 690, 425), (450, 480, 490, 560)]:
+        # Häuserblock mit Innenhof: Häuser rundherum
+        d = 14
+        for h in [(x0, y0, x1, y0 + d), (x0, y1 - d, x1, y1), (x0, y0 + d, x0 + d, y1 - d), (x1 - d, y0 + d, x1, y1 - d)]:
+            t += g_block(m, *h, roof=rnd.choice(["#8a5a43", "#7a4f3c", "#6e6a72"]), ridge="#4e3328")
+    for h in [(700, 700, 730, 720), (740, 630, 760, 660), (540, 585, 575, 620)]:
+        t += g_block(m, *h, roof=rnd.choice(["#8a5a43", "#7a4f3c"]), ridge="#4e3328")
+    t += g_block(m, 600, 545, 625, 580, roof="#a0453a", ridge="#6a2a22")  # Kirche
+    # Burg im Südosten
+    for h in [(800, 690, 890, 760), (730, 775, 790, 850)]:
+        t += g_block(m, *h, roof="#8d8a80", ridge="#5f5c55", flat=True)
+    # Fabrik und Gehöfte
+    t += g_block(m, 465, 800, 535, 855, roof="#9aa0a8", ridge="#6a7078", flat=True) + g_block(m, 500, 895, 545, 920, roof="#9aa0a8", ridge="#6a7078", flat=True)
+    for x, y, r in [(540, 100, 0), (885, 125, 20), (205, 205, 0), (135, 270, 30), (325, 420, 30), (145, 455, 90), (430, 645, 30), (320, 690, 0),
+                    (150, 730, 30), (185, 760, 0), (275, 885, 0), (640, 850, 0), (880, 585, 90), (940, 615, 0), (770, 485, 90), (745, 830, 0),
+                    (815, 845, 0), (665, 710, 30), (740, 730, 30), (880, 180, 20)]:
+        t += o_house(m, x, y, r)
+    t += g_bushes(m, [(200, 470), (165, 330), (360, 300), (470, 190), (640, 320), (720, 180), (830, 790), (900, 560), (405, 455), (300, 250), (560, 330), (250, 285)], th, 51)
+    t += text(*m.p(470, 760), "Stadt", 28, COL["text"]) + text(*m.p(850, 690), "Burg", 26, COL["text"])
+    t += text(*m.p(330, 175), "Hügel", 28, COL["text"]) + text(*m.p(255, 520), "Fluss", 22, COL["text"])
+    t += g_point(m, 315, 228, "A")
+    build2("alpenstadt", m, t, [(859, 160), (874, 280)], [(98, 723), (165, 810)], (621, 600), SPOTS["alpenstadt"])
+
+
 def write_lists(html_path):
     """Schreibt die nummerierten Positionen als Listen in karten.html (je Karte und Seite)."""
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1072,5 +1162,6 @@ if __name__ == "__main__":
     fortdespair()
     fallscreek()
     castilla()
+    alpenstadt()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
