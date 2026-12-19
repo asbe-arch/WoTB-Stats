@@ -120,17 +120,159 @@ def build(name, m, terrain, bases_top, bases_bottom, cap_xy, plans, sides=("unte
         save(f"{name}-{side}", b)
 
 
+# (code, (x, y), text) je Karte und Seite
+def mir(lst, f):
+    return [(c, f(*p), t) for c, p, t in lst]
+
+HD_U = [
+ ("S1", (722, 610), "Ostseite der Stadt: an den Häuserecken anwinkeln oder sidescrapen und die Straße halten."),
+ ("S2", (705, 500), "Zweite Straße im Osten: zusammen mit den anderen Schweren vorrücken."),
+ ("S3", (720, 345), "Vorstoß: in den ersten 30 Sekunden in die gegnerische Hälfte, wenn ihr viele Schwere seid."),
+ ("M1", (288, 560), "Westseite am Bahnhof: hinter den umgekippten Waggons Deckung."),
+ ("M2", (250, 400), "Weiter nördlich an den Gleisen: Gegner abfangen, die über den Bahnhof kommen."),
+ ("M3", (330, 610), "Häuser und Grube an der Mitte: für Panzer mit guter Rohrsenkung."),
+ ("J1", (180, 720), "Südende des Bahnhofs: lange Schusslinie nach Norden."),
+ ("J2", (410, 715), "Hinter den eigenen Panzern zwischen den Häusern: kurz herausfahren, schießen, zum Nachladen zurück."),
+ ("J3", (560, 800), "Straße vor dem Start: lange Linien, aber schwer zu spielen."),
+ ("L1", (242, 470), "Mit den Mittleren über die Westseite: von den Häuserecken aufdecken."),
+ ("L2", (215, 300), "Weit am Bahnhof: Gegner auf der Westseite früh aufdecken und zurück."),
+ ("L3", (470, 640), "Rand des Platzes: erst später im Gefecht, wenn eine Seite gewonnen ist."),
+]
+HD_O = mir(HD_U, lambda x, y: (x, 940 - y))
+HD_O = [(c, p, t.replace("Südende", "Nordende").replace("nach Norden", "nach Süden").replace("weiter nördlich", "weiter südlich").replace("Weiter nördlich", "Weiter südlich")) for c, p, t in HD_O]
+
+DS_U = [
+ ("S1", (720, 560), "Stadt von Süden: an den Häuserecken anwinkeln, dort ist der Hauptkampf."),
+ ("S2", (840, 540), "Zweite Häuserreihe: als Gruppe bleiben und gemeinsam schießen."),
+ ("S3", (760, 400), "Vorrücken Richtung Basis: erst, wenn die Gegner die Hälfte ihrer Trefferpunkte verloren haben oder in der Unterzahl sind."),
+ ("M1", (330, 560), "Dünenkamm: hull-down stehen, schießen und zurückrollen."),
+ ("M2", (420, 640), "Zweiter Kamm: Gegner in den Dünen beschießen."),
+ ("M3", (330, 420), "Vorderer Kamm Richtung Hügel mit dem Flugzeugwrack, der wichtigsten Stelle in den Dünen."),
+ ("M4", (540, 610), "Unter der Brücke: zwischen den Waggons hindurch auf Gegner schießen."),
+ ("J1", (592, 790), "Bahnübergang nahe dem Start: von hier schießt man über die halbe Karte."),
+ ("J2", (200, 720), "Hinten in den Dünen, später mit den Mittleren nachrücken."),
+ ("L1", (540, 520), "Zu Beginn entlang der Gleise: Schwere und Jagdpanzer der Gegner in den Dünen aufdecken."),
+ ("L2", (420, 430), "Dünenkamm: aufdecken und wieder abtauchen."),
+]
+DS_O = mir(DS_U, lambda x, y: (x, 920 - y))
+DS_O = [(c, p, t.replace("von Süden", "von Norden")) for c, p, t in DS_O]
+
+RF_O = [
+ ("S1", (610, 300), "Nordost-Seite: auf den Hügel, der fast die ganze Karte überblickt. Mit starker Frontpanzerung hull-down hinter den Felsbrocken."),
+ ("S2", (390, 440), "Felsgruppe vor der Mitte: hull-down oder sidescrapen und die Mitte halten."),
+ ("S3", (230, 640), "Südwest-Seite bei den Häusern: nur als Gruppe von mindestens vier, Deckung nutzen und gemeinsam schießen."),
+ ("M1", (540, 230), "Senke auf der Nordost-Seite: mit Panzerung Schüsse tauschen, wenn Gegner vorrücken."),
+ ("M2", (300, 720), "Südwest-Seite: mit den Schweren bei den Häusern."),
+ ("J1", (300, 390), "Erhöhter Busch mit Felsen als Deckung, Blick über die Wiesen."),
+ ("J2", (245, 480), "Busch auf der Anhöhe nahe dem Start: nur, wenn die Nordost-Seite verloren ist."),
+ ("L1", (500, 200), "Nordost-Seite: kurz aus der Deckung, Gegner-Jagdpanzer aufdecken."),
+ ("L2", (470, 380), "Schneller Vorstoß über die Mitte: sehen, wohin die Gegner fahren, dann zurück."),
+]
+RF_U = mir(RF_O, lambda x, y: (960 - x, 965 - y))
+RF_U = [(c, p, t.replace("Nordost", "XX").replace("Südwest", "Nordost").replace("XX", "Südwest")) for c, p, t in RF_U]
+
+MB_U = [
+ ("S1", (300, 610), "Stadt von Süden: als Gruppe eine Straße nehmen und Gegner nacheinander gemeinsam beschießen."),
+ ("S2", (330, 530), "Straße mit den Müllhaufen: früh besetzen."),
+ ("S3", (560, 650), "Hügelaufgang: wenn Gegner-Schwere den Hügel hochfahren, mit Hilfe gemeinsam hoch, nicht allein."),
+ ("M1", (600, 575), "Hügel von Süden: schnell hin, dort ist der wichtigste Kampf."),
+ ("M2", (535, 470), "Kante, wo es zur Stadt hinuntergeht: gut, wenn du allein auf dem Hügel bist."),
+ ("M3", (665, 400), "Mitte des Hügels: nicht von Gegner-Mittleren aufdecken lassen."),
+ ("J1", (395, 625), "Büsche an der Straße am Ostrand der Stadt: lange Schusslinie über die Wiese."),
+ ("J2", (385, 555), "Zweiter Busch daneben: früh besetzen, bei Rückzug mit dem Team zurück."),
+ ("L1", (665, 635), "Hügelaufgang: zuerst schauen, ob Gegner-Schwere hochkommen."),
+ ("L2", (745, 420), "Außen herum in den Rücken der Gegner: schießen und zurück, vorher einen Jagdpanzer um Deckung bitten."),
+]
+MB_O = mir(MB_U, lambda x, y: (x, 864 - y))
+MB_O = [(c, p, t.replace("von Süden", "von Norden")) for c, p, t in MB_O]
+
+CF_L = [
+ ("S1", (255, 497), "Hügel im Süden: hull-down, Turmpanzerung und Rohrsenkung nutzen."),
+ ("S2", (200, 465), "Zweiter Hügel: Vorstöße aufhalten, nicht über offenes Gelände angreifen."),
+ ("S3", (330, 505), "Hügel bei Punkt A: verteidigen, nahe am Start bleiben."),
+ ("M1", (215, 238), "Hügel im Norden: von oben in die Mitte schießen."),
+ ("M2", (285, 180), "Weiter auf den Hügeln Richtung Punkt C: für gepanzerte Mittlere."),
+ ("J1", (160, 252), "Büsche auf den Hügeln im Norden: Blick über fast die ganze Karte."),
+ ("J2", (160, 520), "Versteckter Busch im Süden: mehr als 10 Meter hinter dem Busch stehen und beim Schießen nicht bewegen."),
+ ("L1", (325, 195), "Hügel im Norden: Gegner aufdecken und beschießen."),
+ ("L2", (300, 300), "Zwischen den Hallen: nur für kleine, schnelle Leichte."),
+]
+CF_R = mir(CF_L, lambda x, y: (730 - x, y))
+
+DR_O = [
+ ("S1", (250, 330), "Senke im Westen: hier kämpfen meist die Schweren, hinter Felsen Deckung."),
+ ("S2", (300, 385), "Baumreihen in der Senke: gemeinsam vorgehen."),
+ ("S3", (240, 545), "Weiter in die Senke: nur mit Unterstützung."),
+ ("M1", (655, 330), "Busch auf dem Hügel: stehen bleiben und Gegner beschießen, die herausfahren."),
+ ("M2", (720, 285), "Felsen auf dem Hügel: erst weiterfahren, wenn die Gegner-Jagdpanzer aufgedeckt sind."),
+ ("M3", (395, 165), "Äußerstes Haus auf der Westseite: Blick auf Jagdpanzer am Kartenrand und Schwere in der Senke. Nach dem ersten Aufdecken weiter."),
+ ("J1", (112, 290), "Büsche am Kartenrand: Blick in die Senke."),
+ ("J2", (345, 270), "Westrand des Dorfs: Blick in die Senke."),
+ ("L1", (615, 395), "Hügel: von den Felsen aufdecken und sofort zurück."),
+ ("L2", (700, 450), "Zweite Stelle auf dem Hügel: nach dem ersten Aufdecken hierher wechseln."),
+]
+DR_U = mir(DR_O, lambda x, y: (x, 925 - y))
+
+FD_U = [
+ ("S1", (300, 455), "Festungsmauern der Burg: hinter Mauern anwinkeln oder sidescrapen."),
+ ("S2", (345, 485), "Ruinen an der Burg: die Burgseite halten."),
+ ("S3", (390, 400), "Vorstoß in die Mitte: nur gemeinsam."),
+ ("M1", (110, 300), "Über den Rand zu den Hütten bei der Basis."),
+ ("M2", (150, 225), "Hütten: von dort die Mitte beschießen und den Gegnern in die Seite fahren."),
+ ("J1", (95, 425), "Am Rand hinter Deckung: Blick auf die offene Mitte."),
+ ("J2", (210, 505), "Hinter den Mauerresten nahe dem Start."),
+ ("L1", (235, 375), "Ruinen in der Mitte: kurz aufdecken und zurück."),
+ ("L2", (215, 160), "Hütten: Gegner aufdecken, die zur Basis wollen."),
+]
+FD_O = [
+ ("S1", (480, 300), "Mauerreste an der Burgseite: anwinkeln oder sidescrapen."),
+ ("S2", (440, 335), "Ruinen vor der Burg: die Burgseite halten."),
+ ("S3", (370, 330), "Vorstoß in die Mitte: nur gemeinsam."),
+ ("M1", (240, 140), "Über den Rand zu den Hütten bei der Basis."),
+ ("M2", (195, 175), "Hütten: von dort die Mitte beschießen und den Gegnern in die Seite fahren."),
+ ("J1", (525, 205), "Am Rand hinter Deckung: Blick auf die offene Mitte."),
+ ("J2", (420, 145), "Hinter den Gebäuden nahe dem Start."),
+ ("L1", (400, 285), "Ruinen in der Mitte: kurz aufdecken und zurück."),
+ ("L2", (300, 115), "Hütten: Gegner aufdecken, die zur Basis wollen."),
+]
+
+SPOTS = {"himmelsdorf": {"unten": HD_U, "oben": HD_O}, "wuestensand": {"unten": DS_U, "oben": DS_O},
+         "rockfield": {"oben": RF_O, "unten": RF_U}, "middleburg": {"unten": MB_U, "oben": MB_O},
+         "copperfield": {"links": CF_L, "rechts": CF_R}, "deadrail": {"oben": DR_O, "unten": DR_U},
+         "fortdespair": {"unten": FD_U, "oben": FD_O}}
+
+MN_U = [
+ ("S1", (560, 615), "Südaufgang des Hügels: hull-down hinter den Felsen."),
+ ("S2", (640, 590), "Hang über der Dorfstraße: anwinkeln, Gegner aus dem Dorf aufhalten."),
+ ("S3", (430, 615), "Aufgang an der Weststraße: hull-down, falls Gegner von der Wasserseite kommen."),
+ ("S4", (700, 520), "Rand des Dorfs: nur wenn ihr mindestens drei Schwere seid."),
+ ("M1", (500, 530), "Oben auf dem Hügel: hull-down hinter dem Felsring, von hier sieht man fast die ganze Karte."),
+ ("M2", (600, 525), "Ostseite des Hügels: von oben ins Dorf schießen."),
+ ("M3", (470, 700), "Büsche südlich des Hügels: auf Gegner warten, die hochfahren, statt selbst früh hochzufahren."),
+ ("M4", (330, 560), "Felsrücken am Wasser: Flanke Richtung Inseln, nur wenn dort sonst niemand ist."),
+ ("J1", (470, 755), "Mit Blick auf die Hügelkuppe: wer über die Kuppe kommt, steht frei."),
+ ("J2", (640, 705), "An der Dorfstraße mit langer Schusslinie."),
+ ("J3", (400, 860), "Weiter hinten in Deckung, sicher vor Angriffen von hinten."),
+ ("L1", (535, 565), "Hügelrand: aufdecken und zurück hinter die Kuppe."),
+ ("L2", (175, 520), "Leuchtturm-Insel: flankieren, nur zu zweit oder mit Unterstützung."),
+ ("L3", (630, 560), "Osthang: Gegner im Dorf aufdecken."),
+]
+MN_O_XY = {"S1": (530, 335), "S2": (430, 378), "S3": (612, 298), "S4": (695, 352), "M1": (545, 405), "M2": (470, 440), "M3": (450, 285),
+           "M4": (300, 300), "J1": (400, 250), "J2": (240, 180), "J3": (610, 250), "L1": (625, 425), "L2": (150, 430), "L3": (505, 262)}
+MN_O = [(c, MN_O_XY[c], t.replace("Süd", "Nord").replace("südlich", "nördlich")) for c, p, t in MN_U]
+SPOTS["mine"] = {"unten": MN_U, "oben": MN_O}
+
 # ---------------------------------------------------------------- Himmelsdorf (Screenshot 950 px)
 def himmelsdorf():
     m = Map((65, 765, 70, 888))
-    th = THEMES["schnee"]
+    th = THEMES["o_schnee"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
     # Ring-Straße und Straßen um den Platz
     t += g_road(m, [(240, 170), (330, 150), (620, 150), (720, 200), (740, 330), (730, 600), (720, 760), (620, 860), (330, 860), (240, 800), (235, 500), (240, 170)], th, 24)
     t += g_road(m, [(330, 330), (640, 330), (640, 640), (330, 640), (330, 330)], th, 18)
     # Platz (offen, heller Schnee) mit Denkmal
     a, b = m.p(345, 395); c, d = m.p(645, 640)
-    t += f'<rect x="{a:.0f}" y="{b:.0f}" width="{c-a:.0f}" height="{d-b:.0f}" rx="20" fill="#3b4558" opacity=".8"/>'
+    t += f'<rect x="{a:.0f}" y="{b:.0f}" width="{c-a:.0f}" height="{d-b:.0f}" rx="20" fill="#eef1f6" opacity=".9"/>'
     t += g_hill(m, 510, 490, 26, 26, th, 2)
     # Bahnhof: Gleise, Bahnsteig, Waggons
     for x in (112, 128, 145, 222, 236):
@@ -155,32 +297,14 @@ def himmelsdorf():
     # Bäume und Büsche zwischen den Blöcken
     t += g_bushes(m, [(300, 300), (290, 650), (560, 360), (420, 640), (690, 520), (520, 640), (250, 760), (700, 340), (360, 560), (610, 560)], th, 9)
     t += text(*m.p(430, 450), "Platz", 30, COL["text"])
-    plans = {
-        "unten": [
-            ("S", (722, 610), [(490, 770), (580, 790), (712, 712)]),
-            ("S", (705, 520), None),
-            ("M", (288, 560), [(260, 745), (250, 660)]),
-            ("J", (180, 720), None),
-            ("J", (410, 715), None),
-            ("L", (242, 470), [(255, 745), (240, 600)]),
-        ],
-        "oben": [
-            ("S", (722, 330), [(500, 175), (610, 165), (720, 230)]),
-            ("S", (705, 420), None),
-            ("M", (290, 390), [(250, 185), (255, 280)]),
-            ("J", (180, 230), None),
-            ("J", (420, 240), None),
-            ("L", (242, 300), [(250, 185), (240, 240)]),
-        ],
-    }
-    build("himmelsdorf", m, t, [(249, 182), (406, 172), (502, 172)], [(249, 745), (393, 786), (490, 765)], (510, 490), plans)
+    build2("himmelsdorf", m, t, [(249, 182), (406, 172), (502, 172)], [(249, 745), (393, 786), (490, 765)], (510, 490), SPOTS["himmelsdorf"])
 
 
 # ---------------------------------------------------------------- Mine (Screenshot 996 px)
 # ---------------------------------------------------------------- Wüstensand / Desert Sands (Screenshot 980 px)
 def wuestensand():
     m = Map((70, 918, 72, 900))
-    th = THEMES["wueste"]
+    th = THEMES["o_wueste"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
     # Dünen im Westen: Kamm mit Sonnen- und Schattenseite
     ridges = [[(170, 190), (230, 170), (300, 175), (380, 200), (450, 170)],
@@ -194,9 +318,9 @@ def wuestensand():
               [(380, 775), (460, 760), (525, 800)],
               [(150, 650), (200, 700), (190, 780)]]
     for r in ridges:
-        t += m.line([(x + 4, y + 22) for x, y in r], "#2a2219", 46, op=.8)
-        t += m.line([(x - 2, y - 10) for x, y in r], "#5d4d37", 30, op=.9)
-        t += m.line(r, "#8a7553", 5)
+        t += m.line([(x + 4, y + 22) for x, y in r], "#8f7448", 46, op=.55)
+        t += m.line([(x - 2, y - 10) for x, y in r], "#b39563", 30, op=.95)
+        t += m.line(r, "#d9c295", 5)
     t += f'<g transform="translate({m.p(245, 450)[0]:.0f},{m.p(245, 450)[1]:.0f})"><path d="M-14,22 L0,-26 L14,22 M-9,4 H9 M-5,-10 H5" stroke="#b9a37c" stroke-width="4" fill="none"/></g>'
     t += text(*m.p(300, 470), "Dünen", 34, COL["text"])
     # Bahnlinie mit Zug
@@ -223,27 +347,7 @@ def wuestensand():
         t += g_block(m, 795 + dx, y, 812 + dx, y + 14, roof="#c2aa82", ridge="#7c6748", flat=True)
     t += g_bushes(m, [(630, 420), (700, 470), (860, 600), (620, 560), (592, 735), (600, 228), (240, 210), (330, 640), (470, 520), (200, 580)], th, 4)
     t += text(*m.p(760, 230), "Stadt", 32, COL["text"])
-    plans = {
-        "unten": [
-            ("S", (720, 560), [(717, 786), (700, 660)]),
-            ("S", (840, 540), None),
-            ("M", (330, 560), [(282, 755), (300, 650)]),
-            ("M", (420, 640), None),
-            ("J", (592, 790), None),
-            ("J", (200, 720), None),
-            ("L", (540, 520), [(282, 755), (420, 800), (545, 760)]),
-        ],
-        "oben": [
-            ("S", (720, 340), [(717, 165), (690, 250)]),
-            ("S", (850, 320), None),
-            ("M", (330, 330), [(245, 165), (300, 250)]),
-            ("M", (430, 290), None),
-            ("J", (592, 175), None),
-            ("J", (190, 230), None),
-            ("L", (540, 360), [(245, 165), (420, 120), (545, 160)]),
-        ],
-    }
-    build("wuestensand", m, t, [(245, 165), (717, 165)], [(282, 755), (717, 786)], (706, 460), plans)
+    build2("wuestensand", m, t, [(245, 165), (717, 165)], [(282, 755), (717, 786)], (706, 460), SPOTS["wuestensand"])
 
 
 # ---------------------------------------------------------------- Gelände-Stil (Höhenlinien, Wald, Büsche, Wasser)
@@ -261,6 +365,12 @@ def _inside(pt, poly):
 
 
 THEMES = {
+    "o_gras": {"ground": "#556f3a", "ground2": "#647f43", "hill": ["#5d7840", "#668246", "#6f8c4d", "#789655"], "line": "#4a6232",
+               "tree": "#2f4a26", "tree_s": "#3d5e2f", "bush": "#3f6b34", "sand": "#c8b27a", "road": "#c9b98d", "rock": "#9a9786"},
+    "o_schnee": {"ground": "#dfe4ec", "ground2": "#e9edf3", "hill": ["#d3d9e3", "#c9d0dc", "#bfc7d4", "#b5becc"], "line": "#9aa5b8",
+                 "tree": "#3b5446", "tree_s": "#4d6a58", "bush": "#55705e", "sand": "#cfd5de", "road": "#a59d92", "rock": "#8f96a3"},
+    "o_wueste": {"ground": "#c4a46e", "ground2": "#cdb07c", "hill": ["#b99862", "#ae8d58", "#a3824e", "#987745"], "line": "#8a6c3e",
+                 "tree": "#6b7a3f", "tree_s": "#7d8d4a", "bush": "#7a8a45", "sand": "#d6bf8c", "road": "#dcc79a", "rock": "#a08a6c"},
     "gras": {"ground": "#1c2a25", "ground2": "#213229", "hill": ["#26392f", "#2e4436", "#37503e", "#425c47"], "line": "#56705d",
              "tree": "#1f4a33", "tree_s": "#2f6a4a", "bush": "#2f6b48", "sand": "#4a4636", "road": "#4b4637", "rock": "#5a6470"},
     "schnee": {"ground": "#2a3343", "ground2": "#313b4d", "hill": ["#323d50", "#3a465b", "#435066", "#4d5a71"], "line": "#6b7892",
@@ -384,7 +494,7 @@ def g_boulder(m, x, y, rx, ry, rot=0):
 
 def rockfield():
     m = Map((65, 915, 55, 910))
-    th = THEMES["gras"]
+    th = THEMES["o_gras"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
     # Berge an den Ecken (nicht befahrbar)
     for poly in ([(620, 0), (1000, 0), (1000, 400), (860, 420), (830, 330), (790, 200), (700, 120), (620, 60)],
@@ -426,31 +536,13 @@ def rockfield():
         t += g_boulder(m, *r)
     for x, y in [(180, 620), (245, 720), (370, 805)]:
         t += g_house(m, x, y, 30, 26)
-    plans = {
-        "oben": [
-            ("S", (390, 440), [(288, 247), (330, 360)]),
-            ("S", (445, 470), None),
-            ("M", (610, 320), [(288, 247), (420, 190), (560, 250)]),
-            ("J", (300, 400), None),
-            ("J", (245, 470), None),
-            ("L", (505, 380), [(235, 247), (400, 300)]),
-        ],
-        "unten": [
-            ("S", (560, 610), [(713, 686), (640, 640)]),
-            ("S", (510, 560), None),
-            ("M", (330, 650), [(724, 750), (560, 800), (420, 720)]),
-            ("J", (680, 560), None),
-            ("J", (640, 500), None),
-            ("L", (560, 460), [(713, 686), (620, 560)]),
-        ],
-    }
-    build("rockfield", m, t, [(235, 247), (288, 247)], [(713, 686), (724, 750)], (437, 547), plans)
+    build2("rockfield", m, t, [(235, 247), (288, 247)], [(713, 686), (724, 750)], (437, 547), SPOTS["rockfield"])
 
 
 # ---------------------------------------------------------------- Middleburg (Screenshot 895 px), Stadt im Westen, Hügel im Osten
 def middleburg():
     m = Map((92, 802, 73, 800))
-    th = THEMES["gras"]
+    th = THEMES["o_gras"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
     # Berge am Ostrand (nicht befahrbar)
     rim = [(690, 0), (900, 0), (900, 894), (775, 894), (785, 700), (800, 520), (775, 320), (790, 160), (740, 70)]
@@ -486,27 +578,7 @@ def middleburg():
     t += text(*m.p(150, 205), "Stadt", 32, COL["text"])
     t += text(*m.p(640, 470), "Hügel", 34, COL["text"])
     t += text(*m.p(448, 538), "Kirche", 24, COL["text"])
-    plans = {
-        "unten": [
-            ("S", (300, 610), [(353, 747), (300, 700)]),
-            ("S", (330, 540), None),
-            ("M", (600, 575), [(703, 770), (650, 660)]),
-            ("M", (535, 470), None),
-            ("J", (395, 625), None),
-            ("J", (385, 555), None),
-            ("L", (665, 635), [(703, 770), (690, 690)]),
-        ],
-        "oben": [
-            ("S", (260, 320), [(318, 117), (290, 200)]),
-            ("S", (300, 380), None),
-            ("M", (610, 360), [(663, 137), (680, 250)]),
-            ("M", (540, 450), None),
-            ("J", (395, 330), None),
-            ("J", (385, 255), None),
-            ("L", (655, 280), [(663, 137), (680, 210)]),
-        ],
-    }
-    build("middleburg", m, t, [(318, 117), (663, 137)], [(353, 747), (703, 770)], (205, 480), plans)
+    build2("middleburg", m, t, [(318, 117), (663, 137)], [(353, 747), (703, 770)], (205, 480), SPOTS["middleburg"])
 
 
 # ---------------------------------------------------------------- Copperfield (Screenshot 722 px), Start links / rechts, beide im Süden
@@ -518,7 +590,7 @@ def g_point(m, x, y, letter):
 
 def copperfield():
     m = Map((58, 680, 98, 630))
-    th = THEMES["wueste"]
+    th = THEMES["o_wueste"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
     # Felsrand außen und Steinbruchkante im Süden (nicht befahrbar)
     for poly in ([(0, 0), (722, 0), (722, 722), (0, 722), (0, 640), (58, 640), (40, 520), (55, 380), (50, 250), (60, 120), (120, 85), (300, 70), (500, 75), (660, 85), (690, 200), (680, 400), (690, 560), (680, 640), (0, 640)],):
@@ -540,9 +612,9 @@ def copperfield():
                  ([(245, 160), (270, 148), (295, 160)], 20), ([(450, 160), (475, 148), (500, 160)], 20),
                  ([(200, 225), (225, 215), (250, 225)], 14), ([(490, 210), (520, 220), (545, 235)], 14),
                  ([(165, 280), (180, 310), (175, 340)], 14), ([(565, 290), (575, 320), (570, 350)], 14)]:
-        t += m.line([(x + 3, y + 12) for x, y in r], "#2a2219", w + 14, op=.75)
-        t += m.line(r, "#7a6a52", w, op=.95)
-        t += m.line(r, "#9c8a6c", 4)
+        t += m.line([(x + 3, y + 12) for x, y in r], "#8f7448", w + 14, op=.55)
+        t += m.line(r, "#b39563", w, op=.95)
+        t += m.line(r, "#d9c295", 4)
     # Hügel im Süden
     for cx, cy, rx, ry in [(265, 520, 30, 22), (410, 505, 22, 18), (485, 515, 26, 22), (555, 562, 20, 16), (330, 505, 16, 14)]:
         t += g_hill(m, cx, cy, rx, ry, th, 3)
@@ -565,28 +637,16 @@ def copperfield():
     t += g_point(m, 375, 500, "A") + g_point(m, 368, 207, "C")
     t += text(*m.p(370, 128), "Hügel", 28, COL["text"])
     t += text(*m.p(300, 375), "Mitte", 26, COL["text"])
-    plans = {
-        "links": [
-            ("S", (255, 497), [(113, 567), (200, 540)]),
-            ("S", (200, 465), None),
-            ("M", (215, 238), [(96, 462), (88, 330), (150, 235)]),
-            ("M", (285, 180), None),
-            ("J", (160, 252), None),
-            ("J", (160, 520), None),
-            ("L", (325, 195), [(96, 462), (100, 300), (240, 165)]),
-        ],
-    }
-    plans["rechts"] = [(c, (730 - x, y), [(730 - a, b) for a, b in r] if r else None) for c, (x, y), r in plans["links"]]
-    build("copperfield", m, t, [(113, 567), (96, 462)], [(617, 575), (640, 470)], (370, 390), plans, sides=("rechts", "links"))
+    build2("copperfield", m, t, [(113, 567), (96, 462)], [(617, 575), (640, 470)], (370, 390), SPOTS["copperfield"], sides=("rechts", "links"))
 
 
 # ---------------------------------------------------------------- Dead Rail (Screenshot 900 px), Bahnhof in der Mitte, Start oben / unten
 def deadrail():
     m = Map((55, 850, 50, 850))
-    th = THEMES["schnee"]
+    th = THEMES["o_schnee"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
     # Senke im Westen (dunkler), Hügel im Osten
-    t += f'<ellipse cx="{m.p(200, 460)[0]:.0f}" cy="{m.p(200, 460)[1]:.0f}" rx="210" ry="390" fill="#252d3b" opacity=".7"/>'
+    t += f'<ellipse cx="{m.p(200, 460)[0]:.0f}" cy="{m.p(200, 460)[1]:.0f}" rx="210" ry="390" fill="#c3cad6" opacity=".7"/>'
     east = [(610, 120), (800, 110), (845, 300), (835, 700), (790, 830), (610, 830), (630, 620), (615, 330)]
     t += g_poly_hill(m, east, th, 3)
     # Wege
@@ -625,33 +685,13 @@ def deadrail():
     t += g_bushes(m, [(110, 270), (110, 650), (335, 205), (335, 720), (655, 320), (655, 605), (600, 260), (600, 660), (250, 300), (250, 625)], th, 19)
     t += text(*m.p(190, 470), "Senke", 32, COL["text"])
     t += text(*m.p(735, 410), "Hügel", 32, COL["text"])
-    plans = {
-        "oben": [
-            ("S", (250, 330), [(387, 121), (300, 220)]),
-            ("S", (300, 385), None),
-            ("M", (655, 330), [(558, 116), (630, 210)]),
-            ("M", (720, 285), None),
-            ("J", (112, 290), [(387, 121), (200, 150)]),
-            ("J", (345, 270), None),
-            ("L", (615, 395), [(558, 116), (600, 250)]),
-        ],
-        "unten": [
-            ("S", (250, 595), [(378, 798), (300, 705)]),
-            ("S", (300, 540), None),
-            ("M", (655, 595), [(491, 809), (630, 715)]),
-            ("M", (720, 640), None),
-            ("J", (112, 635), [(378, 798), (200, 775)]),
-            ("J", (345, 655), None),
-            ("L", (615, 530), [(491, 809), (600, 675)]),
-        ],
-    }
-    build("deadrail", m, t, [(558, 116), (387, 121)], [(491, 809), (378, 798)], (558, 450), plans)
+    build2("deadrail", m, t, [(558, 116), (387, 121)], [(491, 809), (378, 798)], (558, 450), SPOTS["deadrail"])
 
 
 # ---------------------------------------------------------------- Fort Despair (Minimap 640 px), Start unten links / oben rechts
 def fortdespair():
     m = Map((0, 640, 0, 640))
-    th = THEMES["wueste"]
+    th = THEMES["o_wueste"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
     t += g_hill(m, 300, 330, 210, 190, th, 1).replace(th["hill"][0], th["ground2"])
     # Felsen und Berge (nicht befahrbar)
@@ -687,27 +727,7 @@ def fortdespair():
         t += f'<polygon points="{m.pts(poly)}" fill="#b49c76" stroke="#7c6748" stroke-width="3" filter="url(#sh)"/>'
     t += g_bushes(m, [(90, 330), (130, 210), (420, 150), (520, 200), (200, 470), (350, 500), (450, 300), (160, 420), (280, 160)], th, 23)
     t += text(*m.p(160, 75), "Hütten", 26, COL["text"]) + text(*m.p(370, 375), "Mitte", 26, COL["text"])
-    plans = {
-        "unten": [
-            ("S", (300, 455), [(110, 510), (200, 540), (290, 520)]),
-            ("S", (345, 485), None),
-            ("M", (110, 300), [(110, 510), (75, 400)]),
-            ("M", (150, 225), None),
-            ("J", (95, 425), None),
-            ("J", (210, 505), None),
-            ("L", (235, 375), [(110, 510), (190, 420)]),
-        ],
-        "oben": [
-            ("S", (480, 300), [(510, 115), (560, 200), (520, 270)]),
-            ("S", (440, 335), None),
-            ("M", (240, 140), [(510, 115), (420, 90), (300, 85)]),
-            ("M", (195, 175), None),
-            ("J", (525, 205), None),
-            ("J", (420, 145), None),
-            ("L", (400, 285), [(510, 115), (450, 200)]),
-        ],
-    }
-    build("fortdespair", m, t, [(510, 115)], [(110, 510)], (250, 245), plans)
+    build2("fortdespair", m, t, [(510, 115)], [(110, 510)], (250, 245), SPOTS["fortdespair"])
 
 
 # ---------------------------------------------------------------- Stil 2: näher am Original, mehrere nummerierte Positionen je Typ
@@ -778,8 +798,9 @@ def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unt
         if cap_xy:
             b += cap(m, *cap_xy)
         for cls in "JMSL":
-            for i, (x, y) in enumerate(spots[side].get(cls, []), 1):
-                b += nmarker(m, x, y, cls, i)
+            for code, (x, y), _ in spots[side]:
+                if code[0] == cls:
+                    b += nmarker(m, x, y, cls, code[1:])
         save(f"{name}-{side}", b)
 
 
@@ -838,17 +859,30 @@ def mine():
                     (650, 635, 30), (490, 710, 0), (525, 705, 10), (735, 830, 90), (680, 880, 0), (750, 895, 90)]:
         t += o_house(m, x, y, r)
     t += text(*m.p(545, 485), "Hügel", 30, COL["text"]) + text(*m.p(720, 290), "Dorf", 30, COL["text"])
-    spots = {
-        "unten": {"S": [(560, 615), (640, 590), (430, 615), (700, 520)],
-                  "M": [(500, 530), (600, 525), (470, 700), (330, 560)],
-                  "J": [(470, 755), (640, 705), (400, 860)],
-                  "L": [(535, 565), (175, 520), (630, 560)]},
-        "oben": {"S": [(530, 335), (430, 378), (612, 298), (695, 352)],
-                 "M": [(545, 405), (470, 440), (450, 285), (300, 300)],
-                 "J": [(400, 250), (240, 180), (610, 250)],
-                 "L": [(625, 425), (150, 430), (505, 262)]},
-    }
-    build2("mine", m, t, [(305, 220), (580, 170)], [(568, 838), (678, 730)], (785, 390), spots)
+    build2("mine", m, t, [(305, 220), (580, 170)], [(568, 838), (678, 730)], (785, 390), SPOTS["mine"])
+
+
+def write_lists(html_path):
+    """Schreibt die nummerierten Positionen als Listen in karten.html (je Karte und Seite)."""
+    import re
+    ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
+           "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair"}
+    h = open(html_path, encoding="utf-8").read()
+    for name, sec in ids.items():
+        i = h.index(f'id="karte-{sec}"')
+        j = h.index("</section>", i)
+        part = h[i:j]
+        part = re.sub(r'\s*<ul class="map-plan[^"]*" data-side="[^"]+">.*?</ul>', "", part, flags=re.S)
+        lists = ""
+        for side, items in SPOTS[name].items():
+            lists += f'\n      <ul class="map-plan map-spots" data-side="{side}">\n'
+            for code, _, txt in items:
+                lists += f'        <li><i class="dot n c{code[0]}">{code}</i> <span>{txt}</span></li>\n'
+            lists += "      </ul>"
+        part = part.rstrip() + lists + "\n    "
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=6" data-v="6"', part, count=1)
+        h = h[:i] + part + h[j:]
+    open(html_path, "w", encoding="utf-8").write(h)
 
 
 if __name__ == "__main__":
@@ -860,4 +894,5 @@ if __name__ == "__main__":
     copperfield()
     deadrail()
     fortdespair()
+    write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
