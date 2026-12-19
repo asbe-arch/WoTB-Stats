@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WoT Blitz Rundenauswertung</title>
-  <link rel="stylesheet" href="css/style.css">
+  <title>World of Tanks Blitz – Stats</title>
+  <link rel="stylesheet" href="css/style.css?v=54">
 </head>
 <body>
   <header class="topbar">
-    <h1>WoT Blitz <span>Rundenauswertung</span></h1>
-    <div id="playerName" class="player"></div>
+    <h1>World of Tanks Blitz <span>–&nbsp;Stats</span></h1>
+    <div id="playerBox" class="player" hidden><span id="playerName"></span><span id="conn" class="conn" title="Verbindung zu Wargaming wird geprüft …"></span></div>
+    <nav class="menu" aria-label="Menü">
+      <a href="./" class="active" aria-current="page" id="menuStats" onclick="this.href = location.href">Stats</a>
+      <a href="taktik.html" target="_blank" rel="noopener">Taktik &amp; Techniken</a>
+      <a href="karten.html" target="_blank" rel="noopener">Karten</a>
+    </nav>
   </header>
 
   <main>
@@ -23,17 +28,8 @@
         <label>Server
           <select id="realm"></select>
         </label>
-        <details class="advanced">
-          <summary>Erweitert</summary>
-          <label>Application-ID
-            <input id="appId" autocomplete="off" placeholder="Eigene Wargaming Application-ID">
-          </label>
-          <p class="muted small">Ist bereits hinterlegt. Nur ändern, wenn du eine eigene ID von
-            <a href="https://developers.wargaming.net/applications/" target="_blank" rel="noopener">developers.wargaming.net</a> nutzen willst.</p>
-        </details>
         <div class="actions">
-          <button type="submit" class="primary">Auswerten</button>
-          <button type="button" id="btnDemo">Demo ausprobieren</button>
+          <button type="submit" class="primary">Suchen</button>
         </div>
         <div id="setupStatus" class="status"></div>
       </form>
@@ -47,63 +43,78 @@
     <section id="main" hidden>
       <div class="toolbar card">
         <button id="btnCheck" class="primary">Jetzt prüfen</button>
-        <label class="toggle"><input type="checkbox" id="auto"> Automatisch prüfen (jede Minute)</label>
         <button id="btnSession">Neue Session</button>
+        <button id="btnWidget">Stream-Widget öffnen</button>
+        <button id="btnWidgetCopy" class="ghost">Widget-Link kopieren</button>
         <button id="btnSettings" class="ghost">Spieler wechseln</button>
         <div id="status" class="status"></div>
         <div id="lastCheck" class="muted small"></div>
       </div>
 
-      <section class="card">
-        <h2>Gesamtstatistik</h2>
-        <div id="overall" class="stats"></div>
-      </section>
-
-      <section class="card">
+      <section id="sessionBox" class="card">
         <h2>Aktuelle Session <span id="sessionSince" class="muted small"></span></h2>
         <div id="sessionSummary" class="summary"></div>
       </section>
 
-      <section>
+      <section id="roundsBox" class="session-rounds">
         <h2 class="section-title">Runden dieser Session</h2>
-        <div id="sessionList" class="list"></div>
+        <div id="sessionList" class="list chat-box"></div>
       </section>
+
+      <div id="profile" class="profile"></div>
 
       <section id="historyBox" hidden>
         <h2 class="section-title">Frühere Runden</h2>
-        <div id="historyList" class="list"></div>
+        <div id="historyList" class="list chat-box"></div>
       </section>
 
       <details class="card help">
         <summary>So funktioniert die Bewertung</summary>
         <p>Die App merkt sich bei jeder Prüfung deine Panzerstatistik. Hat ein Panzer danach ein Gefecht mehr,
           ist das genau eine Runde, und die Werte dieser Runde lassen sich exakt berechnen. Wurden seit der letzten
-          Prüfung mehrere Runden mit demselben Panzer gespielt, werden sie zusammengefasst. Mit „Automatisch prüfen“
-          bekommst du meist jede Runde einzeln.</p>
-        <p>Die Note (0–100) setzt sich so zusammen: Schaden 45 %, Abschüsse 15 %, Sieg 15 %, Überleben 10 %,
-          Trefferquote 8 %, Aufklärung 7 %. Schaden, Abschüsse, Aufklärung und Treffer werden mit deinem eigenen
-          Schnitt auf diesem Panzer verglichen (ab 10 Gefechten), sonst mit den HP des Panzers. 50 Punkte bedeuten
-          „so gut wie sonst“, mehr ist besser.</p>
+          Prüfung mehrere Runden mit demselben Panzer gespielt, werden sie zusammengefasst. Da die App alle 10 Sekunden
+          automatisch prüft, bekommst du meist jede Runde einzeln.</p>
+        <p>Die Note (0–100) hängt vom Panzertyp ab, weil jede Klasse eine andere Aufgabe hat:</p>
+        <ul class="small">
+          <li><b>Leichter Panzer:</b> Schaden 34 %, Aufklärung 20 %, Sieg 15 %, Überleben 14 %, Abschüsse 11 %, Treffer 6 %</li>
+          <li><b>Mittlerer Panzer:</b> Schaden 43 %, Sieg 15 %, Abschüsse 14 %, Überleben 11 %, Aufklärung 9 %, Treffer 8 %</li>
+          <li><b>Schwerer Panzer:</b> Schaden 48 %, Abschüsse 15 %, Sieg 15 %, Überleben 11 %, Treffer 8 %, Aufklärung 3 %</li>
+          <li><b>Jagdpanzer:</b> Schaden 50 %, Abschüsse 15 %, Sieg 15 %, Treffer 10 %, Überleben 8 %, Aufklärung 2 %</li>
+        </ul>
+        <p>Schaden, Abschüsse, Aufklärung und Treffer werden mit deinem eigenen Schnitt auf diesem Panzer verglichen
+          (ab 10 Gefechten), sonst mit dem Richtwert für Stufe und Typ des Panzers. Bei Leichten Panzern gilt für die
+          Aufklärung mindestens 80 % des Klassen-Richtwerts, auch wenn dein eigener Schnitt niedriger ist.
+          50 Punkte bedeuten „so gut wie sonst“, mehr ist besser.</p>
         <p>S ab 80 · A ab 65 · B ab 50 · C ab 35 · D darunter.</p>
         <p class="muted small">Wargaming aktualisiert die Statistik meist einige Minuten nach Gefechtsende.</p>
       </details>
     </section>
   </main>
 
-  <footer class="muted small">Nicht mit Wargaming verbunden. Daten: Wargaming.net Public API.</footer>
+  <footer class="muted small">
+    <p class="storage-note">🔒 Deine Runden und dein Verlauf werden nur lokal in diesem Browser auf diesem Gerät gespeichert,
+      nicht auf einem Server. Wenn du die Websitedaten löschst, ist der Verlauf weg.</p>
+    <p>Nicht mit Wargaming verbunden. Daten: Wargaming.net Public API. Panzer, die dort fehlen: <a href="https://blitzkit.app" target="_blank" rel="noopener">BlitzKit</a>.</p>
+  </footer>
 
   <script>
     // Wargaming Application-ID (Typ "Mobile") für alle Nutzer dieser App.
-    // Kann in der App unter "Erweitert" durch eine eigene ID ersetzt werden.
     window.WOTB_CONFIG = {
       appId: "e83b9d9b29c1fe2e8850c8256f63cd8c",
       defaultRealm: "eu"
     };
   </script>
-  <script src="js/rating.js"></script>
-  <script src="js/tracker.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/demo.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/fold.js?v=39"></script>
+  <script src="js/glossary.js?v=38"></script>
+  <script src="js/tank-averages.js?v=42"></script>
+  <script src="js/classes.js?v=36"></script>
+  <script src="js/rating.js?v=41"></script>
+  <script src="js/tracker.js?v=36"></script>
+  <script src="js/session.js?v=29"></script>
+  <script src="js/profile.js?v=42"></script>
+  <script src="js/profile-view.js?v=42"></script>
+  <script src="js/api.js?v=28"></script>
+  <script src="js/blitzkit.js?v=35"></script>
+  <script src="js/app.js?v=43"></script>
 </body>
 </html>

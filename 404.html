@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>World of Tanks Blitz – Stats</title>
+  <script>
+    // GitHub Pages kennt keine Adressen wie /WoTB-Stats/Spielername und liefert dafür diese Seite.
+    // Sie leitet sofort zur App weiter; die App zeigt danach wieder /WoTB-Stats/Spielername an.
+    (function () {
+      var path = location.pathname;
+      var m = path.match(/^(.*?\/WoTB-Stats\/)(.*)$/i);
+      var base = m ? m[1] : "/";
+      var name = (m ? m[2] : path.slice(1)).split("/")[0];
+      var target = base;
+      if (name) {
+        var q = location.search ? location.search.slice(1) + "&" : "";
+        target += "?" + q + "spieler=" + name; // name ist in der Adresse bereits kodiert
+      } else {
+        target += location.search;
+      }
+      location.replace(target + location.hash);
+    })();
+  </script>
+</head>
+<body style="background:#0e1627;color:#cfd8e6;font-family:sans-serif">
+  <noscript><p>Bitte JavaScript aktivieren oder <a href="/WoTB-Stats/" style="color:#7cc4ff">zur Startseite</a> gehen.</p></noscript>
+</body>
+</html>

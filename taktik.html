@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taktik &amp; Techniken – World of Tanks Blitz – Stats</title>
+  <link rel="stylesheet" href="css/style.css?v=54">
+</head>
+<body class="taktik">
+  <header class="topbar">
+    <h1>World of Tanks Blitz <span>–&nbsp;Stats</span></h1>
+    <div class="player">Taktik &amp; Techniken</div>
+    <nav class="menu" aria-label="Menü">
+      <a href="./" id="backLink">Stats</a>
+      <a href="taktik.html" class="active" aria-current="page">Taktik &amp; Techniken</a>
+      <a href="karten.html">Karten</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="card intro">
+      <h2>Worum es hier geht</h2>
+      <p>Auf dieser Seite stehen die wichtigsten Spieltechniken, Taktiken und Strategien für World of Tanks Blitz,
+        jeweils mit einer kurzen Erklärung, wann du sie brauchst, wie du sie richtig machst und welche Fehler häufig passieren.
+        Begriffe in deinen Hinweisen unter „Das kannst du besser machen“ sind direkt hierher verlinkt.</p>
+      <p class="karten-link"><a href="karten.html">Karten mit Positionen für jeden Panzertyp →</a></p>
+      <nav class="toc" aria-label="Inhalt">
+        <div class="toc-group">
+          <div class="toc-title">Panzerung &amp; Stellung</div>
+          <a href="#panzerung">Wie Panzerung wirkt</a>
+          <a href="#anwinkeln">Anwinkeln</a>
+          <a href="#sidescraping">Sidescraping</a>
+          <a href="#hull-down">Hull-down</a>
+          <a href="#schiessen-und-zurueck">Schießen und zurück</a>
+          <a href="#schaden-tauschen">Schaden tauschen</a>
+        </div>
+        <div class="toc-group">
+          <div class="toc-title">Schießen</div>
+          <a href="#zielen">Zielen und Zielkreis</a>
+          <a href="#schwachstellen">Schwachstellen</a>
+          <a href="#kreisen">Kreisen</a>
+        </div>
+        <div class="toc-group">
+          <div class="toc-title">Sehen &amp; gesehen werden</div>
+          <a href="#aufklaeren">Aufklären</a>
+          <a href="#tarnung">Tarnung und Büsche</a>
+          <a href="#sichtlinie">Sichtlinie brechen</a>
+        </div>
+        <div class="toc-group">
+          <div class="toc-title">Taktik im Team</div>
+          <a href="#flankieren">Flankieren</a>
+          <a href="#fokusfeuer">Fokusfeuer</a>
+          <a href="#front-halten">Front halten</a>
+          <a href="#zweite-reihe">Zweite Reihe</a>
+        </div>
+        <div class="toc-group">
+          <div class="toc-title">Strategie</div>
+          <a href="#seitenwahl">Seitenwahl zu Beginn</a>
+          <a href="#minikarte">Minikarte lesen</a>
+          <a href="#hp-ressource">HP als Ressource</a>
+          <a href="#basis">Basis</a>
+          <a href="#endspiel">Endspiel</a>
+        </div>
+      </nav>
+    </section>
+
+    <!-- ================= Panzerung & Stellung ================= -->
+    <h2 class="section-title">Panzerung &amp; Stellung</h2>
+
+    <section class="card term-card" id="panzerung">
+      <h3>Wie Panzerung wirkt</h3>
+      <p>Ob ein Schuss durchschlägt, hängt nicht nur davon ab, wie dick eine Platte ist, sondern auch davon, wie schräg sie
+        getroffen wird. Je schräger die Platte zur Flugbahn steht, desto länger ist der Weg, den das Geschoss durch den Stahl
+        muss. Eine 100-mm-Platte kann so wirken wie 150 oder 200 mm.</p>
+      <figure class="tbild n3">
+        <div><img src="img/taktik/panzerung-1.svg?v=1" alt="Gerade getroffen: das Geschoss muss durch 100 mm." loading="lazy" width="320" height="220"><figcaption>Gerade getroffen: das Geschoss muss durch 100 mm.</figcaption></div>
+        <div><img src="img/taktik/panzerung-2.svg?v=1" alt="Schräg: derselbe Stahl wirkt wie etwa 140 mm." loading="lazy" width="320" height="220"><figcaption>Schräg: derselbe Stahl wirkt wie etwa 140 mm.</figcaption></div>
+        <div><img src="img/taktik/panzerung-3.svg?v=1" alt="Sehr flach: das Geschoss prallt ab." loading="lazy" width="320" height="220"><figcaption>Sehr flach: das Geschoss prallt ab.</figcaption></div>
+      </figure>
+      <ul>
+        <li><b>Abpraller:</b> Trifft ein Panzergeschoss sehr flach auf, etwa ab 70 Grad zur Senkrechten, prallt es meist einfach ab.</li>
+        <li><b>Große Kaliber:</b> Ist das Geschoss deutlich dicker als die Platte, hilft auch ein Winkel nicht mehr. Gegen sehr große Kanonen bringt Anwinkeln wenig.</li>
+        <li><b>Seite und Heck</b> sind bei fast jedem Panzer viel dünner als die Front. Wer sie zeigt, wird durchschlagen.</li>
+      </ul>
+      <p class="muted small">Alle Techniken unten bauen darauf auf: Du stellst dich so hin, dass der Gegner nur dicke oder schräge Panzerung trifft.</p>
+    </section>
+
+    <section class="card term-card" id="anwinkeln">
+      <h3>Anwinkeln</h3>
+      <p>Du drehst deine Wanne schräg zum Gegner, statt ihn gerade anzuschauen. Dadurch wird deine Frontplatte für ihn effektiv dicker,
+        und manche Schüsse prallen ab.</p>
+      <figure class="tbild n3">
+        <div><img src="img/taktik/anwinkeln-1.svg?v=1" alt="Gerade zum Gegner: nur die normale Dicke." loading="lazy" width="320" height="220"><figcaption>Gerade zum Gegner: nur die normale Dicke.</figcaption></div>
+        <div><img src="img/taktik/anwinkeln-2.svg?v=1" alt="30 bis 45 Grad: die Front wirkt dicker." loading="lazy" width="320" height="220"><figcaption>30 bis 45 Grad: die Front wirkt dicker.</figcaption></div>
+        <div><img src="img/taktik/anwinkeln-3.svg?v=1" alt="Zu stark gedreht: die dünne Seite ist frei." loading="lazy" width="320" height="220"><figcaption>Zu stark gedreht: die dünne Seite ist frei.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Dreh die Wanne um etwa 30 bis 45 Grad vom Gegner weg. Mehr ist schlecht, sonst zeigst du zu viel Seite.</li>
+          <li>Dein Turm zeigt weiter auf den Gegner, nur die Wanne steht schräg.</li>
+          <li>Bewegt sich der Gegner, dreh nach. Ein Winkel, der vor 10 Sekunden gut war, kann jetzt deine Seite freilegen.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> zu stark anwinkeln (die Seite wird zur Zielscheibe), gegen zwei Gegner aus verschiedenen Richtungen gleichzeitig anwinkeln wollen, und gegen sehr große Kaliber anwinkeln, die trotzdem durchkommen.</div>
+      <p class="for">Wichtig für: Schwere Panzer, gepanzerte Mittlere</p>
+    </section>
+
+    <section class="card term-card" id="sidescraping">
+      <h3>Sidescraping</h3>
+      <p>Sidescraping ist Anwinkeln an einer Deckung. Die Deckung (Haus oder großer Felsen) steht zwischen dir und dem Gegner,
+        deine Nase steht direkt dahinter, und nur das Heck schaut seitlich heraus. Der Gegner sieht nur ein sehr schräges Stück deiner Seite. Weil die Seite so flach getroffen wird,
+        prallen viele Schüsse ab, obwohl sie eigentlich dünn ist.</p>
+      <figure class="tbild n2">
+        <div><img src="img/taktik/sidescraping-1.svg?v=2" alt="Richtig: Nase an der Wand, nur das Heck schaut seitlich heraus. Der Gegner trifft die Seite nur streifend." loading="lazy" width="320" height="220"><figcaption>Richtig: Nase an der Wand, nur das Heck schaut seitlich heraus. Der Gegner trifft die Seite nur streifend.</figcaption></div>
+        <div><img src="img/taktik/sidescraping-2.svg?v=2" alt="Falsch: die Nase schaut an der Hausecke vorbei, die Front ist frei." loading="lazy" width="320" height="220"><figcaption>Falsch: die Nase schaut an der Hausecke vorbei, die Front ist frei.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Fahr mit der Nase an die Deckung, bis die Front die Wand fast berührt. Die Deckung liegt zwischen dir und dem Gegner.</li>
+          <li>Dreh die Wanne ein wenig, sodass das Heck an der Kante seitlich herausschaut. Die Seite zeigt dann nur noch sehr flach (wenige Grad) zum Gegner, die Front bleibt verdeckt.</li>
+          <li>Zum Schießen fährst du ein kleines Stück zurück, bis der Turm an der Kante vorbeischaut, schießt und fährst wieder vor.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> zu weit vorfahren, sodass die Front sichtbar wird; zu steiler Winkel, dann ist die Seite einfach nur dünn; vergessen, dass ein Gegner von der anderen Seite die ganze Flanke sieht.</div>
+      <p class="for">Wichtig für: Schwere Panzer mit starker Seite oder Turm in der Stadt</p>
+    </section>
+
+    <section class="card term-card" id="hull-down">
+      <h3>Hull-down</h3>
+      <p>„Hull-down“ heißt: Die Wanne ist verdeckt, nur der Turm schaut heraus. Du stellst dich hinter eine Kuppe, einen Hügel oder
+        einen Erdwall. Der Gegner kann nur deinen Turm treffen, der bei vielen Panzern die stärkste Stelle ist, und die schwache untere Wanne ist komplett versteckt.</p>
+      <figure class="tbild n2">
+        <div><img src="img/taktik/hulldown-1.svg?v=1" alt="Richtig: hinter der Kuppe, nur der Turm schaut heraus." loading="lazy" width="320" height="220"><figcaption>Richtig: hinter der Kuppe, nur der Turm schaut heraus.</figcaption></div>
+        <div><img src="img/taktik/hulldown-2.svg?v=1" alt="Falsch: über die Kuppe gefahren, die Wanne ist frei." loading="lazy" width="320" height="220"><figcaption>Falsch: über die Kuppe gefahren, die Wanne ist frei.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Fahr langsam die Kuppe hoch, bis deine Kanone gerade über die Kante zielen kann, und bleib dann stehen.</li>
+          <li>Deine Kanone muss sich weit genug nach unten neigen lassen. Panzer mit guter Rohrsenkung sind dafür gemacht, andere zeigen dabei zu viel Wanne.</li>
+          <li>Nach dem Schuss ein Stück zurückrollen und hinter der Kuppe nachladen.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> zu weit über die Kuppe fahren, sodass die Unterseite zu sehen ist; hull-down mit einem Panzer, dessen Turm schwach ist (dann bringt es kaum etwas); stehen bleiben, wenn Gegner von höherer Stelle auf dich herunterschießen.</div>
+      <p class="for">Wichtig für: Mittlere und Schwere mit starkem Turm</p>
+    </section>
+
+    <section class="card term-card" id="schiessen-und-zurueck">
+      <h3>Schießen und zurück</h3>
+      <p>Auch „Peek-a-boo“ genannt: Du kommst nur heraus, wenn deine Kanone geladen ist, schießt und verschwindest sofort wieder
+        hinter der Deckung. Während du nachlädst, kann der Gegner dich nicht treffen.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/peek-1.svg?v=1" alt="Hinter dem Felsen nachladen, kurz rausfahren, schießen, zurück." loading="lazy" width="320" height="220"><figcaption>Hinter dem Felsen nachladen, kurz rausfahren, schießen, zurück.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Hinter Deckung nachladen, nie offen. Behalte die Nachladeanzeige im Blick.</li>
+          <li>Schieß im Takt: raus, sobald nachgeladen ist, zielen, schießen, zurück. Ungenutzte Ladezeit ist verlorener Schaden.</li>
+          <li>Komm nicht immer an derselben Stelle heraus, sonst wartet der Gegner dort schon mit geladener Kanone.</li>
+          <li>Lädt der Gegner gerade nach, ist das dein Moment: dann kannst du gefahrlos schießen.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> zu lange draußen stehen und zielen; herausfahren, während der Gegner geladen hat; gleiche Stelle, gleicher Rhythmus.</div>
+      <p class="for">Wichtig für: alle Panzertypen</p>
+    </section>
+
+    <section class="card term-card" id="schaden-tauschen">
+      <h3>Schaden tauschen</h3>
+      <p>Jeder Schuss, den du abgibst, ist ein Tausch: Du nimmst in Kauf, getroffen zu werden, um selbst Schaden zu machen.
+        Ein guter Tausch bringt dir mehr Schaden als du kassierst.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/tauschen-1.svg?v=1" alt="Mehr Schaden pro Schuss gewinnt den Tausch, auch wenn der Gegner schneller lädt." loading="lazy" width="320" height="220"><figcaption>Mehr Schaden pro Schuss gewinnt den Tausch, auch wenn der Gegner schneller lädt.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Tausche nur, wenn du mehr Schaden pro Schuss hast oder gerade dein Gegner nachlädt.</li>
+          <li>Mit starker Panzerung kannst du den Gegner auf deine dicke Front schießen lassen und zurückschießen, während er lädt.</li>
+          <li>Hat der Gegner mehr Schaden pro Schuss oder mehrere Kanonen auf dich gerichtet, tausche gar nicht und such eine andere Stelle.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> 1 gegen 1 tauschen, obwohl der Gegner mehr Schaden pro Schuss hat; früh im Gefecht HP verschenken, die später fehlen.</div>
+    </section>
+
+    <!-- ================= Schießen ================= -->
+    <h2 class="section-title">Schießen</h2>
+
+    <section class="card term-card" id="zielen">
+      <h3>Zielen und Zielkreis</h3>
+      <p>Der Kreis um dein Fadenkreuz zeigt, wie weit dein Schuss streuen kann. Beim Fahren und beim Drehen von Turm oder Wanne wird
+        er groß, im Stand zieht er sich zusammen. Erst wenn er klein ist, triffst du dorthin, wohin du zielst.</p>
+      <figure class="tbild n2">
+        <div><img src="img/taktik/zielen-1.svg?v=1" alt="Beim Fahren: großer Kreis, die Schüsse streuen daneben." loading="lazy" width="320" height="220"><figcaption>Beim Fahren: großer Kreis, die Schüsse streuen daneben.</figcaption></div>
+        <div><img src="img/taktik/zielen-2.svg?v=1" alt="Im Stand: kleiner Kreis, fast alles trifft." loading="lazy" width="320" height="220"><figcaption>Im Stand: kleiner Kreis, fast alles trifft.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Anhalten, kurz warten, bis der Zielkreis ganz klein ist, dann abdrücken.</li>
+          <li>Schon hinter der Deckung grob in Richtung Gegner zielen, damit beim Herausfahren nur noch wenig Bewegung nötig ist.</li>
+          <li>Auf fahrende Gegner etwas vor den Panzer zielen, je weiter weg, desto mehr.</li>
+          <li>Die automatische Zielhilfe trifft meist die Mitte des Panzers, also oft die dickste Stelle. Für Schwachstellen selbst zielen.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> aus voller Fahrt auf große Entfernung schießen; abdrücken, sobald der Gegner sichtbar ist, statt auf den kleinen Kreis zu warten.</div>
+    </section>
+
+    <section class="card term-card" id="schwachstellen">
+      <h3>Schwachstellen</h3>
+      <p>Jeder Panzer hat Stellen, an denen die Panzerung dünn oder ungünstig gewinkelt ist. Wer dort trifft, schlägt auch Panzer durch,
+        die frontal eigentlich zu stark sind.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/schwachstellen-1.svg?v=1" alt="Typische Schwachstellen von vorn (Beispielpanzer). Rot: meist dünn, gelb: oft schwächer als die Blende." loading="lazy" width="320" height="220"><figcaption>Typische Schwachstellen von vorn (Beispielpanzer). Rot: meist dünn, gelb: oft schwächer als die Blende.</figcaption></div>
+      </figure>
+      <ul>
+        <li><b>Untere Wannenplatte:</b> unter der Kanone, oft viel dünner als die obere Platte.</li>
+        <li><b>Kommandantenkuppel und Luken:</b> die kleinen Aufbauten oben auf dem Turm.</li>
+        <li><b>Seite und Heck:</b> fast immer dünn, besonders gerade getroffen.</li>
+        <li><b>Turmfront neben der Kanone:</b> bei manchen Panzern schwächer als die Blende.</li>
+      </ul>
+      <p>Zeigt der Gegner keine Schwachstelle, warte lieber oder nimm ein anderes Ziel, statt eine ganze Nachladung auf die dickste Platte zu verschwenden.
+        Die Zahlen für einzelne Panzer findest du in Panzerungs-Ansichten wie BlitzKit.</p>
+    </section>
+
+    <section class="card term-card" id="kreisen">
+      <h3>Kreisen</h3>
+      <p>Schnelle Panzer fahren im Nahkampf um langsame Gegner herum. Ist dein Panzer schneller, als sich der Turm des Gegners drehen kann,
+        kommt er kaum zum Schuss, während du auf Seite und Heck schießt.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/kreisen-1.svg?v=1" alt="Du fährst um ihn herum, sein Turm kommt nicht hinterher." loading="lazy" width="320" height="220"><figcaption>Du fährst um ihn herum, sein Turm kommt nicht hinterher.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Nur gegen Gegner mit langsamem Turm oder ohne drehbaren Turm (viele Jagdpanzer).</li>
+          <li>Möglichst eng und ohne anzuhalten fahren. Kurz anhalten nur zum Schießen.</li>
+          <li>Vorher prüfen, ob andere Gegner in der Nähe stehen. Kreisen funktioniert nur gegen einen einzelnen Gegner.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> einen Gegner umkreisen, der von seinem Team gedeckt wird; mit vollen HP gegen einen vollen Mittleren kreisen, der genauso schnell ist.</div>
+      <p class="for">Wichtig für: Leichte und schnelle Mittlere. Umgekehrt: Als Jagdpanzer nie allein stehen, wo dich jemand umkreisen kann.</p>
+    </section>
+
+    <!-- ================= Sehen & gesehen werden ================= -->
+    <h2 class="section-title">Sehen &amp; gesehen werden</h2>
+
+    <section class="card term-card" id="aufklaeren">
+      <h3>Aufklären</h3>
+      <p>Ein Gegner kann nur beschossen werden, wenn jemand aus deinem Team ihn sieht. Was du aufdeckst, sieht dein ganzes Team.
+        Wer zuerst sieht, schießt zuerst. Aufklärung ist deshalb oft mehr wert als eigener Schaden, vor allem für Leichte.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/aufklaeren-1.svg?v=1" alt="Du stehst still im Busch und deckst auf, dein Team schießt aus sicherer Entfernung." loading="lazy" width="320" height="220"><figcaption>Du stehst still im Busch und deckst auf, dein Team schießt aus sicherer Entfernung.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Kenne für jede Karte die Stellen mit Blick auf die Wege der Gegner. In den ersten 20 bis 30 Sekunden kurz dorthin fahren.</li>
+          <li>Nach dem Aufdecken still stehen bleiben oder in Deckung gehen. Dein Team schießt, du musst nicht gesehen werden.</li>
+          <li>Aufklären bringt nur etwas, wenn dein Team auch schießen kann: Stell dich so, dass deine Kameraden Schusslinie haben.</li>
+          <li>Ein Gegner bleibt nach dem Aufdecken noch einige Sekunden sichtbar, auch wenn du schon wieder zurückfährst.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> mitten ins Gegnerteam fahren („Aufklären durch Sterben“); aufdecken, wo niemand aus dem Team schießen kann; selbst schießen und dadurch die eigene Tarnung verlieren.</div>
+      <p class="for">Wichtig für: Leichte vor allem, Mittlere ohne Leichten im Team</p>
+    </section>
+
+    <section class="card term-card" id="tarnung">
+      <h3>Tarnung und Büsche</h3>
+      <p>Jeder Panzer hat einen Tarnwert. Büsche und Bäume verbessern ihn, Fahren und vor allem Schießen verschlechtern ihn.
+        Ganz aus der Nähe wirst du immer gesehen, egal wie gut der Busch ist.</p>
+      <figure class="tbild n2">
+        <div><img src="img/taktik/tarnung-1.svg?v=1" alt="Mitten im Busch: nach dem Schuss bist du sichtbar." loading="lazy" width="320" height="220"><figcaption>Mitten im Busch: nach dem Schuss bist du sichtbar.</figcaption></div>
+        <div><img src="img/taktik/tarnung-2.svg?v=1" alt="Ein Stück dahinter: der Busch verdeckt dich weiter." loading="lazy" width="320" height="220"><figcaption>Ein Stück dahinter: der Busch verdeckt dich weiter.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Stehen ist besser als Fahren: Still im Busch bist du am schwersten zu entdecken.</li>
+          <li>Stell dich ein Stück hinter den Busch statt mittendrin. Dann bleibt der Busch zwischen dir und dem Gegner, auch nach einem Schuss.</li>
+          <li>Ein Schuss macht dich für einige Sekunden leichter sichtbar. Schieß nur, wenn es sich lohnt, und rechne danach mit Gegenfeuer.</li>
+          <li>Große, hohe Panzer sind schwerer zu verstecken als kleine, flache.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> im Busch hin und her fahren; sofort schießen, wenn der Gegner noch weit weg ist und dein Team ihn nicht beschießen kann.</div>
+      <p class="for">Wichtig für: Jagdpanzer und Leichte</p>
+    </section>
+
+    <section class="card term-card" id="sichtlinie">
+      <h3>Sichtlinie brechen</h3>
+      <p>Bist du entdeckt (die Warnlampe leuchtet), musst du raus aus dem Blick der Gegner. Weiter über offenes Gelände zu fahren hilft nicht,
+        eine Hauskante oder ein Felsen zwischen dir und den Gegnern schon. Nach einigen Sekunden ohne Sicht bist du wieder unsichtbar.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/sichtlinie-1.svg?v=1" alt="Entdeckt? Sofort hinter Deckung, nicht weiter über freies Feld." loading="lazy" width="320" height="220"><figcaption>Entdeckt? Sofort hinter Deckung, nicht weiter über freies Feld.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Plane vor jeder Bewegung den Rückweg: Wo ist die nächste Deckung, wenn die Lampe angeht?</li>
+          <li>Lampe an: sofort hinter Felsen, Hügel oder Häuser, nicht weiter geradeaus.</li>
+          <li>Rückwärts in Deckung fahren, damit die Front zum Gegner zeigt.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> nach dem Aufleuchten der Lampe weiter ins Freie fahren; in Sackgassen oder enge Straßen ohne zweiten Ausgang fahren.</div>
+    </section>
+
+    <!-- ================= Taktik im Team ================= -->
+    <h2 class="section-title">Taktik im Team</h2>
+
+    <section class="card term-card" id="flankieren">
+      <h3>Flankieren</h3>
+      <p>Statt einen Gegner frontal anzugreifen, fährst du ihm in die Seite, während er mit deinem Team beschäftigt ist.
+        Die Seite ist dünner, und er muss sich erst zu dir drehen.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/flankieren-1.svg?v=1" alt="Dein Kamerad bindet den Gegner, du kommst von der Seite." loading="lazy" width="320" height="220"><figcaption>Dein Kamerad bindet den Gegner, du kommst von der Seite.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Warte, bis der Gegner auf jemand anderen aus deinem Team schießt. Dann ist er abgelenkt.</li>
+          <li>Wähle einen Weg, der nicht über offenes Feld vor anderen Gegnern führt.</li>
+          <li>Schieß auf Seite und Heck, nicht auf die Front.</li>
+          <li>Wenn das Gegnerteam sich dreht, zurück: Flankieren lebt von Überraschung.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> zu früh flankieren, wenn der Gegner noch nicht gebunden ist; allein so tief fahren, dass der Rückweg abgeschnitten ist.</div>
+      <p class="for">Wichtig für: Mittlere und Leichte</p>
+    </section>
+
+    <section class="card term-card" id="fokusfeuer">
+      <h3>Fokusfeuer</h3>
+      <p>Mehrere Spieler schießen auf denselben Gegner. Ein zerstörter Gegner schießt nicht mehr zurück, zwei halb beschädigte schon.
+        In einem Spiel mit nur 7 Panzern pro Team entscheidet das oft das Gefecht.</p>
+      <figure class="tbild n2">
+        <div><img src="img/taktik/fokus-1.svg?v=1" alt="Jeder schießt auf einen anderen: alle drei schießen weiter." loading="lazy" width="320" height="220"><figcaption>Jeder schießt auf einen anderen: alle drei schießen weiter.</figcaption></div>
+        <div><img src="img/taktik/fokus-2.svg?v=1" alt="Alle auf einen: er ist weg und schießt nicht mehr." loading="lazy" width="320" height="220"><figcaption>Alle auf einen: er ist weg und schießt nicht mehr.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Schieß auf den Gegner, auf den dein Team gerade schießt, statt auf einen neuen.</li>
+          <li>Bevorzuge Gegner mit wenig HP oder solche, die gerade viel Schaden machen.</li>
+          <li>Ein angeschlagener Gegner in Reichweite geht vor einem vollen.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card term-card" id="front-halten">
+      <h3>Front halten</h3>
+      <p>Schwere Panzer bilden die Front: Sie stehen an der wichtigsten Stelle, halten Gegner auf und nehmen Schaden, den sie mit eigenem
+        Schaden zurückzahlen. Solange die Front steht, hat dein Team Zeit, woanders durchzubrechen.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/front-1.svg?v=1" alt="Die Schweren halten die Engstelle zwischen den Häusern." loading="lazy" width="320" height="220"><figcaption>Die Schweren halten die Engstelle zwischen den Häusern.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Fahr direkt zu Beginn an die Stelle, wo die gegnerischen Schweren hinfahren.</li>
+          <li>Nutze Stadt, Engstellen und Deckung. Auf offener Fläche ist auch dicke Panzerung schnell weg.</li>
+          <li>Nicht zurückfallen, nur weil du getroffen wirst, aber auch nicht allein nach vorne stürmen.</li>
+        </ul>
+      </div>
+      <p class="for">Wichtig für: Schwere, gepanzerte Mittlere</p>
+    </section>
+
+    <section class="card term-card" id="zweite-reihe">
+      <h3>Zweite Reihe</h3>
+      <p>Die zweite Reihe steht ein Stück hinter der Front. Von dort schießt du auf Gegner, die deine Front angreifen, und bist selbst schwer zu erreichen.
+        Typisch für Jagdpanzer, aber auch für Mittlere mit wenig HP.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/zweite-reihe-1.svg?v=1" alt="Ein Stück hinter der Front, mit freier Schusslinie auf die Gegner." loading="lazy" width="320" height="220"><figcaption>Ein Stück hinter der Front, mit freier Schusslinie auf die Gegner.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Such eine Stelle mit langer Schusslinie auf die Hauptroute, gern etwas erhöht.</li>
+          <li>Bleib nah genug am Team: Zieht das Gefecht weiter, rück nach.</li>
+          <li>Wenig HP übrig? Geh in die zweite Reihe und mach von dort weiter Schaden, statt vorn zu sterben.</li>
+        </ul>
+      </div>
+      <div class="mistakes"><b>Typische Fehler:</b> so weit hinten stehen, dass du nichts mehr erreichst; am Start bleiben, während sich das Gefecht verlagert.</div>
+    </section>
+
+    <!-- ================= Strategie ================= -->
+    <h2 class="section-title">Strategie</h2>
+
+    <section class="card term-card" id="seitenwahl">
+      <h3>Seitenwahl zu Beginn</h3>
+      <p>Jede Karte hat typische Bereiche: Stadt oder Engstellen für Schwere, offenes Gelände und Hügel für Mittlere, lange Schusslinien für Jagdpanzer.
+        Fahr dorthin, wo dein Panzer seine Stärken nutzen kann, und wo dein Team dich braucht.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/seitenwahl-1.svg?v=1" alt="Typische Aufteilung: S = Schwere in die Stadt, M = Mittlere auf den Hügel, J = Jagdpanzer mit Schusslinie, L = Leichter zum Aufklären." loading="lazy" width="320" height="220"><figcaption>Typische Aufteilung: S = Schwere in die Stadt, M = Mittlere auf den Hügel, J = Jagdpanzer mit Schusslinie, L = Leichter zum Aufklären.</figcaption></div>
+      </figure>
+      <ul>
+        <li>Fahren alle auf eine Seite, ist die andere offen. Ein Panzer allein kann dort oft genug Zeit gewinnen, aber nicht gewinnen.</li>
+        <li>Siehst du in den ersten Sekunden, dass auf einer Seite niemand ist, wechsle früh, statt zu warten.</li>
+      </ul>
+      <p>Wohin welcher Typ auf den einzelnen Karten fährt, steht auf der <a href="karten.html">Kartenseite</a>.</p>
+    </section>
+
+    <section class="card term-card" id="minikarte">
+      <h3>Minikarte lesen</h3>
+      <p>Die Minikarte zeigt dir, wo dein Team steht, wo Gegner gesehen wurden und wo eine Seite kippt. Gute Spieler schauen alle paar Sekunden drauf.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/minikarte-1.svg?v=1" alt="Auf der Minikarte siehst du, wo eine Seite kippt, und kannst rechtzeitig helfen." loading="lazy" width="320" height="220"><figcaption>Auf der Minikarte siehst du, wo eine Seite kippt, und kannst rechtzeitig helfen.</figcaption></div>
+      </figure>
+      <div class="howto">
+        <div class="howto-title">So geht's</div>
+        <ul>
+          <li>Gewöhn dir an, etwa alle 10 Sekunden einen Blick auf die Minikarte zu werfen.</li>
+          <li>Zähl die Gegner: Wo sind wie viele? Wo fehlt einer, der dich überraschen könnte?</li>
+          <li>Kippt eine Seite, fahr rechtzeitig hin oder stell dich so, dass du die Durchbrecher empfangen kannst.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card term-card" id="hp-ressource">
+      <h3>HP als Ressource</h3>
+      <p>Deine Trefferpunkte sind wie ein Konto. Früh im Gefecht ausgegeben, fehlen sie am Ende, wenn wenige Panzer übrig sind und jeder Schuss zählt.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/hp-1.svg?v=1" alt="Wer früh HP verschenkt, fehlt am Ende, wenn es zählt." loading="lazy" width="320" height="220"><figcaption>Wer früh HP verschenkt, fehlt am Ende, wenn es zählt.</figcaption></div>
+      </figure>
+      <ul>
+        <li>Am Anfang vorsichtig sein, keine unnötigen Treffer kassieren.</li>
+        <li>HP nur einsetzen, wenn du dafür etwas bekommst: einen Abschuss, einen wichtigen Treffer, Zeit für dein Team.</li>
+        <li>Unter etwa 30 % HP aus sicherer Deckung weiterspielen. Ein Panzer mit wenig HP kann immer noch schießen und aufklären.</li>
+      </ul>
+    </section>
+
+    <section class="card term-card" id="basis">
+      <h3>Basis</h3>
+      <p>Im normalen Gefecht gewinnt ein Team auch, wenn es die gegnerische Basis einnimmt. Gegen Ende kann das entscheiden.</p>
+      <figure class="tbild n1">
+        <div><img src="img/taktik/basis-1.svg?v=1" alt="Ein Treffer auf den Einnehmer setzt dessen Fortschritt zurück." loading="lazy" width="320" height="220"><figcaption>Ein Treffer auf den Einnehmer setzt dessen Fortschritt zurück.</figcaption></div>
+      </figure>
+      <ul>
+        <li>Wird eure Basis eingenommen, fahr zurück und schieß auf die Einnehmer. Jeder Treffer auf einen Einnehmer setzt dessen Fortschritt zurück.</li>
+        <li>Basis einnehmen lohnt sich, wenn die Zeit knapp ist oder die Gegner weit weg sind. Sonst lieber Gegner zerstören.</li>
+        <li>Steht ihr in der Basis, nicht alle in die Mitte, sondern so, dass ihr die Zufahrten seht.</li>
+      </ul>
+    </section>
+
+    <section class="card term-card" id="endspiel">
+      <h3>Endspiel</h3>
+      <p>Wenn nur noch wenige Panzer übrig sind, entscheidet nicht mehr Mut, sondern Überblick.</p>
+      <ul>
+        <li>Zähl die verbleibenden Gegner und ihre HP. Wer kann dir gefährlich werden, wer nicht?</li>
+        <li>Spiel deine Stärken: Schnelle Panzer klären auf und nehmen die Basis ein, gepanzerte halten Positionen.</li>
+        <li>Liegt ihr vorn, nichts riskieren. Liegt ihr hinten, braucht ihr Überraschung: Flanke, Basis oder Fokusfeuer.</li>
+        <li>Behalte die Zeit im Blick. Läuft sie ab, endet das Gefecht unentschieden.</li>
+      </ul>
+    </section>
+
+
+    <p class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ Nach oben</a> · <a href="./" class="backLink2">Zurück zur App</a></p>
+  </main>
+
+  <footer class="muted small">
+    <p>Eigene Erklärungen, zusammengestellt aus den Spielmechaniken von World of Tanks Blitz. Nicht mit Wargaming verbunden.</p>
+  </footer>
+
+  <script>
+    // Kommt man aus der App, führt "Zurück" zur zuletzt angesehenen Spielerseite
+    (function () {
+      try {
+        var r = document.referrer ? new URL(document.referrer) : null;
+        var ziel = null;
+        if (r && r.origin === location.origin && /\/WoTB-Stats\//i.test(r.pathname) && !/(taktik|karten)\.html/i.test(r.pathname)) {
+          ziel = r.href;
+          sessionStorage.setItem("wotb-stats:zurueck", ziel);
+        } else {
+          ziel = sessionStorage.getItem("wotb-stats:zurueck"); // Wechsel zwischen Taktik und Karten: Spielerseite merken
+        }
+        if (ziel) document.querySelectorAll("#backLink, .backLink2").forEach(function (a) { a.href = ziel; });
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
