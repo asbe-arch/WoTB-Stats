@@ -77,7 +77,7 @@ def base(m, x, y, own):
     a, b = m.p(x, y)
     col = COL["own"] if own else COL["enemy"]
     return (f'<g transform="translate({a:.0f},{b:.0f})"><rect x="-34" y="-34" width="68" height="68" rx="8" transform="rotate(45)" '
-            f'fill="none" stroke="{col}" stroke-width="7"/></g>')
+            f'fill="#0e1627" fill-opacity=".8" stroke="{col}" stroke-width="7"/></g>')
 
 
 def cap(m, x, y):
@@ -634,10 +634,10 @@ def copperfield():
         t += g_boulder(m, x, y, rx, ry)
     t += g_bushes(m, [(160, 250), (570, 250), (300, 130), (440, 130), (160, 520), (570, 520), (225, 455), (505, 455),
                       (130, 330), (600, 300), (380, 470), (250, 405), (480, 405)], th, 17)
-    t += g_point(m, 375, 500, "A") + g_point(m, 368, 207, "C")
     t += text(*m.p(370, 128), "Hügel", 28, COL["text"])
     t += text(*m.p(300, 375), "Mitte", 26, COL["text"])
-    build2("copperfield", m, t, [(113, 567), (96, 462)], [(617, 575), (640, 470)], (370, 390), SPOTS["copperfield"], sides=("rechts", "links"))
+    build2("copperfield", m, t, [(113, 567), (96, 462)], [(617, 575), (640, 470)], (370, 390), SPOTS["copperfield"], sides=("rechts", "links"),
+           keep=g_point(m, 375, 500, "A") + g_point(m, 368, 207, "C"))
 
 
 # ---------------------------------------------------------------- Dead Rail (Screenshot 900 px), Bahnhof in der Mitte, Start oben / unten
@@ -787,9 +787,15 @@ def nmarker(m, x, y, cls, n):
             f'<text y="9" font-size="24" font-weight="800" text-anchor="middle" fill="#0e1627">{cls}{n}</text></g>')
 
 
-def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unten", "oben")):
-    """spots = {"unten": {"S": [(x,y), ...], ...}, "oben": {...}}: alle sinnvollen Positionen je Typ, nummeriert."""
-    if "data:image/jpeg" not in terrain:  # bei Originalbildern nimmt die Übersicht orig/<name>-mini.jpg
+def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unten", "oben"), keep=""):
+    """spots = {"unten": {"S": [(x,y), ...], ...}, "oben": {...}}: alle sinnvollen Positionen je Typ, nummeriert.
+    Gibt es img/karten/orig/<name>.jpg (Originalbild von Wargaming), ersetzt es die eigene Skizze; keep bleibt darüber
+    (z. B. Punkte A/B/C). Die Übersicht nimmt dann orig/<name>-mini.jpg, sonst <name>-mini.svg."""
+    bg = orig_bg(name)
+    if bg:
+        terrain = bg + keep
+    else:
+        terrain += keep
         save(f"{name}-mini", terrain + (cap(m, *cap_xy) if cap_xy else ""))  # Miniaturbild für die Übersicht
     for side in sides:
         b = terrain
@@ -1133,11 +1139,10 @@ def alpenstadt():
     t += g_bushes(m, [(200, 470), (165, 330), (360, 300), (470, 190), (640, 320), (720, 180), (830, 790), (900, 560), (405, 455), (300, 250), (560, 330), (250, 285)], th, 51)
     t += text(*m.p(470, 760), "Stadt", 28, COL["text"]) + text(*m.p(850, 690), "Burg", 26, COL["text"])
     t += text(*m.p(330, 175), "Hügel", 28, COL["text"]) + text(*m.p(255, 520), "Fluss", 22, COL["text"])
-    t += g_point(m, 315, 228, "A")
-    bg = orig_bg("alpenstadt")  # Originalbild von Wargaming, falls vorhanden
-    if bg:
-        t = bg + g_point(m, 315, 228, "A")
-    build2("alpenstadt", m, t, [(859, 160), (874, 280)], [(98, 723), (165, 810)], (621, 600), SPOTS["alpenstadt"])
+    build2("alpenstadt", m, t, [(859, 160), (874, 280)], [(98, 723), (165, 810)], (621, 600), SPOTS["alpenstadt"], keep=g_point(m, 315, 228, "A"))
+
+
+CREDIT = '<p class="map-credit">Kartenbild: Wargaming (Screenshot aus dem Spiel). Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>'
 
 
 def write_lists(html_path):
@@ -1153,6 +1158,10 @@ def write_lists(html_path):
         part = h[i:j]
         part = re.sub(r'\s*<ul class="map-plan[^"]*" data-side="[^"]+">.*?</ul>', "", part, flags=re.S)
         part = re.sub(r'\s*<p class="map-top">.*?</p>', "", part, flags=re.S)
+        part = re.sub(r'\s*<p class="map-credit">.*?</p>', "", part, flags=re.S)
+        orig = os.path.exists(os.path.join(OUT, "orig", name + ".jpg"))
+        if orig:
+            part = re.sub(r'(<img class="map-img"[^>]*>)', r'\1\n      ' + CREDIT, part, count=1)
         lists = ""
         for side, items in SPOTS[name].items():
             lists += f'\n      <ul class="map-plan map-spots" data-side="{side}">\n'
@@ -1161,8 +1170,10 @@ def write_lists(html_path):
             lists += "      </ul>"
         lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
-        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=7" data-v="7"', part, count=1)
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=8" data-v="8"', part, count=1)
         h = h[:i] + part + h[j:]
+        mini = f"img/karten/orig/{name}-mini.jpg?v=1" if orig else f"img/karten/{name}-mini.svg?v=1"
+        h = re.sub(rf'(<a class="map-tile done" href="#karte-{sec}"><img src=")[^"]+"', rf'\g<1>{mini}"', h)
     open(html_path, "w", encoding="utf-8").write(h)
 
 
