@@ -1047,12 +1047,14 @@ def write_lists(html_path):
         j = h.index("</section>", i)
         part = h[i:j]
         part = re.sub(r'\s*<ul class="map-plan[^"]*" data-side="[^"]+">.*?</ul>', "", part, flags=re.S)
+        part = re.sub(r'\s*<p class="map-top">.*?</p>', "", part, flags=re.S)
         lists = ""
         for side, items in SPOTS[name].items():
             lists += f'\n      <ul class="map-plan map-spots" data-side="{side}">\n'
             for code, _, txt in items:
                 lists += f'        <li><i class="dot n c{code[0]}">{code}</i> <span>{txt}</span></li>\n'
             lists += "      </ul>"
+        lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
         part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=6" data-v="6"', part, count=1)
         h = h[:i] + part + h[j:]
