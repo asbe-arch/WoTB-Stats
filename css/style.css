@@ -402,6 +402,10 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .dot.cS { background: #5b9dff; } .dot.cM { background: #3cc483; } .dot.cJ { background: #e3b94f; } .dot.cL { background: #c08bff; }
 .dot.n { width: auto; min-width: 1.6rem; padding: 0 .3rem; border-radius: .7rem; }
 .map-spots li { margin-bottom: .2rem; }
+.map-top { margin: .8rem 0 0; text-align: right; font-size: .9rem; font-weight: 600; }
+.map-top a { text-decoration: none; }
+.map-top a:hover { text-decoration: underline; }
+.map-index-title { scroll-margin-top: 1rem; }
 .map-legend .base { width: .8rem; height: .8rem; border: 3px solid; transform: rotate(45deg); border-radius: 2px; }
 .map-legend .base.own { border-color: var(--accent); } .map-legend .base.enemy { border-color: var(--bad); }
 .map-legend .capi { width: 1rem; height: 1rem; border: 2px dashed var(--text); border-radius: 50%; }

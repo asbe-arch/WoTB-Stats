@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Karten – World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=52">
+  <link rel="stylesheet" href="css/style.css?v=53">
 </head>
 <body class="taktik">
   <header class="topbar">
@@ -33,7 +33,7 @@
         <span><i class="base enemy"></i> Gegner-Start</span>
         <span><i class="capi"></i> Basis</span>
       </div>
-      <h3 class="map-index-title">Alle Karten</h3>
+      <h3 class="map-index-title" id="kartenuebersicht">Alle Karten</h3>
       <div class="map-index">
           <span class="map-tile" title="Skizze folgt"><i class="map-tile-ph">Skizze folgt</i><span>Alpenstadt</span></span>
           <span class="map-tile" title="Skizze folgt"><i class="map-tile-ph">Skizze folgt</i><span>Black Goldville</span></span>
@@ -108,6 +108,7 @@
         <li><i class="dot n cL">L2</i> <span>Weit am Bahnhof: Gegner auf der Westseite früh aufdecken und zurück.</span></li>
         <li><i class="dot n cL">L3</i> <span>Rand des Platzes: erst später im Gefecht, wenn eine Seite gewonnen ist.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <section class="card term-card map-card" id="karte-mine" data-side="unten">
@@ -150,6 +151,7 @@
         <li><i class="dot n cL">L2</i> <span>Leuchtturm-Insel: flankieren, nur zu zweit oder mit Unterstützung.</span></li>
         <li><i class="dot n cL">L3</i> <span>Osthang: Gegner im Dorf aufdecken.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <section class="card term-card map-card" id="karte-wuestensand" data-side="unten">
@@ -186,6 +188,7 @@
         <li><i class="dot n cL">L1</i> <span>Zu Beginn entlang der Gleise: Schwere und Jagdpanzer der Gegner in den Dünen aufdecken.</span></li>
         <li><i class="dot n cL">L2</i> <span>Dünenkamm: aufdecken und wieder abtauchen.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
 
@@ -219,6 +222,7 @@
         <li><i class="dot n cL">L1</i> <span>Südwest-Seite: kurz aus der Deckung, Gegner-Jagdpanzer aufdecken.</span></li>
         <li><i class="dot n cL">L2</i> <span>Schneller Vorstoß über die Mitte: sehen, wohin die Gegner fahren, dann zurück.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <section class="card term-card map-card" id="karte-middleburg" data-side="unten">
@@ -253,6 +257,7 @@
         <li><i class="dot n cL">L1</i> <span>Hügelaufgang: zuerst schauen, ob Gegner-Schwere hochkommen.</span></li>
         <li><i class="dot n cL">L2</i> <span>Außen herum in den Rücken der Gegner: schießen und zurück, vorher einen Jagdpanzer um Deckung bitten.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <section class="card term-card map-card" id="karte-copperfield" data-side="links">
@@ -285,6 +290,7 @@
         <li><i class="dot n cL">L1</i> <span>Hügel im Norden: Gegner aufdecken und beschießen.</span></li>
         <li><i class="dot n cL">L2</i> <span>Zwischen den Hallen: nur für kleine, schnelle Leichte.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <section class="card term-card map-card" id="karte-deadrail" data-side="oben">
@@ -319,6 +325,7 @@
         <li><i class="dot n cL">L1</i> <span>Hügel: von den Felsen aufdecken und sofort zurück.</span></li>
         <li><i class="dot n cL">L2</i> <span>Zweite Stelle auf dem Hügel: nach dem ersten Aufdecken hierher wechseln.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <section class="card term-card map-card" id="karte-fortdespair" data-side="unten">
@@ -351,6 +358,7 @@
         <li><i class="dot n cL">L1</i> <span>Ruinen in der Mitte: kurz aufdecken und zurück.</span></li>
         <li><i class="dot n cL">L2</i> <span>Hütten: Gegner aufdecken, die zur Basis wollen.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <section class="card term-card map-card" id="karte-fallscreek" data-side="unten">
@@ -385,6 +393,7 @@
         <li><i class="dot n cL">L1</i> <span>Büsche neben den runden Tanks in der Mitte (Nordseite): Gegner aufdecken, die über die Brücke wollen.</span></li>
         <li><i class="dot n cL">L2</i> <span>Büsche bei den Tanks im Süden der Mitte: aufdecken und zurück. Die Mitte allein halten lohnt nicht, sie ist von Osten offen.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <section class="card term-card map-card" id="karte-castilla" data-side="unten">
@@ -417,6 +426,7 @@
         <li><i class="dot n cL">L1</i> <span>Kirchhügel: zuerst die schnellen Gegner dort bekämpfen.</span></li>
         <li><i class="dot n cL">L2</i> <span>Mit Abstand zur Mitte: Gegner-Schwere aufdecken, die über die Ostseite drücken.</span></li>
       </ul>
+      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>
     </section>
 
     <p class="back"><a href="#top" onclick="window.scrollTo(0,0);return false;">↑ Nach oben</a> · <a href="./" class="backLink2">Zurück zur App</a></p>
