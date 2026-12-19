@@ -862,11 +862,184 @@ def mine():
     build2("mine", m, t, [(305, 220), (580, 170)], [(568, 838), (678, 730)], (785, 390), SPOTS["mine"])
 
 
+# ---------------------------------------------------------------- Flüsse als Band aus einer Mittellinie
+def river_poly(pts, w):
+    """Macht aus einer Mittellinie ein Wasserband mit Breite w (Bildpixel), w darf eine Liste je Punkt sein."""
+    import math
+    ws = w if isinstance(w, list) else [w] * len(pts)
+    left, right = [], []
+    for i, (x, y) in enumerate(pts):
+        x0, y0 = pts[max(i - 1, 0)]
+        x1, y1 = pts[min(i + 1, len(pts) - 1)]
+        dx, dy = x1 - x0, y1 - y0
+        n = math.hypot(dx, dy) or 1
+        nx, ny = -dy / n * ws[i] / 2, dx / n * ws[i] / 2
+        left.append((x + nx, y + ny)); right.append((x - nx, y - ny))
+    return left + right[::-1]
+
+
+def o_bridge(m, x0, y0, x1, y1, w=26):
+    return m.line([(x0, y0), (x1, y1)], "#2a2219", w + 10, op=.6) + m.line([(x0, y0), (x1, y1)], "#ddd3c0", w) + m.line([(x0, y0), (x1, y1)], "#a89a80", 3)
+
+
+FC_U = [
+ ("S1", (820, 600), "Südlich der Brücke im Osten: hinter Häusern und Felsen anwinkeln und die Brücke halten. Hier kämpfen meist die Schweren."),
+ ("S2", (715, 610), "Felsen westlich der Brücke: hull-down, Gegner auf und an der Brücke beschießen."),
+ ("S3", (835, 470), "Über die Brücke vorstoßen: nur mit dem ganzen Team. Allein wirst du zerstört. Sind die Gegner verteilt, schnell hinüber."),
+ ("M1", (650, 650), "Busch auf der Anhöhe östlich des Flusses: unvorsichtige Gegner überraschen, aber nicht zu lange stehen bleiben."),
+ ("M2", (430, 600), "Über den Fluss zur Stadt mit der Basis: von dort die Schweren an der Brücke von der Seite beschießen."),
+ ("M3", (560, 300), "Zangenangriff am Ende: über den Fluss im Norden und die Gegner hull-down aus der Flanke beschießen, während die Schweren über die Brücke drücken."),
+ ("J1", (905, 690), "Hinter Felsen südöstlich der Brücke: Schwere an der Brücke beschießen. Weg, bevor Flanker kommen."),
+ ("J2", (300, 745), "Anhöhe im Südwesten: deckt den schmalen Südweg zur Stadt ab."),
+ ("L1", (470, 560), "Büsche neben den runden Tanks in der Mitte (Südseite): Gegner aufdecken, die über die Brücke wollen."),
+ ("L2", (470, 395), "Büsche bei den Tanks im Norden der Mitte: aufdecken und zurück. Die Mitte allein halten lohnt nicht, sie ist von Osten offen."),
+]
+FC_O = [
+ ("S1", (820, 440), "Nördlich der Brücke im Osten: hinter Häusern und Felsen anwinkeln und die Brücke halten. Hier kämpfen meist die Schweren."),
+ ("S2", (715, 440), "Felsen westlich der Brücke: hull-down, Gegner auf und an der Brücke beschießen."),
+ ("S3", (835, 590), "Über die Brücke vorstoßen: nur mit dem ganzen Team. Allein wirst du zerstört. Sind die Gegner verteilt, schnell hinüber."),
+ ("M1", (655, 360), "Busch auf der Anhöhe östlich des Flusses: unvorsichtige Gegner überraschen, aber nicht zu lange stehen bleiben."),
+ ("M2", (430, 470), "Über den Fluss zur Stadt mit der Basis: von dort die Schweren an der Brücke von der Seite beschießen."),
+ ("M3", (620, 740), "Zangenangriff am Ende: über den Fluss im Süden und die Gegner hull-down aus der Flanke beschießen, während die Schweren über die Brücke drücken."),
+ ("J1", (905, 330), "Hinter Felsen nordöstlich der Brücke: Schwere an der Brücke beschießen. Weg, bevor Flanker kommen."),
+ ("J2", (250, 270), "Anhöhe im Nordwesten: deckt den Nordweg zur Stadt ab."),
+ ("L1", (470, 395), "Büsche neben den runden Tanks in der Mitte (Nordseite): Gegner aufdecken, die über die Brücke wollen."),
+ ("L2", (470, 560), "Büsche bei den Tanks im Süden der Mitte: aufdecken und zurück. Die Mitte allein halten lohnt nicht, sie ist von Osten offen."),
+]
+SPOTS["fallscreek"] = {"unten": FC_U, "oben": FC_O}
+
+CA_U = [
+ ("S1", (700, 560), "Untere Ostroute: hier die meisten Schweren. Vorrücken und die Front räumen."),
+ ("S2", (790, 430), "Obere Ostroute auf dem Berg: halten und auf den Kirchhügel achten, von dort schießen Scharfschützen."),
+ ("S3", (560, 600), "Häuserbogen der Stadt: Häuser als Deckung, mehrere Stellen zum hull-down nutzen."),
+ ("M1", (270, 650), "Unter dem Hang des Kirchhügels: anhalten, Gegner aufdecken und in die Flanke fahren."),
+ ("M2", (320, 520), "Kirchhügel: erst hoch, wenn die Gegner in der Nähe weg sind. Versteckt auf Gegner schießen, die über die Brücke fahren."),
+ ("J1", (105, 575), "Büsche am Haus im Westen: Gegner-Schwere beschießen. Weg, bevor Flanker kommen."),
+ ("J2", (420, 775), "Anhöhe über dem eigenen Start: Blick auf die Stadt. Ohne Ziel die Stelle wechseln."),
+ ("L1", (250, 470), "Kirchhügel: zuerst die schnellen Gegner dort bekämpfen."),
+ ("L2", (790, 680), "Aufklärungsberg im Südosten: Gegner auf der Ostroute aufdecken."),
+]
+CA_O = [
+ ("S1", (690, 330), "Untere Ostroute: hier die meisten Schweren. Vorrücken und die Front räumen."),
+ ("S2", (800, 260), "Obere Ostroute auf dem Berg: halten und auf den Kirchhügel achten, von dort schießen Scharfschützen."),
+ ("S3", (520, 330), "Häuserbogen der Stadt: Häuser als Deckung, mehrere Stellen zum hull-down nutzen."),
+ ("M1", (590, 420), "Richtung Kreis vorfahren, dann vom Fluss aus Gegner-Schwere und Jagdpanzer am Ostberg aufdecken und beschießen."),
+ ("M2", (300, 430), "Danach den Kirchhügel umkämpfen: vom Kirchgarten in die Flanke."),
+ ("J1", (370, 150), "Anhöhe über der eigenen Basis: Gegner-Schwere beschießen. Ohne Ziel die Stelle wechseln."),
+ ("J2", (450, 420), "Hausrückseiten nahe dem Kreis: kurz schießen, weg, bevor Flanker kommen."),
+ ("L1", (250, 470), "Kirchhügel: zuerst die schnellen Gegner dort bekämpfen."),
+ ("L2", (560, 250), "Mit Abstand zur Mitte: Gegner-Schwere aufdecken, die über die Ostseite drücken."),
+]
+SPOTS["castilla"] = {"unten": CA_U, "oben": CA_O}
+
+
+# ---------------------------------------------------------------- Falls Creek (Draufsicht 974 px), Starts beide im Osten: oben / unten
+def fallscreek():
+    m = Map((0, 974, 0, 974))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
+    # Heide im Südwesten (rötlich)
+    t += o_poly(m, [(0, 600), (260, 640), (420, 700), (520, 820), (700, 860), (974, 820), (974, 974), (0, 974)], "#6f6a3c", op=.7)
+    # Wege
+    for pts, w in (([(170, 200), (300, 160), (470, 150), (600, 140), (800, 160), (845, 110)], 12),
+                   ([(230, 85), (480, 95), (845, 105)], 10),
+                   ([(170, 200), (130, 330), (100, 480), (110, 620), (160, 700), (260, 760), (380, 800), (520, 800), (640, 790), (730, 770), (820, 720)], 12),
+                   ([(800, 160), (810, 300), (835, 450), (835, 530), (820, 620), (790, 700), (730, 770)], 12),
+                   ([(300, 160), (300, 290), (330, 380), (400, 460), (480, 560), (500, 650), (520, 760)], 10),
+                   ([(600, 140), (620, 300), (680, 340), (760, 360), (810, 300)], 10),
+                   ([(110, 480), (230, 470), (330, 470), (400, 460)], 10),
+                   ([(620, 560), (700, 520), (780, 600), (835, 530)], 10)):
+        t += g_road(m, pts, th, w)
+    # Fluss: von Norden im Bogen nach Süden bis zum Teich, Arm nach Osten, Bucht im Osten
+    river = [(340, 245), (400, 232), (470, 238), (535, 265), (572, 310), (585, 380), (582, 450), (592, 510), (580, 570), (560, 630), (548, 690), (515, 742), (470, 765), (430, 768)]
+    t += g_water(m, river_poly(river, [16, 20, 22, 24, 24, 26, 26, 28, 28, 26, 24, 24, 22, 20]), th)
+    t += g_water(m, [(355, 725), (420, 720), (440, 750), (420, 775), (370, 775), (350, 755)], th)
+    t += g_water(m, river_poly([(592, 515), (630, 512), (670, 512)], [20, 16, 10]), th)
+    t += g_water(m, [(815, 502), (900, 495), (974, 490), (974, 560), (900, 552), (815, 545)], th)
+    t += o_bridge(m, 836, 482, 836, 565, 34)
+    # Bäume und Felsen (runde Baumgruppen wie im Original)
+    trees = [(125, 150), (175, 170), (85, 210), (130, 270), (65, 400), (125, 405), (70, 555), (130, 590), (285, 705), (135, 740), (60, 795),
+             (265, 805), (345, 880), (180, 905), (435, 625), (465, 385), (405, 315), (530, 450), (560, 510), (620, 570), (610, 180), (655, 125),
+             (665, 345), (720, 395), (760, 455), (725, 510), (870, 330), (870, 470), (900, 600), (725, 620), (700, 690), (650, 760), (760, 760),
+             (825, 705), (890, 735), (470, 845), (690, 870), (740, 905), (610, 55), (60, 290), (500, 580)]
+    for i, (x, y) in enumerate(trees):
+        t += g_boulder(m, x, y, 18, 16, (i * 41) % 90)
+    t += g_bushes(m, [(300, 760), (650, 650), (720, 600), (900, 690), (840, 610), (470, 560), (470, 400), (560, 300), (860, 380),
+                      (720, 440), (250, 270), (200, 560), (600, 740)], th, 31)
+    # Stadt mit der Basis (Industriebauten) und Häuser im Osten
+    for h in [(345, 385, 395, 455), (215, 460, 245, 525), (283, 470, 333, 505), (268, 535, 320, 560), (345, 522, 395, 600), (245, 395, 300, 420),
+              (265, 280, 290, 310), (500, 335, 520, 358), (540, 358, 565, 405), (760, 338, 790, 380), (840, 330, 860, 368), (850, 358, 890, 390),
+              (785, 607, 815, 645), (575, 620, 600, 645), (490, 640, 512, 665), (200, 8, 260, 25), (190, 45, 212, 65), (205, 100, 240, 125),
+              (210, 128, 248, 158), (480, 95, 505, 110), (838, 95, 862, 112), (138, 778, 156, 810), (560, 862, 630, 900), (820, 290, 840, 330)]:
+        t += g_block(m, *h, roof=random.Random(h[0] + h[1]).choice(["#8a5a43", "#6e6a72", "#7a6a55"]), ridge="#4e3328")
+    # runde Tanks in der Mitte
+    for x, y in [(455, 440), (440, 555)]:
+        a, b = m.p(x, y)
+        t += f'<g filter="url(#sh)"><circle cx="{a:.0f}" cy="{b:.0f}" r="15" fill="#a3856a" stroke="#6e5640" stroke-width="3"/><circle cx="{a:.0f}" cy="{b:.0f}" r="5" fill="#6e5640"/></g>'
+    t += text(*m.p(250, 610), "Stadt", 30, COL["text"]) + text(*m.p(895, 588), "Brücke", 26, COL["text"])
+    t += text(*m.p(505, 495), "Mitte", 26, COL["text"]) + text(*m.p(470, 300), "Fluss", 22, COL["text"])
+    build2("fallscreek", m, t, [(502, 156), (780, 136)], [(657, 828), (842, 838)], (390, 477), SPOTS["fallscreek"])
+
+
+# ---------------------------------------------------------------- Castilla (Draufsicht 922 px, Spielfeld 62..858 / 82..858), Start oben / unten
+def castilla():
+    m = Map((62, 858, 82, 858))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'
+    # Felshänge (grau) entlang der Flüsse und Berge im Osten
+    for poly in ([(60, 160), (330, 150), (560, 175), (650, 250), (620, 300), (540, 240), (420, 215), (300, 210), (180, 215), (60, 230)],
+                 [(150, 380), (300, 390), (380, 460), (410, 560), (420, 680), (380, 820), (330, 820), (350, 700), (360, 560), (320, 450), (220, 420), (150, 420)],
+                 [(650, 330), (720, 380), (720, 560), (660, 600), (640, 560), (680, 470), (650, 380)],
+                 [(740, 160), (858, 150), (858, 650), (800, 640), (760, 520), (790, 400), (740, 300)],
+                 [(140, 620), (260, 640), (330, 700), (300, 760), (180, 740), (120, 690)]):
+        t += o_poly(m, poly, "#8d8f80", "#6c6e60", 2, .85) + o_rockfield(m, poly, 14, int(poly[0][0] + poly[0][1]), 6, 12)
+    # Wege
+    for pts, w in (([(240, 0), (200, 140), (170, 260), (130, 380), (110, 470), (95, 600), (80, 760), (70, 900)], 12),
+                   ([(240, 90), (420, 95), (560, 100), (660, 115), (740, 160), (790, 260)], 12),
+                   ([(170, 280), (300, 290), (420, 330), (520, 390), (560, 470), (540, 560), (480, 600), (410, 620)], 12),
+                   ([(110, 470), (220, 520), (300, 560), (410, 620), (460, 650), (560, 600), (620, 560)], 10),
+                   ([(110, 780), (300, 790), (450, 800), (600, 790), (680, 760), (740, 780), (850, 720)], 12),
+                   ([(600, 560), (660, 640), (690, 700), (680, 760)], 10),
+                   ([(740, 160), (780, 300), (800, 450), (820, 600), (850, 720)], 10)):
+        t += g_road(m, pts, th, w)
+    # Flüsse mit drei Brücken
+    north = [(0, 235), (60, 225), (180, 208), (320, 200), (430, 205), (530, 235), (600, 292)]
+    t += g_water(m, river_poly(north, [40, 34, 30, 30, 26, 22, 18]), th)
+    west = [(0, 330), (80, 350), (145, 360), (250, 375), (330, 405), (380, 455), (400, 520), (398, 600), (405, 660), (385, 760), (350, 870)]
+    t += g_water(m, river_poly(west, [40, 40, 36, 34, 34, 32, 30, 28, 26, 30, 32]), th)
+    t += g_water(m, river_poly([(645, 340), (680, 390), (690, 460), (680, 540)], [16, 18, 18, 14]), th)
+    t += g_water(m, river_poly([(500, 700), (560, 660), (605, 630)], [14, 16, 12]), th)
+    t += o_bridge(m, 185, 180, 182, 232, 28) + o_bridge(m, 130, 335, 140, 385, 28) + o_bridge(m, 375, 625, 440, 610, 28)
+    # Kirchhügel mit Kloster im Westen
+    t += g_hill(m, 285, 535, 110, 95, th, 3)
+    t += m.line([(300, 450), (335, 465), (360, 500), (370, 545), (360, 585)], "#e6d79a", 16) + m.line([(300, 450), (335, 465), (360, 500), (370, 545), (360, 585)], "#a8975c", 3)
+    t += g_block(m, 275, 505, 330, 545, roof="#c77a45", ridge="#8a4f2a") + g_block(m, 225, 500, 255, 525, roof="#c77a45", ridge="#8a4f2a")
+    t += g_block(m, 215, 565, 245, 590, roof="#c77a45", ridge="#8a4f2a") + g_block(m, 248, 583, 275, 605, roof="#c77a45", ridge="#8a4f2a")
+    # Stadt im Bogen, Platz in der Mitte
+    a, b = m.p(495, 480)
+    t += f'<circle cx="{a:.0f}" cy="{b:.0f}" r="70" fill="#d6c38f" opacity=".75"/>'
+    rnd = random.Random(5)
+    for x, y in [(390, 250), (430, 265), (455, 300), (480, 318), (515, 318), (525, 345), (550, 360), (595, 370), (603, 390), (400, 360),
+                 (410, 380), (435, 380), (455, 398), (440, 430), (470, 437), (455, 470), (520, 410), (540, 435), (545, 465), (545, 500),
+                 (540, 540), (480, 550), (465, 575), (500, 595), (520, 620), (545, 600), (470, 628), (310, 330), (345, 335), (375, 330),
+                 (305, 312), (230, 245), (265, 245), (140, 260), (130, 295), (100, 320), (185, 300), (90, 505), (85, 560), (55, 600),
+                 (130, 600), (120, 640), (130, 670), (60, 640), (175, 60), (585, 65), (630, 685), (650, 715), (710, 730), (590, 860),
+                 (620, 870), (655, 860), (700, 860), (740, 850), (400, 795), (870, 760), (870, 460), (220, 290)]:
+        t += o_house(m, x, y, rnd.choice([0, 15, 30, 60, 90, -20]))
+    # Fabrik im Norden, Gehöft im Südosten
+    t += g_block(m, 660, 20, 790, 140, roof="#a8a89c", ridge="#77776c", flat=True) + g_block(m, 685, 800, 735, 820, roof="#c77a45", ridge="#8a4f2a")
+    t += g_bushes(m, [(105, 575), (420, 775), (370, 150), (450, 420), (790, 680), (250, 470), (700, 300), (600, 700), (160, 470), (770, 560)], th, 41)
+    t += text(*m.p(180, 618), "Kirchhügel", 26, COL["text"]) + text(*m.p(560, 520), "Stadt", 28, COL["text"])
+    t += text(*m.p(800, 360), "Berg", 28, COL["text"]) + text(*m.p(725, 160), "Fabrik", 22, COL["text"])
+    build2("castilla", m, t, [(492, 175)], [(512, 773)], (492, 485), SPOTS["castilla"])
+
+
 def write_lists(html_path):
     """Schreibt die nummerierten Positionen als Listen in karten.html (je Karte und Seite)."""
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
-           "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair"}
+           "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
+           "fallscreek": "fallscreek", "castilla": "castilla"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -894,5 +1067,7 @@ if __name__ == "__main__":
     copperfield()
     deadrail()
     fortdespair()
+    fallscreek()
+    castilla()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
