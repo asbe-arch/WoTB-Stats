@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Karten – World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=50">
+  <link rel="stylesheet" href="css/style.css?v=51">
 </head>
 <body class="taktik">
   <header class="topbar">
@@ -21,8 +21,8 @@
 
     <section class="card intro">
       <h2>Karten</h2>
-      <p>Eigene, vereinfachte Skizzen der Karten mit einem Vorschlag, wohin welcher Panzertyp am Anfang fährt.
-        Wähle bei jeder Karte, auf welcher Seite dein Team startet. Die Wege sind typische Aufteilungen, kein Muss:
+      <p>Eigene Skizzen der Karten, nah an der Minikarte im Spiel. Die Nummern zeigen alle guten Stellen je Panzertyp (S1, S2 … für Schwere): Nimm die, die zur Lage passt.
+        Wähle bei jeder Karte, auf welcher Seite dein Team startet.
         Schau zu Beginn auf die Minikarte, wohin dein Team fährt.</p>
       <div class="map-legend">
         <span><i class="dot cS">S</i> Schwere</span>
@@ -47,7 +47,7 @@
           <span class="map-chip" title="Skizze folgt">Everfrost</span>
           <span class="map-chip" title="Skizze folgt">Falls Creek</span>
           <span class="map-chip" title="Skizze folgt">Faust</span>
-          <span class="map-chip" title="Skizze folgt">Fort Despair</span>
+          <a class="map-chip done" href="#karte-fortdespair">Fort Despair</a>
           <span class="map-chip" title="Skizze folgt">Ghost Factory</span>
           <span class="map-chip" title="Skizze folgt">Hellas</span>
           <a class="map-chip done" href="#karte-himmelsdorf">Himmelsdorf</a>
@@ -79,40 +79,76 @@
         <button type="button" data-side="unten" class="on">Start unten</button>
         <button type="button" data-side="oben">Start oben</button>
       </div>
-      <img class="map-img" src="img/karten/himmelsdorf-unten.svg?v=4" data-base="img/karten/himmelsdorf" alt="Kartenskizze Himmelsdorf mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
-      <ul class="map-plan" data-side="unten">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Über die Ostseite der Stadt nach Norden. An den Häuserecken anwinkeln oder sidescrapen und die Straße halten.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Westseite zwischen Bahnhof und Häusern. Gegner abfangen, die über den Bahnhof kommen, und der Ostseite helfen, wenn sie kippt.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Südende des Bahnhofs mit langer Schusslinie nach Norden. Ein zweiter bleibt hinter den eigenen Panzern zwischen den Häusern: kurz herausfahren, schießen und zum Nachladen zurück.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Mit den Mittleren über die Westseite am Bahnhof. Von den Häuserecken aufdecken und wieder zurück. Den Platz in der Mitte meiden.</span></li>
+      <img class="map-img" src="img/karten/himmelsdorf-unten.svg?v=6" data-v="6" data-base="img/karten/himmelsdorf" alt="Kartenskizze Himmelsdorf mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Ostseite der Stadt: an den Häuserecken anwinkeln oder sidescrapen und die Straße halten.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Zweite Straße im Osten: zusammen mit den anderen Schweren vorrücken.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Vorstoß: in den ersten 30 Sekunden in die gegnerische Hälfte, wenn ihr viele Schwere seid.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Westseite am Bahnhof: hinter den umgekippten Waggons Deckung.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Weiter nördlich an den Gleisen: Gegner abfangen, die über den Bahnhof kommen.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Häuser und Grube an der Mitte: für Panzer mit guter Rohrsenkung.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Südende des Bahnhofs: lange Schusslinie nach Norden.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Hinter den eigenen Panzern zwischen den Häusern: kurz herausfahren, schießen, zum Nachladen zurück.</span></li>
+        <li><i class="dot n cJ">J3</i> <span>Straße vor dem Start: lange Linien, aber schwer zu spielen.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Mit den Mittleren über die Westseite: von den Häuserecken aufdecken.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Weit am Bahnhof: Gegner auf der Westseite früh aufdecken und zurück.</span></li>
+        <li><i class="dot n cL">L3</i> <span>Rand des Platzes: erst später im Gefecht, wenn eine Seite gewonnen ist.</span></li>
       </ul>
-      <ul class="map-plan" data-side="oben">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Über die Ostseite der Stadt nach Süden. An den Häuserecken anwinkeln oder sidescrapen und die Straße halten.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Westseite zwischen Bahnhof und Häusern. Gegner abfangen, die über den Bahnhof kommen, und der Ostseite helfen, wenn sie kippt.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Nordende des Bahnhofs mit langer Schusslinie nach Süden. Ein zweiter bleibt hinter den eigenen Panzern zwischen den Häusern: kurz herausfahren, schießen und zum Nachladen zurück.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Mit den Mittleren über die Westseite am Bahnhof. Von den Häuserecken aufdecken und wieder zurück. Den Platz in der Mitte meiden.</span></li>
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Ostseite der Stadt: an den Häuserecken anwinkeln oder sidescrapen und die Straße halten.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Zweite Straße im Osten: zusammen mit den anderen Schweren vorrücken.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Vorstoß: in den ersten 30 Sekunden in die gegnerische Hälfte, wenn ihr viele Schwere seid.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Westseite am Bahnhof: hinter den umgekippten Waggons Deckung.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Weiter südlich an den Gleisen: Gegner abfangen, die über den Bahnhof kommen.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Häuser und Grube an der Mitte: für Panzer mit guter Rohrsenkung.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Nordende des Bahnhofs: lange Schusslinie nach Süden.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Hinter den eigenen Panzern zwischen den Häusern: kurz herausfahren, schießen, zum Nachladen zurück.</span></li>
+        <li><i class="dot n cJ">J3</i> <span>Straße vor dem Start: lange Linien, aber schwer zu spielen.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Mit den Mittleren über die Westseite: von den Häuserecken aufdecken.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Weit am Bahnhof: Gegner auf der Westseite früh aufdecken und zurück.</span></li>
+        <li><i class="dot n cL">L3</i> <span>Rand des Platzes: erst später im Gefecht, wenn eine Seite gewonnen ist.</span></li>
       </ul>
     </section>
 
     <section class="card term-card map-card" id="karte-mine" data-side="unten">
       <h3>Mines</h3>
-      <p>Hügel in der Mitte, Dorf im Osten, Wasser im Westen. Wer den Hügel hält, sieht und beschießt fast die ganze Karte. Ganz im Westen liegen Inseln mit dem Leuchtturm. Dort flankieren manche Spieler, aber nur zu zweit oder mit Unterstützung.</p>
+      <p>Hügel in der Mitte, Dorf mit der Basis im Osten, Wasser mit Inseln und Leuchtturm im Westen. Wer den Hügel hält, sieht und beschießt fast die ganze Karte.</p>
       <div class="map-switch" role="group" aria-label="Startseite">
         <button type="button" data-side="unten" class="on">Start unten</button>
         <button type="button" data-side="oben">Start oben</button>
       </div>
-      <img class="map-img" src="img/karten/mine-unten.svg?v=4" data-base="img/karten/mine" alt="Kartenskizze Mines mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
-      <ul class="map-plan" data-side="unten">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Zum Südaufgang des Hügels und dort hull-down hinter den Felsen stehen. Nur wenn ihr mindestens drei Schwere seid, gemeinsam über die Straße ins Dorf.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Früh auf den Hügel von Süden. Oben hull-down hinter den Felsen stehen und von dort ins Dorf und aufs Ufer schießen.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Südlich des Hügels mit Blick auf die Hügelkuppe und die Dorfstraße. Wer über den Hügel kommt, steht frei.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Auf den Hügelrand, aufdecken, wer von Norden kommt, und wieder zurück hinter die Kuppe.</span></li>
+      <img class="map-img" src="img/karten/mine-unten.svg?v=6" data-v="6" data-base="img/karten/mine" alt="Kartenskizze Mines mit allen Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Südaufgang des Hügels: hull-down hinter den Felsen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Hang über der Dorfstraße: anwinkeln, Gegner aus dem Dorf aufhalten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Aufgang an der Weststraße: hull-down, falls Gegner von der Wasserseite kommen.</span></li>
+        <li><i class="dot n cS">S4</i> <span>Rand des Dorfs: nur wenn ihr mindestens drei Schwere seid.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Oben auf dem Hügel: hull-down hinter dem Felsring, von hier sieht man fast die ganze Karte.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Ostseite des Hügels: von oben ins Dorf schießen.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Büsche südlich des Hügels: auf Gegner warten, die hochfahren, statt selbst früh hochzufahren.</span></li>
+        <li><i class="dot n cM">M4</i> <span>Felsrücken am Wasser: Flanke Richtung Inseln, nur wenn dort sonst niemand ist.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Mit Blick auf die Hügelkuppe: wer über die Kuppe kommt, steht frei.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>An der Dorfstraße mit langer Schusslinie.</span></li>
+        <li><i class="dot n cJ">J3</i> <span>Weiter hinten in Deckung, sicher vor Angriffen von hinten.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügelrand: aufdecken und zurück hinter die Kuppe.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Leuchtturm-Insel: flankieren, nur zu zweit oder mit Unterstützung.</span></li>
+        <li><i class="dot n cL">L3</i> <span>Osthang: Gegner im Dorf aufdecken.</span></li>
       </ul>
-      <ul class="map-plan" data-side="oben">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Zum Nordaufgang des Hügels und dort hull-down hinter den Felsen stehen. Nur wenn ihr mindestens drei Schwere seid, gemeinsam von Norden ins Dorf.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Früh auf den Hügel von Norden. Oben hull-down hinter den Felsen stehen und von dort ins Dorf schießen.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Im Nordwesten am Ufer mit Blick auf den Hügel. Wer über die Kuppe kommt, steht frei.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Auf die Nordseite des Hügels, aufdecken und wieder zurück hinter die Kuppe.</span></li>
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Nordaufgang des Hügels: hull-down hinter den Felsen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Hang über der Dorfstraße: anwinkeln, Gegner aus dem Dorf aufhalten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Aufgang an der Weststraße: hull-down, falls Gegner von der Wasserseite kommen.</span></li>
+        <li><i class="dot n cS">S4</i> <span>Rand des Dorfs: nur wenn ihr mindestens drei Schwere seid.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Oben auf dem Hügel: hull-down hinter dem Felsring, von hier sieht man fast die ganze Karte.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Ostseite des Hügels: von oben ins Dorf schießen.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Büsche nördlich des Hügels: auf Gegner warten, die hochfahren, statt selbst früh hochzufahren.</span></li>
+        <li><i class="dot n cM">M4</i> <span>Felsrücken am Wasser: Flanke Richtung Inseln, nur wenn dort sonst niemand ist.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Mit Blick auf die Hügelkuppe: wer über die Kuppe kommt, steht frei.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>An der Dorfstraße mit langer Schusslinie.</span></li>
+        <li><i class="dot n cJ">J3</i> <span>Weiter hinten in Deckung, sicher vor Angriffen von hinten.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügelrand: aufdecken und zurück hinter die Kuppe.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Leuchtturm-Insel: flankieren, nur zu zweit oder mit Unterstützung.</span></li>
+        <li><i class="dot n cL">L3</i> <span>Osthang: Gegner im Dorf aufdecken.</span></li>
       </ul>
     </section>
 
@@ -123,18 +159,32 @@
         <button type="button" data-side="unten" class="on">Start unten</button>
         <button type="button" data-side="oben">Start oben</button>
       </div>
-      <img class="map-img" src="img/karten/wuestensand-unten.svg?v=4" data-base="img/karten/wuestensand" alt="Kartenskizze Desert Sands mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
-      <ul class="map-plan" data-side="unten">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Stadt von Süden. An den Häuserecken anwinkeln und Richtung Basis drücken.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> In die Dünen. Hinter den Kämmen hull-down stehen, schießen und zurückrollen.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Zu Beginn in die Büsche am südlichen Stadteingang und früh aufgedeckte Gegner beschießen. Ein zweiter hinten in den Dünen. Später in die Dünen nachrücken.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> In die Mitte der Dünen, von einem Kamm aufdecken und wieder abtauchen.</span></li>
+      <img class="map-img" src="img/karten/wuestensand-unten.svg?v=6" data-v="6" data-base="img/karten/wuestensand" alt="Kartenskizze Desert Sands mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Stadt von Süden: an den Häuserecken anwinkeln, dort ist der Hauptkampf.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Zweite Häuserreihe: als Gruppe bleiben und gemeinsam schießen.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Vorrücken Richtung Basis: erst, wenn die Gegner die Hälfte ihrer Trefferpunkte verloren haben oder in der Unterzahl sind.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Dünenkamm: hull-down stehen, schießen und zurückrollen.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Zweiter Kamm: Gegner in den Dünen beschießen.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Vorderer Kamm Richtung Hügel mit dem Flugzeugwrack, der wichtigsten Stelle in den Dünen.</span></li>
+        <li><i class="dot n cM">M4</i> <span>Unter der Brücke: zwischen den Waggons hindurch auf Gegner schießen.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Bahnübergang nahe dem Start: von hier schießt man über die halbe Karte.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Hinten in den Dünen, später mit den Mittleren nachrücken.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Zu Beginn entlang der Gleise: Schwere und Jagdpanzer der Gegner in den Dünen aufdecken.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Dünenkamm: aufdecken und wieder abtauchen.</span></li>
       </ul>
-      <ul class="map-plan" data-side="oben">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Stadt von Norden. An den Häuserecken anwinkeln und Richtung Basis drücken.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> In die Dünen. Hinter den Kämmen hull-down stehen, schießen und zurückrollen.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Zu Beginn in die Büsche am nördlichen Stadteingang und früh aufgedeckte Gegner beschießen. Ein zweiter hinten in den Dünen. Später in die Dünen nachrücken.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> In die Mitte der Dünen, von einem Kamm aufdecken und wieder abtauchen.</span></li>
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Stadt von Norden: an den Häuserecken anwinkeln, dort ist der Hauptkampf.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Zweite Häuserreihe: als Gruppe bleiben und gemeinsam schießen.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Vorrücken Richtung Basis: erst, wenn die Gegner die Hälfte ihrer Trefferpunkte verloren haben oder in der Unterzahl sind.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Dünenkamm: hull-down stehen, schießen und zurückrollen.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Zweiter Kamm: Gegner in den Dünen beschießen.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Vorderer Kamm Richtung Hügel mit dem Flugzeugwrack, der wichtigsten Stelle in den Dünen.</span></li>
+        <li><i class="dot n cM">M4</i> <span>Unter der Brücke: zwischen den Waggons hindurch auf Gegner schießen.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Bahnübergang nahe dem Start: von hier schießt man über die halbe Karte.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Hinten in den Dünen, später mit den Mittleren nachrücken.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Zu Beginn entlang der Gleise: Schwere und Jagdpanzer der Gegner in den Dünen aufdecken.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Dünenkamm: aufdecken und wieder abtauchen.</span></li>
       </ul>
     </section>
 
@@ -146,18 +196,28 @@
         <button type="button" data-side="oben" class="on">Start oben links</button>
         <button type="button" data-side="unten">Start unten rechts</button>
       </div>
-      <img class="map-img" src="img/karten/rockfield-oben.svg?v=4" data-base="img/karten/rockfield" alt="Kartenskizze Rockfield mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
-      <ul class="map-plan" data-side="oben">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Felsgruppe nordwestlich der Mitte. Hinter den großen Brocken hull-down stehen oder sidescrapen und die Mitte halten.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Oben über den Ring nach Osten zu den Felsen am Hang. Von dort in die Seite der Gegner, die in die Mitte drücken.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Hinter Felsen zwischen Start und Mitte, mit Blick auf die freien Wiesen. Wer über die Wiese fährt, ist ein leichtes Ziel.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Zu einem Felsen nahe der Mitte, aufdecken und sofort zurück in Deckung.</span></li>
+      <img class="map-img" src="img/karten/rockfield-oben.svg?v=6" data-v="6" data-base="img/karten/rockfield" alt="Kartenskizze Rockfield mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Nordost-Seite: auf den Hügel, der fast die ganze Karte überblickt. Mit starker Frontpanzerung hull-down hinter den Felsbrocken.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Felsgruppe vor der Mitte: hull-down oder sidescrapen und die Mitte halten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Südwest-Seite bei den Häusern: nur als Gruppe von mindestens vier, Deckung nutzen und gemeinsam schießen.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Senke auf der Nordost-Seite: mit Panzerung Schüsse tauschen, wenn Gegner vorrücken.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Südwest-Seite: mit den Schweren bei den Häusern.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Erhöhter Busch mit Felsen als Deckung, Blick über die Wiesen.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Busch auf der Anhöhe nahe dem Start: nur, wenn die Nordost-Seite verloren ist.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Nordost-Seite: kurz aus der Deckung, Gegner-Jagdpanzer aufdecken.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Schneller Vorstoß über die Mitte: sehen, wohin die Gegner fahren, dann zurück.</span></li>
       </ul>
-      <ul class="map-plan" data-side="unten">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Felsgruppe südöstlich der Mitte. Hinter den großen Brocken hull-down stehen oder sidescrapen und die Mitte halten.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Unten über den Ring nach Westen zur langen Felskante. Von dort in die Seite der Gegner, die in die Mitte drücken.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Hinter Felsen zwischen Start und Mitte, mit Blick auf die freien Wiesen. Wer über die Wiese fährt, ist ein leichtes Ziel.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Zu einem Felsen nahe der Mitte, aufdecken und sofort zurück in Deckung.</span></li>
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Südwest-Seite: auf den Hügel, der fast die ganze Karte überblickt. Mit starker Frontpanzerung hull-down hinter den Felsbrocken.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Felsgruppe vor der Mitte: hull-down oder sidescrapen und die Mitte halten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Nordost-Seite bei den Häusern: nur als Gruppe von mindestens vier, Deckung nutzen und gemeinsam schießen.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Senke auf der Südwest-Seite: mit Panzerung Schüsse tauschen, wenn Gegner vorrücken.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Nordost-Seite: mit den Schweren bei den Häusern.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Erhöhter Busch mit Felsen als Deckung, Blick über die Wiesen.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Busch auf der Anhöhe nahe dem Start: nur, wenn die Südwest-Seite verloren ist.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Südwest-Seite: kurz aus der Deckung, Gegner-Jagdpanzer aufdecken.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Schneller Vorstoß über die Mitte: sehen, wohin die Gegner fahren, dann zurück.</span></li>
       </ul>
     </section>
 
@@ -168,18 +228,30 @@
         <button type="button" data-side="unten" class="on">Start unten</button>
         <button type="button" data-side="oben">Start oben</button>
       </div>
-      <img class="map-img" src="img/karten/middleburg-unten.svg?v=4" data-base="img/karten/middleburg" alt="Kartenskizze Middleburg mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
-      <ul class="map-plan" data-side="unten">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Stadt von Süden. Als Gruppe eine Straße nehmen und Gegner nacheinander gemeinsam beschießen. Fahren Gegner-Schwere auf den Hügel, nicht allein dagegen kämpfen: auf Hilfe warten und gemeinsam hoch.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Schnell von Süden auf den Hügel, dort ist der wichtigste Kampf. Wer allein ist, stellt sich an die Kante, wo es zur Stadt hinuntergeht. Unterwegs nicht von Gegner-Mittleren aufdecken lassen.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Früh in die Büsche am Ostrand der Stadt, mit langer Schusslinie über die Wiese. Wird das Team zurückgedrängt, die Büsche verlassen und mit dem Team zurückweichen.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Zum Aufgang des Hügels und zuerst schauen, ob Gegner-Schwere hochkommen. Wenn nicht: außen herum in den Rücken der Gegner, schießen und zurück. Vorher einen Jagdpanzer um Deckung bitten.</span></li>
+      <img class="map-img" src="img/karten/middleburg-unten.svg?v=6" data-v="6" data-base="img/karten/middleburg" alt="Kartenskizze Middleburg mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Stadt von Süden: als Gruppe eine Straße nehmen und Gegner nacheinander gemeinsam beschießen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Straße mit den Müllhaufen: früh besetzen.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Hügelaufgang: wenn Gegner-Schwere den Hügel hochfahren, mit Hilfe gemeinsam hoch, nicht allein.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Hügel von Süden: schnell hin, dort ist der wichtigste Kampf.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Kante, wo es zur Stadt hinuntergeht: gut, wenn du allein auf dem Hügel bist.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Mitte des Hügels: nicht von Gegner-Mittleren aufdecken lassen.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Büsche an der Straße am Ostrand der Stadt: lange Schusslinie über die Wiese.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Zweiter Busch daneben: früh besetzen, bei Rückzug mit dem Team zurück.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügelaufgang: zuerst schauen, ob Gegner-Schwere hochkommen.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Außen herum in den Rücken der Gegner: schießen und zurück, vorher einen Jagdpanzer um Deckung bitten.</span></li>
       </ul>
-      <ul class="map-plan" data-side="oben">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Stadt von Norden. Als Gruppe eine Straße nehmen und Gegner nacheinander gemeinsam beschießen. Fahren Gegner-Schwere auf den Hügel, nicht allein dagegen kämpfen: auf Hilfe warten und gemeinsam hoch.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Schnell von Norden auf den Hügel, dort ist der wichtigste Kampf. Wer allein ist, stellt sich an die Kante, wo es zur Stadt hinuntergeht. Unterwegs nicht von Gegner-Mittleren aufdecken lassen.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Früh in die Büsche am Ostrand der Stadt, mit langer Schusslinie über die Wiese. Wird das Team zurückgedrängt, die Büsche verlassen und mit dem Team zurückweichen.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Zum Aufgang des Hügels und zuerst schauen, ob Gegner-Schwere hochkommen. Wenn nicht: außen herum in den Rücken der Gegner, schießen und zurück. Vorher einen Jagdpanzer um Deckung bitten.</span></li>
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Stadt von Norden: als Gruppe eine Straße nehmen und Gegner nacheinander gemeinsam beschießen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Straße mit den Müllhaufen: früh besetzen.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Hügelaufgang: wenn Gegner-Schwere den Hügel hochfahren, mit Hilfe gemeinsam hoch, nicht allein.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Hügel von Norden: schnell hin, dort ist der wichtigste Kampf.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Kante, wo es zur Stadt hinuntergeht: gut, wenn du allein auf dem Hügel bist.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Mitte des Hügels: nicht von Gegner-Mittleren aufdecken lassen.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Büsche an der Straße am Ostrand der Stadt: lange Schusslinie über die Wiese.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Zweiter Busch daneben: früh besetzen, bei Rückzug mit dem Team zurück.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügelaufgang: zuerst schauen, ob Gegner-Schwere hochkommen.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Außen herum in den Rücken der Gegner: schießen und zurück, vorher einen Jagdpanzer um Deckung bitten.</span></li>
       </ul>
     </section>
 
@@ -190,18 +262,28 @@
         <button type="button" data-side="links" class="on">Start links</button>
         <button type="button" data-side="rechts">Start rechts</button>
       </div>
-      <img class="map-img" src="img/karten/copperfield-links.svg?v=4" data-base="img/karten/copperfield" alt="Kartenskizze Copperfield mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
-      <ul class="map-plan" data-side="links">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Auf der Südseite bleiben und dort auf die Hügel. Hull-down stehen, Turmpanzerung und Rohrsenkung nutzen und Vorstöße der Gegner aufhalten. Verteidigen, nicht über offenes Gelände angreifen.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Über den Westrand nach Norden auf die Hügel. Von oben in die Mitte schießen, die Senke dort hat kaum Deckung.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Einer in die Büsche auf den Hügeln im Norden, mit Blick über fast die ganze Karte. Ein zweiter versteckt in den Büschen auf der Südseite. Beim Schießen mehr als 10 Meter hinter dem Busch stehen und nicht bewegen.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Nach Norden auf die Hügel, Gegner aufdecken und beschießen. Kleine, schnelle Leichte können auch in die Mitte zwischen die Hallen.</span></li>
+      <img class="map-img" src="img/karten/copperfield-links.svg?v=6" data-v="6" data-base="img/karten/copperfield" alt="Kartenskizze Copperfield mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="links">
+        <li><i class="dot n cS">S1</i> <span>Hügel im Süden: hull-down, Turmpanzerung und Rohrsenkung nutzen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Zweiter Hügel: Vorstöße aufhalten, nicht über offenes Gelände angreifen.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Hügel bei Punkt A: verteidigen, nahe am Start bleiben.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Hügel im Norden: von oben in die Mitte schießen.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Weiter auf den Hügeln Richtung Punkt C: für gepanzerte Mittlere.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Büsche auf den Hügeln im Norden: Blick über fast die ganze Karte.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Versteckter Busch im Süden: mehr als 10 Meter hinter dem Busch stehen und beim Schießen nicht bewegen.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügel im Norden: Gegner aufdecken und beschießen.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Zwischen den Hallen: nur für kleine, schnelle Leichte.</span></li>
       </ul>
-      <ul class="map-plan" data-side="rechts">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> Auf der Südseite bleiben und dort auf die Hügel. Hull-down stehen, Turmpanzerung und Rohrsenkung nutzen und Vorstöße der Gegner aufhalten. Verteidigen, nicht über offenes Gelände angreifen.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Über den Ostrand nach Norden auf die Hügel. Von oben in die Mitte schießen, die Senke dort hat kaum Deckung.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Einer in die Büsche auf den Hügeln im Norden, mit Blick über fast die ganze Karte. Ein zweiter versteckt in den Büschen auf der Südseite. Beim Schießen mehr als 10 Meter hinter dem Busch stehen und nicht bewegen.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Nach Norden auf die Hügel, Gegner aufdecken und beschießen. Kleine, schnelle Leichte können auch in die Mitte zwischen die Hallen.</span></li>
+      <ul class="map-plan map-spots" data-side="rechts">
+        <li><i class="dot n cS">S1</i> <span>Hügel im Süden: hull-down, Turmpanzerung und Rohrsenkung nutzen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Zweiter Hügel: Vorstöße aufhalten, nicht über offenes Gelände angreifen.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Hügel bei Punkt A: verteidigen, nahe am Start bleiben.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Hügel im Norden: von oben in die Mitte schießen.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Weiter auf den Hügeln Richtung Punkt C: für gepanzerte Mittlere.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Büsche auf den Hügeln im Norden: Blick über fast die ganze Karte.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Versteckter Busch im Süden: mehr als 10 Meter hinter dem Busch stehen und beim Schießen nicht bewegen.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügel im Norden: Gegner aufdecken und beschießen.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Zwischen den Hallen: nur für kleine, schnelle Leichte.</span></li>
       </ul>
     </section>
 
@@ -212,18 +294,62 @@
         <button type="button" data-side="oben" class="on">Start oben</button>
         <button type="button" data-side="unten">Start unten</button>
       </div>
-      <img class="map-img" src="img/karten/deadrail-oben.svg?v=4" data-base="img/karten/deadrail" alt="Kartenskizze Dead Rail mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
-      <ul class="map-plan" data-side="oben">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Senke im Westen, dort kämpfen meist die Schweren. Hinter Felsen und Baumreihen Deckung suchen und gemeinsam vorgehen.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Auf die Hügel im Osten. Zuerst in einem Busch bei den Felsen stehen bleiben und Gegner beschießen, die herausfahren. Die eigenen Panzer zuerst kämpfen lassen und erst weiterfahren, wenn die Gegner-Jagdpanzer aufgedeckt sind.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Am Westrand der Karte in die Büsche, mit Blick in die Senke. Ein zweiter am Westrand des Dorfs, ebenfalls mit Blick in die Senke.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Auf die Hügel im Osten, von den Felsen aufdecken und sofort zurück. Nach dem ersten Aufdecken die Stelle wechseln, sie ist schnell bekannt.</span></li>
+      <img class="map-img" src="img/karten/deadrail-oben.svg?v=6" data-v="6" data-base="img/karten/deadrail" alt="Kartenskizze Dead Rail mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Senke im Westen: hier kämpfen meist die Schweren, hinter Felsen Deckung.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Baumreihen in der Senke: gemeinsam vorgehen.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Weiter in die Senke: nur mit Unterstützung.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Busch auf dem Hügel: stehen bleiben und Gegner beschießen, die herausfahren.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Felsen auf dem Hügel: erst weiterfahren, wenn die Gegner-Jagdpanzer aufgedeckt sind.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Äußerstes Haus auf der Westseite: Blick auf Jagdpanzer am Kartenrand und Schwere in der Senke. Nach dem ersten Aufdecken weiter.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Büsche am Kartenrand: Blick in die Senke.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Westrand des Dorfs: Blick in die Senke.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügel: von den Felsen aufdecken und sofort zurück.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Zweite Stelle auf dem Hügel: nach dem ersten Aufdecken hierher wechseln.</span></li>
       </ul>
-      <ul class="map-plan" data-side="unten">
-        <li><i class="dot cS">S</i> <span><b>Schwere:</b> In die Senke im Westen, dort kämpfen meist die Schweren. Hinter Felsen und Baumreihen Deckung suchen und gemeinsam vorgehen.</span></li>
-        <li><i class="dot cM">M</i> <span><b>Mittlere:</b> Auf die Hügel im Osten. Zuerst in einem Busch bei den Felsen stehen bleiben und Gegner beschießen, die herausfahren. Die eigenen Panzer zuerst kämpfen lassen und erst weiterfahren, wenn die Gegner-Jagdpanzer aufgedeckt sind.</span></li>
-        <li><i class="dot cJ">J</i> <span><b>Jagdpanzer:</b> Am Westrand der Karte in die Büsche, mit Blick in die Senke. Ein zweiter am Westrand des Dorfs, ebenfalls mit Blick in die Senke.</span></li>
-        <li><i class="dot cL">L</i> <span><b>Leichte:</b> Auf die Hügel im Osten, von den Felsen aufdecken und sofort zurück. Nach dem ersten Aufdecken die Stelle wechseln, sie ist schnell bekannt.</span></li>
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Senke im Westen: hier kämpfen meist die Schweren, hinter Felsen Deckung.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Baumreihen in der Senke: gemeinsam vorgehen.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Weiter in die Senke: nur mit Unterstützung.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Busch auf dem Hügel: stehen bleiben und Gegner beschießen, die herausfahren.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Felsen auf dem Hügel: erst weiterfahren, wenn die Gegner-Jagdpanzer aufgedeckt sind.</span></li>
+        <li><i class="dot n cM">M3</i> <span>Äußerstes Haus auf der Westseite: Blick auf Jagdpanzer am Kartenrand und Schwere in der Senke. Nach dem ersten Aufdecken weiter.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Büsche am Kartenrand: Blick in die Senke.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Westrand des Dorfs: Blick in die Senke.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Hügel: von den Felsen aufdecken und sofort zurück.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Zweite Stelle auf dem Hügel: nach dem ersten Aufdecken hierher wechseln.</span></li>
+      </ul>
+    </section>
+
+    <section class="card term-card map-card" id="karte-fortdespair" data-side="unten">
+      <h3>Fort Despair</h3>
+      <p>Altes Fort in den Bergen. Im Südosten stehen die Festungsmauern der Burg, in der Mitte Ruinen, im Nordwesten Hütten mit der Basis. Die Teams starten schräg gegenüber, unten links und oben rechts. Die Mauern schützen gut vor Beschuss.</p>
+      <div class="map-switch" role="group" aria-label="Startseite">
+        <button type="button" data-side="unten" class="on">Start unten links</button>
+        <button type="button" data-side="oben">Start oben rechts</button>
+      </div>
+      <img class="map-img" src="img/karten/fortdespair-unten.svg?v=6" data-v="6" data-base="img/karten/fortdespair" alt="Kartenskizze Fort Despair mit Positionen je Panzertyp" width="1000" height="1000" loading="lazy">
+      <ul class="map-plan map-spots" data-side="unten">
+        <li><i class="dot n cS">S1</i> <span>Festungsmauern der Burg: hinter Mauern anwinkeln oder sidescrapen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Ruinen an der Burg: die Burgseite halten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Vorstoß in die Mitte: nur gemeinsam.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Über den Rand zu den Hütten bei der Basis.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Hütten: von dort die Mitte beschießen und den Gegnern in die Seite fahren.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Am Rand hinter Deckung: Blick auf die offene Mitte.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Hinter den Mauerresten nahe dem Start.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Ruinen in der Mitte: kurz aufdecken und zurück.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Hütten: Gegner aufdecken, die zur Basis wollen.</span></li>
+      </ul>
+      <ul class="map-plan map-spots" data-side="oben">
+        <li><i class="dot n cS">S1</i> <span>Mauerreste an der Burgseite: anwinkeln oder sidescrapen.</span></li>
+        <li><i class="dot n cS">S2</i> <span>Ruinen vor der Burg: die Burgseite halten.</span></li>
+        <li><i class="dot n cS">S3</i> <span>Vorstoß in die Mitte: nur gemeinsam.</span></li>
+        <li><i class="dot n cM">M1</i> <span>Über den Rand zu den Hütten bei der Basis.</span></li>
+        <li><i class="dot n cM">M2</i> <span>Hütten: von dort die Mitte beschießen und den Gegnern in die Seite fahren.</span></li>
+        <li><i class="dot n cJ">J1</i> <span>Am Rand hinter Deckung: Blick auf die offene Mitte.</span></li>
+        <li><i class="dot n cJ">J2</i> <span>Hinter den Gebäuden nahe dem Start.</span></li>
+        <li><i class="dot n cL">L1</i> <span>Ruinen in der Mitte: kurz aufdecken und zurück.</span></li>
+        <li><i class="dot n cL">L2</i> <span>Hütten: Gegner aufdecken, die zur Basis wollen.</span></li>
       </ul>
     </section>
 
@@ -257,7 +383,7 @@
           card.setAttribute("data-side", side);
           card.querySelectorAll(".map-switch button").forEach(function (b) { b.classList.toggle("on", b === btn); });
           var img = card.querySelector(".map-img");
-          img.src = img.getAttribute("data-base") + "-" + side + ".svg?v=4";
+          img.src = img.getAttribute("data-base") + "-" + side + ".svg?v=" + (img.getAttribute("data-v") || "5");
         });
       });
     });
