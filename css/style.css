@@ -406,10 +406,13 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .map-legend .base.own { border-color: var(--accent); } .map-legend .base.enemy { border-color: var(--bad); }
 .map-legend .capi { width: 1rem; height: 1rem; border: 2px dashed var(--text); border-radius: 50%; }
 .map-index-title { margin: 1rem 0 .5rem; font-size: .95rem; }
-.map-index { display: flex; flex-wrap: wrap; gap: .4rem; }
-.map-chip { font-size: .85rem; padding: .25rem .6rem; border-radius: 999px; background: var(--soft); color: var(--muted); border: 1px solid var(--line); text-decoration: none; }
-a.map-chip.done { background: var(--accent-soft); color: var(--text); border-color: var(--accent); font-weight: 600; }
-a.map-chip.done:hover { background: var(--btn); }
+.map-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .6rem; }
+.map-tile { display: flex; flex-direction: column; gap: .3rem; text-decoration: none; color: var(--muted); font-size: .85rem; text-align: center; }
+.map-tile img, .map-tile-ph { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--line); }
+.map-tile-ph { display: flex; align-items: center; justify-content: center; font-style: normal; font-size: .75rem; background: var(--soft); color: var(--muted); }
+.map-tile.done { color: var(--text); font-weight: 600; }
+.map-tile.done img { border: 2px solid var(--accent); }
+.map-tile.done:hover img { border-color: var(--text); }
 .karten-link { margin: .7rem 0 0; font-weight: 600; }
 .karten-link a { text-decoration: none; }
 .karten-link a:hover { text-decoration: underline; }
