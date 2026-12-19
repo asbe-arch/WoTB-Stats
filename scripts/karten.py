@@ -789,7 +789,8 @@ def nmarker(m, x, y, cls, n):
 
 def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unten", "oben")):
     """spots = {"unten": {"S": [(x,y), ...], ...}, "oben": {...}}: alle sinnvollen Positionen je Typ, nummeriert."""
-    save(f"{name}-mini", terrain + (cap(m, *cap_xy) if cap_xy else ""))  # Miniaturbild für die Übersicht
+    if "data:image/jpeg" not in terrain:  # bei Originalbildern nimmt die Übersicht orig/<name>-mini.jpg
+        save(f"{name}-mini", terrain + (cap(m, *cap_xy) if cap_xy else ""))  # Miniaturbild für die Übersicht
     for side in sides:
         b = terrain
         for x, y in bases_top:
@@ -1035,6 +1036,17 @@ def castilla():
     build2("castilla", m, t, [(492, 175)], [(512, 773)], (492, 485), SPOTS["castilla"])
 
 
+# ---------------------------------------------------------------- Originalbild von Wargaming als Hintergrund (Screenshot aus dem Spiel)
+def orig_bg(name):
+    """Bettet img/karten/orig/<name>.jpg (1000x1000, auf das Spielfeld zugeschnitten) ins SVG ein."""
+    import base64
+    path = os.path.join(OUT, "orig", name + ".jpg")
+    if not os.path.exists(path):
+        return None
+    data = base64.b64encode(open(path, "rb").read()).decode()
+    return f'<image href="data:image/jpeg;base64,{data}" x="0" y="0" width="{S}" height="{S}" preserveAspectRatio="none"/>'
+
+
 AL_U = [
  ("S1", (500, 640), "Stadt von Südwesten: langsam und gerade zur Basis an der Kirche. An Hausecken anwinkeln."),
  ("S2", (770, 700), "Hinter der Stadt vor der Burg: freie Schusslinien für Schwere und Jagdpanzer. Mit den Deckungen rund um die Stadt halten."),
@@ -1122,6 +1134,9 @@ def alpenstadt():
     t += text(*m.p(470, 760), "Stadt", 28, COL["text"]) + text(*m.p(850, 690), "Burg", 26, COL["text"])
     t += text(*m.p(330, 175), "Hügel", 28, COL["text"]) + text(*m.p(255, 520), "Fluss", 22, COL["text"])
     t += g_point(m, 315, 228, "A")
+    bg = orig_bg("alpenstadt")  # Originalbild von Wargaming, falls vorhanden
+    if bg:
+        t = bg + g_point(m, 315, 228, "A")
     build2("alpenstadt", m, t, [(859, 160), (874, 280)], [(98, 723), (165, 810)], (621, 600), SPOTS["alpenstadt"])
 
 
@@ -1146,7 +1161,7 @@ def write_lists(html_path):
             lists += "      </ul>"
         lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
-        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=6" data-v="6"', part, count=1)
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=7" data-v="7"', part, count=1)
         h = h[:i] + part + h[j:]
     open(html_path, "w", encoding="utf-8").write(h)
 
