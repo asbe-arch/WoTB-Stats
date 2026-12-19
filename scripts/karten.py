@@ -789,6 +789,7 @@ def nmarker(m, x, y, cls, n):
 
 def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unten", "oben")):
     """spots = {"unten": {"S": [(x,y), ...], ...}, "oben": {...}}: alle sinnvollen Positionen je Typ, nummeriert."""
+    save(f"{name}-mini", terrain + (cap(m, *cap_xy) if cap_xy else ""))  # Miniaturbild für die Übersicht
     for side in sides:
         b = terrain
         for x, y in bases_top:
