@@ -918,7 +918,6 @@
       right.appendChild(el("p", "muted", "Für den Panzervergleich braucht es mindestens 20 Gefechte pro Panzer."));
     }
     head.appendChild(right);
-    container.appendChild(head);
 
     // Vier Übersichtskarten mit Tipp
     var grid = el("div", "pgrid");
@@ -945,7 +944,7 @@
       if (x.t.steps && x.t.steps.length) { var tb2 = el("div", "ptip"); tb2.appendChild(stepsBox(x.t.steps)); c.appendChild(linkTerms(tb2)); }
       grid.appendChild(c);
     });
-    container.appendChild(block("ueberblick", "Überblick: Schaden, Siege, Gefechte, Spielstil", grid, true));
+    var overview = block("ueberblick", "Überblick: Schaden, Siege, Gefechte, Spielstil", grid, true);
 
     // Verlauf: Schaden und Siege
     var charts = el("div", "pcharts");
@@ -1015,6 +1014,9 @@
     }
     charts.appendChild(wc);
     container.appendChild(block("verlauf", "Verlauf deiner letzten Gefechte", charts, true));
+    // Reihenfolge unter den Runden: Verlauf, Spielertyp, Überblick
+    container.appendChild(head);
+    container.appendChild(overview);
 
     // Deine Panzer neben dem Schnitt aller Spieler (BlitzStars), falls die Daten geladen sind
     var sv = serverCard(data);
