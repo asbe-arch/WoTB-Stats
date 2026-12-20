@@ -1787,6 +1787,47 @@ _add("yukon", "oben", [
  ("S3", (590, 150), "Richtung Punkt A ganz im Nordosten: möglich, aber riskant, nur mit beweglichen Schweren.", [(300, 110), (500, 110)]),
 ])
 
+# ---------------------------------------------------------------- Nur defensive Startpositionen (2026-12-20, Wunsch von Mathias)
+# Gezeigt werden nur Stellen, die man direkt nach dem Start anfährt und die nicht in die Mitte oder auf die Gegnerseite gehen.
+# Ausgeblendet: Vorstöße, späte Züge im Gefecht und Stellen jenseits der Kartenmitte (Abstand eigener Start -> Gegner-Start).
+ZU_OFFENSIV = {
+    "himmelsdorf": "S2 S3 M2 M4 L2 L3 J4",
+    "mine": "unten:L2 unten:M5",
+    "wuestensand": "S3 M3 M5 unten:L2",
+    "rockfield": "M2 L2",
+    "middleburg": "M3 M4 L2",
+    "deadrail": "S3",
+    "fortdespair": "S3 M3 unten:L2",
+    "fallscreek": "S3 M3 M4 L2",
+    "castilla": "unten:S2",
+    "alpenstadt": "unten:S2 unten:M2 unten:J3",
+    "kanal": "unten:L1 oben:L1 oben:J2 oben:S4",
+    "faust": "S2 M4 S4 oben:J2 oben:L1",
+    "normandie": "S3 M3",
+    "oasispalms": "unten:S1 M2 unten:L2",
+    "molendijk": "M2",
+    "newbay": "L1",
+}
+
+
+def _nur_defensiv():
+    for name, codes in ZU_OFFENSIV.items():
+        for side in SPOTS[name]:
+            weg = {c.split(":")[-1] for c in codes.split() if ":" not in c or c.split(":")[0] == side}
+            ways = WAYS.get(name, {}).get(side, {})
+            rest = [sp for sp in SPOTS[name][side] if sp[0] not in weg]
+            # Laufweg an die Stelle hängen, dann je Panzertyp neu durchnummerieren
+            rest = [(c, p, t, v[0] if v else ways.get(c)) for c, p, t, *v in rest]
+            n = {}
+            out = []
+            for c, p, t, v in rest:
+                n[c[0]] = n.get(c[0], 0) + 1
+                out.append((c[0] + str(n[c[0]]), p, t, v))
+            SPOTS[name][side] = out
+
+
+_nur_defensiv()
+
 
 CREDIT = '<p class="map-credit">Kartenbild: Wargaming (Screenshot aus dem Spiel). Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>'
 
@@ -1818,7 +1859,7 @@ def write_lists(html_path):
             lists += "      </ul>"
         lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
-        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=11" data-v="11"', part, count=1)
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=12" data-v="12"', part, count=1)
         h = h[:i] + part + h[j:]
         mini = f"img/karten/orig/{name}-mini.jpg?v=1" if orig else f"img/karten/{name}-mini.svg?v=1"
         h = re.sub(rf'(<a class="map-tile done" href="#karte-{sec}"><img src=")[^"]+"', rf'\g<1>{mini}"', h)
