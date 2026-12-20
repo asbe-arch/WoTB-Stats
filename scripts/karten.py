@@ -1142,6 +1142,42 @@ def alpenstadt():
     build2("alpenstadt", m, t, [(859, 160), (874, 280)], [(98, 723), (165, 810)], (621, 600), SPOTS["alpenstadt"], keep=g_point(m, 315, 228, "A"))
 
 
+KA_U = [
+ ("S1", (405, 545), "Mitte an den Brücken bei der Fabrik: hier stehen sich die Schweren gegenüber. Hügel und Gebäude als Deckung, sonst gerätst du ins Kreuzfeuer von beiden Seiten."),
+ ("S2", (300, 390), "Hügel mit der Basis im Nordwesten: nur, wenn ihr viele Schwere seid. Als Wand hull-down stehen, nie allein. Nicht im Busch am Ende des Kamms stehen bleiben: dort kommst du nicht mehr weg und wirst abgeschossen."),
+ ("S3", (255, 450), "Senke zwischen Basis und Mitte: hier wechseln Schwere ungesehen zwischen Nordwesten und Mitte."),
+ ("M1", (640, 700), "Südosten: Hauptweg der Mittleren. Wer ihn hält, sieht in die Mitte. Steil und uneben, das bremst."),
+ ("M2", (790, 760), "Äußere Gruppe im Südosten: die Front halten, Trefferpunkte aufsparen und auf den richtigen Moment warten."),
+ ("M3", (555, 650), "Innere Gruppe im Südosten: aufdecken und nebenbei Schaden machen. Die Senke zur Mitte hat keine Deckung."),
+ ("J1", (190, 620), "Weit hinten mit Abstand: mehr als 15 Meter hinter dem Busch schießen, dann bleibst du unsichtbar."),
+ ("J2", (211, 539), "Kamm im Westen: kurz rausschauen, aufdecken und schießen, dann wieder zurück."),
+ ("L1", (720, 640), "Südosten schnell ganz einnehmen und Gegner aufdecken."),
+ ("L2", (150, 300), "Nordwesten aufdecken. Später nicht in der Mitte klumpen, sonst wird das Team eingekreist."),
+]
+KA_O = [
+ ("S1", (525, 440), "Mitte an den Brücken beim Dorf: hier stehen sich die Schweren gegenüber. Hügel und Gebäude als Deckung, sonst gerätst du ins Kreuzfeuer von beiden Seiten."),
+ ("S2", (317, 257), "Kampfstelle im Nordwesten an der Basis: nur, wenn ihr viele Schwere seid. Als Wand hull-down stehen, nie allein. Nicht im Busch am Ende des Kamms stehen bleiben: dort kommst du nicht mehr weg und wirst abgeschossen."),
+ ("S3", (400, 300), "Senke vor der Basis: Schwere wechseln hier ungesehen zwischen Nordwesten und Mitte."),
+ ("M1", (780, 560), "Südosten: Hauptweg der Mittleren. Wer ihn hält, sieht in die Mitte. Steil und uneben, das bremst."),
+ ("M2", (850, 680), "Äußere Gruppe im Südosten: die Front halten, Trefferpunkte aufsparen und auf den richtigen Moment warten."),
+ ("M3", (680, 500), "Innere Gruppe im Südosten: aufdecken und nebenbei Schaden machen. Die Senke zur Mitte hat keine Deckung."),
+ ("J1", (790, 330), "Weit hinten mit Abstand: mehr als 15 Meter hinter dem Busch schießen, dann bleibst du unsichtbar."),
+ ("J2", (247, 315), "Kamm im Nordwesten: kurz rausschauen, aufdecken und schießen, dann wieder zurück."),
+ ("L1", (830, 470), "Südosten schnell ganz einnehmen und Gegner aufdecken."),
+ ("L2", (250, 160), "Nordwesten aufdecken. Später nicht in der Mitte klumpen, sonst wird das Team eingekreist."),
+]
+SPOTS["kanal"] = {"unten": KA_U, "oben": KA_O}
+
+
+# ---------------------------------------------------------------- Kanal (Draufsicht 980 px, Spielfeld 58..922 / 58..913), Start unten links / oben rechts
+def kanal():
+    m = Map((58, 922, 58, 913))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/kanal.jpg
+    t += text(*m.p(490, 480), "Kanal", 40, COL["text"])
+    build2("kanal", m, t, [(691, 186), (842, 289)], [(203, 703), (321, 811)], (347, 364), SPOTS["kanal"])
+
+
 CREDIT = '<p class="map-credit">Kartenbild: Wargaming (Screenshot aus dem Spiel). Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>'
 
 
@@ -1150,7 +1186,7 @@ def write_lists(html_path):
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1189,5 +1225,6 @@ if __name__ == "__main__":
     fallscreek()
     castilla()
     alpenstadt()
+    kanal()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
