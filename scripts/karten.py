@@ -1512,6 +1512,52 @@ def yukon():
            keep=g_point(m, 603, 175, "A") + g_point(m, 240, 526, "D"))
 
 
+# ---------------------------------------------------------------- New Bay (Draufsicht 1000 px, Spielfeld 101..938 / 71..900), Start oben links / unten rechts
+# Quellen: wikiwiki.jp/wotblitz/ニューベイ (Südwesten = Schwere am Park, Nordosten = Mittlere an den zwei parallelen Rampen,
+# Mitte nur zum Flankieren, Stellen nahe dem Start zum Sniper), Lesta-Wiki
+NB_O = [
+ ("S1", (150, 672), "Freie Fläche beim Punkt B hinter der Front: von hier aus kontern und die anderen unterstützen.",
+  [(150, 400), (160, 540)]),
+ ("S2", (300, 665), "Ecke vor dem Park: nicht weiter in den Park, sonst schießen Gegner von der einspurigen Straße unter der Brücke auf dich. Nicht alle an einer Stelle stehen.",
+  [(160, 420), (235, 560)]),
+ ("M1", (590, 330), "Innenseite der Rampe neben der Bahnbrücke: Gegner aufdecken, die die äußere Rampe hochfahren, und beschießen.",
+  [(330, 240), (480, 260)]),
+ ("M2", (690, 315), "Rampe beim Punkt A: hier kämpfen die Mittleren. Wird es eng, durch eine Lücke in der Mauer nach unten springen, bevor du schwer beschädigt bist.",
+  [(330, 240), (560, 245)]),
+ ("L1", (370, 455), "Durch die Mitte flankieren und stören, nicht mit dem ganzen Team. Drücken Gegner von beiden Seiten, lieber außen herum.",
+  [(170, 350), (290, 400)]),
+ ("J1", (245, 335), "Nahe dem Start: Gegner aufhalten, die durch die Mitte fahren.",
+  [(180, 290)]),
+ ("J2", (430, 240), "Straße nahe dem Start Richtung Punkt A: lange Linie auf die Rampe und die Mitte.",
+  [(300, 240)]),
+]
+NB_U = [
+ ("S1", (445, 745), "Ostseite des Parks: hull-down kämpfen, so gewinnst du die Schusswechsel leichter. Nicht alle an einer Stelle stehen.",
+  [(700, 820), (560, 820)]),
+ ("S2", (340, 745), "Tiefer im Park: Gegner beschießen, die von der freien Fläche bei Punkt B kommen. Auf Flanken über die inneren Straßen achten.",
+  [(700, 830), (540, 830), (420, 800)]),
+ ("M1", (730, 455), "Innenseite der Rampe neben der Bahnbrücke: Gegner aufdecken, die die äußere Rampe hochfahren, und beschießen.",
+  [(830, 650), (780, 520)]),
+ ("M2", (795, 355), "Oberer Teil Richtung Hafen und Punkt A: hier kämpfen die Mittleren. Einer behält die eigene Rampe zur Mitte im Blick.",
+  [(850, 620), (845, 450)]),
+ ("L1", (600, 620), "Durch die Mitte flankieren und stören, nicht mit dem ganzen Team. Drücken Gegner von beiden Seiten, lieber außen herum.",
+  [(740, 700), (665, 640)]),
+ ("J1", (765, 640), "Nahe dem Start: Gegner aufhalten, die durch die Mitte fahren.", []),
+ ("J2", (620, 840), "Straße nahe dem Start Richtung Punkt C: lange Linie nach Westen zum Park.",
+  [(720, 835)]),
+]
+SPOTS["newbay"] = {"unten": NB_U, "oben": NB_O}
+
+
+def newbay():
+    m = Map((101, 938, 71, 900))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/newbay.jpg
+    t += text(*m.p(500, 500), "New Bay", 40, COL["text"])
+    build2("newbay", m, t, [(217, 213), (150, 257)], [(860, 765), (810, 845)], (442, 552), SPOTS["newbay"],
+           keep=g_point(m, 742, 258, "A") + g_point(m, 205, 627, "B") + g_point(m, 506, 806, "C"))
+
+
 # ---------------------------------------------------------------- Laufwege (Zwischenpunkte in Bildpixeln, vom nächsten eigenen Start)
 def _mir(ways, fx):
     return {c: [fx(x, y) for x, y in pts] for c, pts in ways.items()}
@@ -1598,7 +1644,7 @@ def write_lists(html_path):
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon", "newbay": "newbay"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1645,5 +1691,6 @@ if __name__ == "__main__":
     oasispalms()
     molendijk()
     yukon()
+    newbay()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
