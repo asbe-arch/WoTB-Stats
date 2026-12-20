@@ -22,6 +22,7 @@ COL = {
     "own": "#5b9dff", "enemy": "#f06c5f",
 }
 # Farben je Panzertyp (gleich wie Legende in taktik.html)
+GREEN, RED = "#5fd35a", "#f0503f"  # eigene / Gegner wie im Spiel
 CLS = {"S": "#5b9dff", "M": "#3cc483", "J": "#e3b94f", "L": "#c08bff"}
 
 
@@ -75,7 +76,7 @@ def route(m, pts, cls):
 
 def base(m, x, y, own):
     a, b = m.p(x, y)
-    col = COL["own"] if own else COL["enemy"]
+    col = GREEN if own else RED
     return (f'<g transform="translate({a:.0f},{b:.0f})"><rect x="-34" y="-34" width="68" height="68" rx="8" transform="rotate(45)" '
             f'fill="#0e1627" fill-opacity=".8" stroke="{col}" stroke-width="7"/></g>')
 
@@ -787,6 +788,71 @@ def nmarker(m, x, y, cls, n):
             f'<text y="9" font-size="24" font-weight="800" text-anchor="middle" fill="#0e1627">{cls}{n}</text></g>')
 
 
+# Klassen-Symbole wie im Spiel: Leichte = Raute, Mittlere = Raute mit 1 Spalt, Schwere = Raute mit 2 Spalten,
+# Jagdpanzer = Dreieck mit Spitze nach unten. Eigene grün, Gegner rot.
+
+
+def icon_shapes(cls, r):
+    """Gibt Polygone (Punktlisten) des Klassen-Symbols um (0,0) zurück."""
+    if cls == "J":
+        return [[(-r, -0.72 * r), (r, -0.72 * r), (0, 0.95 * r)]]
+    cuts = {"L": [], "M": [0.0], "S": [-r / 3, r / 3]}[cls]
+    g = r * 0.18  # Spaltbreite (in u-Koordinaten)
+    edges = [-r] + [c for cut in cuts for c in (cut - g / 2, cut + g / 2)] + [r]
+    polys = []
+    for u0, u1 in zip(edges[::2], edges[1::2]):
+        # Raute = |u|,|v| <= r mit u = x + y, v = x - y; Band u0..u1
+        polys.append([((u + v) / 2, (u - v) / 2) for u, v in ((u0, -r), (u0, r), (u1, r), (u1, -r))])
+    return polys
+
+
+def icon(cls, col, r=28, stroke=4):
+    return "".join(f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in poly)}" fill="{col}" stroke="#0e1627" '
+                   f'stroke-width="{stroke}" stroke-linejoin="round" paint-order="stroke"/>' for poly in icon_shapes(cls, r))
+
+
+def cmarker(m, x, y, cls, n, col):
+    a, b = m.p(x, y)
+    num = ""
+    if n:
+        num = (f'<text x="20" y="30" font-size="26" font-weight="800" fill="#fff" paint-order="stroke" '
+               f'stroke="#0e1627" stroke-width="6">{n}</text>')
+    return f'<g transform="translate({a:.0f},{b:.0f})">{icon(cls, col)}{num}</g>'
+
+
+def smooth(pts):
+    """Weicher Pfad (Catmull-Rom als Bezier) durch die Punkte."""
+    if len(pts) < 3:
+        return "M" + " L".join(f"{x:.0f},{y:.0f}" for x, y in pts)
+    d = f"M{pts[0][0]:.0f},{pts[0][1]:.0f}"
+    for i in range(len(pts) - 1):
+        p0 = pts[max(i - 1, 0)]
+        p1, p2 = pts[i], pts[i + 1]
+        p3 = pts[min(i + 2, len(pts) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f" C{c1[0]:.0f},{c1[1]:.0f} {c2[0]:.0f},{c2[1]:.0f} {p2[0]:.0f},{p2[1]:.0f}"
+    return d
+
+
+def walk(m, start, via, end, col):
+    pts = [m.p(*q) for q in [start] + list(via) + [end]]
+    d = smooth(pts)
+    return (f'<path d="{d}" fill="none" stroke="#0e1627" stroke-width="10" stroke-linecap="round" opacity=".55"/>'
+            f'<path d="{d}" fill="none" stroke="{col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 9" opacity=".95"/>')
+
+
+def icon_html(cls, col=None):
+    """Kleines Symbol für die Listen in karten.html."""
+    return f'<svg class="cls-ic" viewBox="-30 -30 60 60" aria-hidden="true">{icon(cls, col or GREEN, 27, 5)}</svg>'
+
+
+CLS_NAME = {"S": "Schwerer", "M": "Mittlerer", "J": "Jagdpanzer", "L": "Leichter"}
+
+
+WAYS = {}  # WAYS[karte][seite][code] = Zwischenpunkte (Bildpixel) vom Start zur Stelle
+
+
 def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unten", "oben"), keep=""):
     """spots = {"unten": {"S": [(x,y), ...], ...}, "oben": {...}}: alle sinnvollen Positionen je Typ, nummeriert.
     Gibt es img/karten/orig/<name>.jpg (Originalbild von Wargaming), ersetzt es die eigene Skizze; keep bleibt darüber
@@ -805,10 +871,35 @@ def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unt
             b += base(m, x, y, own=(side == sides[0]))
         if cap_xy:
             b += cap(m, *cap_xy)
+        other = sides[1] if side == sides[0] else sides[0]
+        own_bases = bases_bottom if side == sides[0] else bases_top
+        # Gegner: wo die andere Seite ihre Positionen hat (rot, ohne Nummer). Liegt eine eigene Stelle direkt daneben,
+        # rückt das Gegner-Symbol ein Stück Richtung Gegner-Start, damit beide sichtbar bleiben.
+        en_bases = bases_top if side == sides[0] else bases_bottom
+        ex = sum(q[0] for q in en_bases) / len(en_bases)
+        ey = sum(q[1] for q in en_bases) / len(en_bases)
+        own_xy = [m.p(*sp[1]) for sp in spots[side]]
+        for sp in spots.get(other, []):
+            a, c = m.p(*sp[1])
+            if any((a - o[0]) ** 2 + (c - o[1]) ** 2 < 55 ** 2 for o in own_xy):
+                ea, ec = m.p(ex, ey)
+                dl = max(((ea - a) ** 2 + (ec - c) ** 2) ** .5, 1)
+                a, c = a + (ea - a) / dl * 55, c + (ec - c) / dl * 55
+            b += f'<g transform="translate({a:.0f},{c:.0f})">{icon(sp[0][0], RED)}</g>'
+        # eigene Laufwege vom nächsten eigenen Start
+        ways = WAYS.get(name, {}).get(side, {})
+        for sp in spots[side]:
+            via = sp[3] if len(sp) > 3 else ways.get(sp[0])
+            if via is None:
+                continue  # noch kein Laufweg eingetragen
+            (x, y) = sp[1]
+            first = via[0] if via else (x, y)
+            st = min(own_bases, key=lambda q: (q[0] - first[0]) ** 2 + (q[1] - first[1]) ** 2)
+            b += walk(m, st, via, (x, y), GREEN)
         for cls in "JMSL":
-            for code, (x, y), _ in spots[side]:
-                if code[0] == cls:
-                    b += nmarker(m, x, y, cls, code[1:])
+            for sp in spots[side]:
+                if sp[0][0] == cls:
+                    b += cmarker(m, *sp[1], cls, sp[0][1:], GREEN)
         save(f"{name}-{side}", b)
 
 
@@ -1216,28 +1307,44 @@ def faust():
 # ---------------------------------------------------------------- Normandie (Draufsicht 1024 px, Spielfeld 34..980 / 43..990), Start oben / unten
 # Quellen: wikiwiki.jp/wotblitz/ノルマンディー (Osten, Mitte, Westen), Lesta-Wiki (Richtungen Hügel, Mitte, Küste), WG-Artikel zu Overlord (Vorbild auf PC)
 NO_U = [
- ("S1", (790, 700), "Osten am Hohlweg südlich von Punkt C: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down."),
- ("S2", (610, 690), "Südliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren."),
- ("S3", (735, 625), "Beim Punkt C im Dorf: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen."),
- ("M1", (580, 600), "Hang südlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft."),
- ("M2", (880, 820), "Ostrand beim Feld: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen."),
- ("J1", (530, 580), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
- ("J2", (420, 560), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
- ("L1", (930, 920), "Südostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
- ("L2", (300, 830), "Bunker im Südwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
- ("L3", (500, 800), "Büsche hinter dem südlichen Dorf: lange Linie in die Mitte und auf die Westseite."),
+ ("S1", (790, 700), "Osten am Hohlweg südlich von Punkt C: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down.",
+  [(722, 850), (748, 775)]),
+ ("S2", (610, 690), "Südliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren.",
+  [(600, 850), (612, 770)]),
+ ("S3", (735, 625), "Beim Punkt C im Dorf: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen.",
+  [(722, 850), (742, 760), (740, 680)]),
+ ("M1", (580, 600), "Hang südlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft.",
+  [(640, 860), (585, 775), (550, 690)]),
+ ("M2", (880, 820), "Ostrand beim Feld: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen.",
+  [(780, 885)]),
+ ("L1", (530, 580), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken.",
+  [(540, 850), (522, 740), (508, 650)]),
+ ("L2", (420, 560), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren.",
+  [(430, 830), (445, 700)]),
+ ("J1", (930, 920), "Südostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen.",
+  [(800, 935)]),
+ ("J2", (300, 830), "Bunker im Südwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen.",
+  [(345, 885)]),
 ]
 NO_O = [
- ("S1", (790, 320), "Osten am Hohlweg nördlich von Punkt D: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down."),
- ("S2", (610, 330), "Nördliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren."),
- ("S3", (705, 450), "Beim Punkt D: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen."),
- ("M1", (600, 430), "Hang nördlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft."),
- ("M2", (880, 190), "Ostrand bei den Feldern: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen."),
- ("J1", (540, 430), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
- ("J2", (400, 420), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
- ("L1", (930, 110), "Nordostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
- ("L2", (320, 225), "Bunker im Nordwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
- ("L3", (490, 260), "Büsche hinter dem nördlichen Dorf: lange Linie in die Mitte und auf die Westseite."),
+ ("S1", (790, 320), "Osten am Hohlweg nördlich von Punkt D: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down.",
+  [(712, 175), (742, 250)]),
+ ("S2", (610, 330), "Nördliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren.",
+  [(590, 215)]),
+ ("S3", (705, 450), "Beim Punkt D: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen.",
+  [(712, 175), (740, 265), (752, 370)]),
+ ("M1", (600, 430), "Hang nördlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft.",
+  [(575, 215), (548, 300), (565, 385)]),
+ ("M2", (880, 190), "Ostrand bei den Feldern: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen.",
+  [(770, 125)]),
+ ("L1", (540, 430), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken.",
+  [(530, 215), (515, 330)]),
+ ("L2", (400, 420), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren.",
+  [(430, 220), (440, 330)]),
+ ("J1", (930, 110), "Nordostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen.",
+  [(800, 85)]),
+ ("J2", (320, 225), "Bunker im Nordwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen.",
+  [(365, 155)]),
 ]
 SPOTS["normandie"] = {"unten": NO_U, "oben": NO_O}
 
@@ -1249,6 +1356,84 @@ def normandie():
     t += text(*m.p(507, 516), "Normandie", 40, COL["text"])
     build2("normandie", m, t, [(403, 98), (543, 98), (663, 98)], [(405, 922), (582, 922), (687, 922)], (586, 508), SPOTS["normandie"],
            keep=g_point(m, 219, 497, "A") + g_point(m, 490, 490, "B") + g_point(m, 755, 598, "C") + g_point(m, 750, 408, "D"))
+
+
+# ---------------------------------------------------------------- Laufwege (Zwischenpunkte in Bildpixeln, vom nächsten eigenen Start)
+def _mir(ways, fx):
+    return {c: [fx(x, y) for x, y in pts] for c, pts in ways.items()}
+
+
+_HD = {"S1": [(600, 720), (690, 680)], "S2": [(600, 720), (700, 640), (712, 560)], "S3": [(600, 720), (710, 640), (725, 480)],
+       "M1": [(290, 650)], "M2": [(240, 620), (240, 500)], "M3": [(330, 700)], "J1": [], "J2": [], "J3": [],
+       "L1": [(235, 620)], "L2": [(230, 620), (215, 450)], "L3": []}
+WAYS["himmelsdorf"] = {"unten": _HD, "oben": _mir(_HD, lambda x, y: (x, 940 - y))}
+WAYS["mine"] = {
+    "unten": {"S1": [(530, 760), (545, 680)], "S2": [(650, 660)], "S3": [(500, 780), (440, 700)], "S4": [(690, 640), (700, 580)],
+              "M1": [(520, 760), (470, 660), (480, 590)], "M2": [(650, 650), (615, 590)], "M3": [(510, 770)],
+              "M4": [(500, 780), (420, 700), (370, 620)], "J1": [], "J2": [], "J3": [(480, 860)],
+              "L1": [(530, 760), (520, 660)], "L2": [(480, 790), (410, 720), (330, 640), (240, 560)], "L3": [(660, 650)]},
+    "oben": {"S1": [(540, 250)], "S2": [(380, 270), (410, 330)], "S3": [], "S4": [(650, 260)], "M1": [(545, 260), (540, 340)],
+             "M2": [(380, 280), (400, 380)], "M3": [(380, 250)], "M4": [], "J1": [], "J2": [], "J3": [],
+             "L1": [(640, 280), (650, 370)], "L2": [(250, 300), (190, 370)], "L3": []}}
+_WS = {"S1": [(720, 680)], "S2": [(800, 700), (840, 620)], "S3": [(725, 690), (700, 560), (740, 470)],
+       "M1": [(310, 660)], "M2": [(360, 700)], "M3": [(300, 640), (310, 500)], "M4": [(420, 720), (510, 670)],
+       "J1": [], "J2": [], "L1": [(600, 720), (560, 620)], "L2": [(330, 650), (400, 520)]}
+WAYS["wuestensand"] = {"unten": _WS, "oben": _mir(_WS, lambda x, y: (x, 920 - y))}
+_RF = {"S1": [(620, 760), (500, 720), (420, 690)], "S2": [(640, 640), (600, 570)], "S3": [(790, 600), (770, 450), (740, 380)],
+       "M1": [(620, 770), (500, 760)], "M2": [(800, 600), (780, 400), (720, 300)], "J1": [(690, 640)], "J2": [(750, 600)],
+       "L1": [(620, 780), (540, 790)], "L2": [(630, 650), (550, 620)]}
+WAYS["rockfield"] = {"unten": _RF, "oben": _mir(_RF, lambda x, y: (960 - x, 960 - y))}
+_MB = {"S1": [(320, 680)], "S2": [(340, 680), (335, 600)], "S3": [(620, 720)], "M1": [(660, 700), (620, 630)],
+       "M2": [(650, 700), (600, 560), (560, 510)], "M3": [(700, 650), (690, 520), (670, 450)], "J1": [(380, 700)],
+       "J2": [(370, 680), (380, 610)], "L1": [(690, 700)], "L2": [(720, 650), (740, 520)]}
+WAYS["middleburg"] = {"unten": _MB, "oben": _mir(_MB, lambda x, y: (x, 864 - y))}
+_CF = {"S1": [(560, 500)], "S2": [], "S3": [(560, 520), (470, 520)], "M1": [(600, 400), (570, 300)],
+       "M2": [(600, 400), (580, 280), (510, 200)], "J1": [(610, 380)], "J2": [], "L1": [(600, 390), (560, 260), (470, 210)],
+       "L2": [(590, 400), (500, 340)]}
+WAYS["copperfield"] = {"rechts": _CF, "links": _mir(_CF, lambda x, y: (730 - x, y))}
+_DR = {"S1": [(300, 720), (260, 650)], "S2": [(330, 700), (310, 610)], "S3": [(290, 700), (250, 560), (240, 460)],
+       "M1": [(560, 740), (630, 660)], "M2": [(600, 760), (690, 700)], "M3": [], "J1": [(250, 760), (160, 700)], "J2": [],
+       "L1": [(560, 720), (600, 610)], "L2": [(580, 720), (680, 600), (700, 530)]}
+WAYS["deadrail"] = {"unten": _DR, "oben": _mir(_DR, lambda x, y: (x, 925 - y))}
+_FD = {"S1": [(190, 500), (250, 470)], "S2": [(200, 510), (280, 500)], "S3": [(200, 500), (300, 460), (360, 430)],
+       "M1": [(100, 400)], "M2": [(95, 420), (110, 300)], "J1": [], "J2": [], "L1": [(170, 440)],
+       "L2": [(90, 420), (100, 280), (160, 190)]}
+WAYS["fortdespair"] = {"unten": _FD, "oben": _mir(_FD, lambda x, y: (y, x))}
+WAYS["fallscreek"] = {
+    "unten": {"S1": [(830, 720)], "S2": [(690, 720)], "S3": [(830, 700), (830, 560)], "M1": [(650, 740)],
+              "M2": [(600, 740), (520, 660), (460, 630)], "M3": [(640, 720), (630, 560), (600, 420), (570, 350)], "J1": [],
+              "J2": [(560, 810), (420, 820), (340, 780)], "L1": [(600, 730), (520, 620)], "L2": [(600, 730), (520, 620), (490, 480)]},
+    "oben": {"S1": [(800, 250), (820, 350)], "S2": [(760, 260), (720, 360)], "S3": [(820, 300), (830, 520)], "M1": [(700, 240)],
+             "M2": [(470, 260), (440, 370)], "M3": [(700, 300), (650, 500), (630, 640)], "J1": [], "J2": [(380, 190)],
+             "L1": [(480, 280)], "L2": [(480, 280), (450, 450)]}}
+WAYS["castilla"] = {
+    "unten": {"S1": [(600, 730), (680, 640)], "S2": [(640, 740), (760, 620), (790, 520)], "S3": [(540, 690)],
+              "M1": [(430, 700), (340, 670)], "M2": [(430, 700), (330, 640), (300, 580)], "J1": [(430, 700), (300, 700), (160, 660)],
+              "J2": [], "L1": [(430, 700), (300, 650), (230, 560)], "L2": [(650, 760)]},
+    "oben": {"S1": [(600, 230)], "S2": [(650, 180)], "S3": [(520, 250)], "M1": [(560, 250), (600, 350)], "M2": [(400, 250), (330, 320)],
+             "J1": [], "J2": [(480, 300)], "L1": [(380, 260), (290, 380)], "L2": []}}
+WAYS["alpenstadt"] = {
+    "unten": {"S1": [(300, 770), (440, 720), (490, 690)], "S2": [(350, 760), (560, 760), (700, 740)], "S3": [(350, 770), (520, 760)],
+              "M1": [(110, 640), (90, 500), (180, 290)], "M2": [(110, 640), (85, 450), (110, 250), (300, 170)],
+              "M3": [(110, 640), (100, 520), (260, 450)], "J1": [(110, 640), (140, 520)], "J2": [(110, 640), (90, 480), (120, 380)],
+              "J3": [(400, 790), (620, 820), (760, 800)], "L1": [(110, 640), (90, 480), (200, 400), (300, 330)],
+              "L2": [(110, 640), (150, 520), (320, 480)]},
+    "oben": {"S1": [(830, 380), (780, 440)], "S2": [(830, 380), (870, 520)], "S3": [(830, 390), (800, 480)], "M1": [(720, 150), (560, 200)],
+             "M2": [(760, 180)], "M3": [(760, 200), (640, 280)], "J1": [(760, 250)], "J2": [], "J3": [(840, 380), (890, 470)],
+             "L1": [(720, 150), (500, 170)], "L2": [(720, 170), (560, 250), (480, 330)]}}
+WAYS["kanal"] = {
+    "unten": {"S1": [(280, 640), (350, 580)], "S2": [(220, 600), (240, 480), (280, 420)], "S3": [(210, 600), (230, 520)],
+              "M1": [(420, 870), (560, 830), (620, 760)], "M2": [(450, 870), (650, 860), (750, 820)], "M3": [(420, 860), (520, 790)],
+              "J1": [], "J2": [(190, 620)], "L1": [(440, 870), (600, 840), (690, 720)], "L2": [(100, 600), (70, 450), (100, 340)]},
+    "oben": {"S1": [(600, 260), (550, 360)], "S2": [(550, 200), (430, 230)], "S3": [(560, 220), (460, 270)],
+             "M1": [(850, 400), (800, 500)], "M2": [(880, 450), (870, 580)], "M3": [(780, 400), (720, 450)], "J1": [],
+             "J2": [(540, 190), (380, 170), (280, 250)], "L1": [(860, 380)], "L2": [(540, 160), (380, 120)]}}
+WAYS["faust"] = {
+    "unten": {"S1": [(700, 890), (560, 880)], "S2": [(720, 800), (620, 720)], "S3": [(850, 760)], "M1": [(700, 900), (450, 900)],
+              "M2": [(720, 860), (580, 800)], "J1": [], "J2": [(700, 870)], "L1": [(700, 880), (520, 860)], "L2": [(740, 780), (680, 680)]},
+    "oben": {"S1": [(130, 320), (140, 500)], "S2": [(260, 320), (340, 470)], "S3": [(300, 230)], "M1": [(110, 320), (100, 550)],
+             "M2": [(180, 330), (200, 450)], "J1": [(170, 300)], "J2": [(260, 330), (340, 520), (400, 620)],
+             "L1": [(100, 320), (90, 600), (180, 800)], "L2": [(240, 320)]}}
 
 
 CREDIT = '<p class="map-credit">Kartenbild: Wargaming (Screenshot aus dem Spiel). Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>'
@@ -1274,12 +1459,14 @@ def write_lists(html_path):
         lists = ""
         for side, items in SPOTS[name].items():
             lists += f'\n      <ul class="map-plan map-spots" data-side="{side}">\n'
-            for code, _, txt in items:
-                lists += f'        <li><i class="dot n c{code[0]}">{code}</i> <span>{txt}</span></li>\n'
+            for sp in items:
+                code, txt = sp[0], sp[2]
+                lists += (f'        <li><i class="cls-n" title="{CLS_NAME[code[0]]} {code[1:]}">{icon_html(code[0])}{code[1:]}</i> '
+                          f'<span>{txt}</span></li>\n')
             lists += "      </ul>"
         lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
-        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=8" data-v="8"', part, count=1)
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=9" data-v="9"', part, count=1)
         h = h[:i] + part + h[j:]
         mini = f"img/karten/orig/{name}-mini.jpg?v=1" if orig else f"img/karten/{name}-mini.svg?v=1"
         h = re.sub(rf'(<a class="map-tile done" href="#karte-{sec}"><img src=")[^"]+"', rf'\g<1>{mini}"', h)
