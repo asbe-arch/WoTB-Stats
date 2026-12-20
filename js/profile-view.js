@@ -655,6 +655,22 @@
   // Bleibt über das Neuzeichnen alle 10 s erhalten (sonst klappt alles zu und Meldungen verschwinden).
   var ui = { updOpen: false, msg: "", msgCls: "", allTanks: false };
 
+  /** Meldung nach dem Laden: Datum der Datei, Rechenstand bei BlitzStars und was sich geändert hat. */
+  function importMsg(inf) {
+    var t = "Fertig: Werte für " + fmt(inf.count) + " Panzer übernommen.";
+    if (inf.fetched) t += " Datei vom " + dateLong(Date.parse(inf.fetched)) + ".";
+    var ch = inf.changes;
+    var calc = inf.updated ? dateLong(Date.parse(inf.updated)) : null;
+    if (ch && ch.same) {
+      t += " Die Werte sind genau dieselben wie vorher" + (calc ? ": BlitzStars hat seit dem " + calc + " nichts neu berechnet." : ".");
+    } else {
+      if (calc) t += " BlitzStars hat die Werte zuletzt am " + calc + " berechnet.";
+      if (ch) t += " " + (ch.changed === 1 ? "1 Panzer hat" : fmt(ch.changed) + " Panzer haben") + " neue Werte" +
+        (ch.added ? ", " + fmt(ch.added) + " sind neu dazugekommen" : "") + ".";
+    }
+    return t;
+  }
+
   function updateBox(onDone) {
     var box = el("div", "tupdate");
     box.appendChild(el("div", "eyebrow", "Werte aktualisieren"));
@@ -688,8 +704,8 @@
       if (!f) return;
       say("Datei wird gelesen …");
       f.text().then(function (text) {
-        var inf = TankAvg.importText(text);
-        say("Fertig: Werte für " + fmt(inf.count) + " Panzer übernommen" + (inf.updated ? " (Stand " + dateLong(Date.parse(inf.updated)) + ")" : "") + ".", "c-hi");
+        var inf = TankAvg.importText(text, f.lastModified);
+        say(importMsg(inf), "c-hi");
         onDone();
       }).catch(function (e) {
         say((e && e.message) || "Die Datei konnte nicht gelesen werden.", "c-lo");
@@ -758,7 +774,9 @@
       });
       c.appendChild(btn);
     }
-    var when = info.updated ? new Date(info.updated).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : null;
+    var longDate = function (x) { return new Date(x).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }); };
+    var when = info.updated ? longDate(info.updated) : null;
+    var got = info.local && info.fetched ? longDate(info.fetched) : null;
     var note = el("p", "muted small pnote");
     note.appendChild(document.createTextNode("Alle deine Panzer, sortiert nach Gefechten. „Besser als“: so viel Prozent der Spieler auf diesem Panzer hast du hinter dir, ab 10 Gefechten. " +
       "Panzer, die Wargaming nicht kennt, sind trotzdem dabei (Name von BlitzKit). " +
@@ -766,8 +784,8 @@
     var a = el("a", null, "BlitzStars");
     a.href = info.url || "https://www.blitzstars.com/"; a.target = "_blank"; a.rel = "noopener";
     note.appendChild(a);
-    note.appendChild(document.createTextNode(", Durchschnitt von bis zu 10.000 Spielern je Panzer, alle Server zusammen" + (when ? ", Stand " + when : "") + "." +
-      (info.local ? " Diese Werte hast du selbst in diesem Browser geladen." : "") +
+    note.appendChild(document.createTextNode(", Durchschnitt von bis zu 10.000 Spielern je Panzer, alle Server zusammen" + (when ? ", von BlitzStars zuletzt berechnet am " + when : "") + "." +
+      (info.local ? " Diese Werte hast du selbst in diesem Browser geladen" + (got ? " (Datei vom " + got + ")" : "") + "." : "") +
       (tc.few ? " „Nur … Spieler“: Diesen Panzer fahren bei BlitzStars weniger als " + TankAvg.MIN_PLAYERS + " Spieler. Der Schnitt ist dann nur grob und zählt nicht in deinen Gesamtwert oben." : "") +
       (tc.missing ? " Für " + tc.missing + " deiner Panzer hat BlitzStars keine Werte („–“)." +
         (info.keep > 1 ? " Lade die Datei unten bei „Werte aktualisieren“ einmal neu: Dein gespeicherter Stand lässt seltene Panzer weg." : "") : "")));

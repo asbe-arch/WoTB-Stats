@@ -224,6 +224,17 @@ test("Datei aus dem Browser: reines JSON und als Webseite gespeichert", () => {
   assert.ok(store["wotb-stats:tank-averages"].length > 1000);
   assert.throws(() => TankAvg.importText(JSON.stringify(raw.slice(0, 10))), /nur 10 Panzer/);
   assert.strictEqual(TankAvg.info().count, 220); // alter Stand bleibt
+  // dieselbe Datei noch einmal: nichts geändert, Datum der Datei wird übernommen
+  const fileTime = Date.UTC(2026, 11, 20, 20, 0);
+  const again = TankAvg.importText(json, fileTime);
+  assert.deepStrictEqual(again.changes, { changed: 0, added: 0, same: true });
+  assert.strictEqual(again.fetched, new Date(fileTime).toISOString());
+  // geänderte Werte bei zwei Panzern und ein neuer Panzer werden gezählt
+  const raw2 = JSON.parse(json);
+  raw2[0].special.damagePerBattle = 1100; raw2[1].number_of_players = 5001;
+  raw2.push(Object.assign({}, raw2[2], { tank_id: 999 }));
+  const upd = TankAvg.importText(JSON.stringify(raw2));
+  assert.deepStrictEqual(upd.changes, { changed: 2, added: 1, same: false });
   delete global.localStorage;
   TankAvg.setData(null);
 });
