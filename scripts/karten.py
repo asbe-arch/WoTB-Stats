@@ -1310,8 +1310,6 @@ NO_U = [
   [(800, 935)]),
  ("J2", (300, 830), "Bunker im Südwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen.",
   [(345, 885)]),
- ("J3", (500, 800), "Büsche hinter dem südlichen Dorf: lange Linie in die Mitte und auf die Westseite.",
-  [(470, 875)]),
 ]
 NO_O = [
  ("S1", (790, 320), "Osten am Hohlweg nördlich von Punkt D: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down.",
@@ -1332,8 +1330,6 @@ NO_O = [
   [(800, 85)]),
  ("J2", (320, 225), "Bunker im Nordwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen.",
   [(365, 155)]),
- ("J3", (490, 260), "Büsche hinter dem nördlichen Dorf: lange Linie in die Mitte und auf die Westseite.",
-  [(450, 175)]),
 ]
 SPOTS["normandie"] = {"unten": NO_U, "oben": NO_O}
 
