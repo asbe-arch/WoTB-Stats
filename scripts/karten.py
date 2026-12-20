@@ -1213,6 +1213,44 @@ def faust():
            keep=g_point(m, 213, 822, "A") + g_point(m, 516, 212, "C") + g_point(m, 805, 537, "D"))
 
 
+# ---------------------------------------------------------------- Normandie (Draufsicht 1024 px, Spielfeld 34..980 / 43..990), Start oben / unten
+# Quellen: wikiwiki.jp/wotblitz/ノルマンディー (Osten, Mitte, Westen), Lesta-Wiki (Richtungen Hügel, Mitte, Küste), WG-Artikel zu Overlord (Vorbild auf PC)
+NO_U = [
+ ("S1", (790, 700), "Osten am Hohlweg südlich von Punkt C: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down."),
+ ("S2", (610, 690), "Südliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren."),
+ ("S3", (735, 625), "Beim Punkt C im Dorf: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen."),
+ ("M1", (580, 600), "Hang südlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft."),
+ ("M2", (880, 820), "Ostrand beim Feld: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen."),
+ ("J1", (530, 580), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
+ ("J2", (420, 560), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
+ ("L1", (930, 920), "Südostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
+ ("L2", (300, 830), "Bunker im Südwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
+ ("L3", (500, 800), "Büsche hinter dem südlichen Dorf: lange Linie in die Mitte und auf die Westseite."),
+]
+NO_O = [
+ ("S1", (790, 320), "Osten am Hohlweg nördlich von Punkt D: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down."),
+ ("S2", (610, 330), "Nördliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren."),
+ ("S3", (705, 450), "Beim Punkt D: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen."),
+ ("M1", (600, 430), "Hang nördlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft."),
+ ("M2", (880, 190), "Ostrand bei den Feldern: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen."),
+ ("J1", (540, 430), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
+ ("J2", (400, 420), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
+ ("L1", (930, 110), "Nordostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
+ ("L2", (320, 225), "Bunker im Nordwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
+ ("L3", (490, 260), "Büsche hinter dem nördlichen Dorf: lange Linie in die Mitte und auf die Westseite."),
+]
+SPOTS["normandie"] = {"unten": NO_U, "oben": NO_O}
+
+
+def normandie():
+    m = Map((34, 980, 43, 990))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/normandie.jpg
+    t += text(*m.p(507, 516), "Normandie", 40, COL["text"])
+    build2("normandie", m, t, [(403, 98), (543, 98), (663, 98)], [(405, 922), (582, 922), (687, 922)], (586, 508), SPOTS["normandie"],
+           keep=g_point(m, 219, 497, "A") + g_point(m, 490, 490, "B") + g_point(m, 755, 598, "C") + g_point(m, 750, 408, "D"))
+
+
 CREDIT = '<p class="map-credit">Kartenbild: Wargaming (Screenshot aus dem Spiel). Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>'
 
 
@@ -1221,7 +1259,7 @@ def write_lists(html_path):
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1262,5 +1300,6 @@ if __name__ == "__main__":
     alpenstadt()
     kanal()
     faust()
+    normandie()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
