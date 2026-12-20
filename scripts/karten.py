@@ -1178,6 +1178,41 @@ def kanal():
     build2("kanal", m, t, [(691, 186), (842, 289)], [(203, 703), (321, 811)], (347, 364), SPOTS["kanal"])
 
 
+FA_O = [
+ ("S1", (180, 620), "Südwesten an der Rakete: den Kampf um die Ecke unterstützen."),
+ ("S2", (420, 600), "Über das Dach Richtung Mitte drücken. Nicht zu weit in die Mitte, dort warten Jagdpanzer in Büschen."),
+ ("S3", (400, 290), "Obergeschoss des Gebäudes beim Punkt C: gut zum Verteidigen. Hinter Mauern bleiben, die Mitte schießt auf beide Punkte."),
+ ("M1", (130, 720), "Südwestecke früh nehmen: Bunker und Senke für hull-down nutzen und auf das Team warten."),
+ ("M2", (250, 540), "Wenn die Ecke gehalten ist: den Hang in die Mitte hinunter oder den Gegnern in die Seite. Klappt es nicht, früh zurück."),
+ ("J1", (200, 420), "Gebäude südlich vom Start: Mitte und Südwesten im Blick. Mehr als 15 Meter hinter dem Busch bleiben."),
+ ("J2", (440, 680), "Drücken die Gegner im Nordosten: von der Südwestseite der Mitte aus schießen."),
+ ("L1", (285, 865), "Busch auf dem Dach in der Südwestecke: von hier aufdecken."),
+ ("L2", (330, 460), "Früh am Rand der Mitte aufdecken. An Brücken und Tunneln siehst du Gegner erst auf 50 Meter."),
+]
+FA_U = [
+ ("S1", (440, 870), "Süden Richtung Rakete: den Kampf um die Südwestecke unterstützen."),
+ ("S2", (560, 660), "Über das Dach Richtung Mitte drücken. Nicht zu weit in die Mitte, dort warten Jagdpanzer in Büschen."),
+ ("S3", (830, 640), "Obergeschoss des Gebäudes beim Punkt D: gut zum Verteidigen. Hinter Mauern bleiben, die Mitte schießt auf beide Punkte."),
+ ("M1", (300, 885), "Südwestecke früh nehmen: Bunker und Senke für hull-down nutzen und auf das Team warten."),
+ ("M2", (480, 740), "Wenn die Ecke gehalten ist: den Hang in die Mitte hinunter oder den Gegnern in die Seite. Klappt es nicht, früh zurück."),
+ ("J1", (700, 770), "Gebäude nahe dem Start: Mitte und Südwesten im Blick. Mehr als 15 Meter hinter dem Busch bleiben."),
+ ("J2", (540, 810), "Drücken die Gegner im Nordosten: von der Südseite der Mitte aus schießen."),
+ ("L1", (390, 785), "Busch auf dem Dach an der Rakete: von hier aufdecken."),
+ ("L2", (630, 600), "Früh am Rand der Mitte aufdecken. An Brücken und Tunneln siehst du Gegner erst auf 50 Meter."),
+]
+SPOTS["faust"] = {"unten": FA_U, "oben": FA_O}
+
+
+# ---------------------------------------------------------------- Faust (Draufsicht 1032 px, Spielfeld 86..944 / 87..945), Start oben links / unten rechts
+def faust():
+    m = Map((86, 944, 87, 945))
+    th = THEMES["o_schnee"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/faust.jpg
+    t += text(*m.p(515, 515), "Faust", 40, COL["text"])
+    build2("faust", m, t, [(170, 205), (220, 160)], [(835, 880), (878, 833)], (531, 497), SPOTS["faust"],
+           keep=g_point(m, 213, 822, "A") + g_point(m, 516, 212, "C") + g_point(m, 805, 537, "D"))
+
+
 CREDIT = '<p class="map-credit">Kartenbild: Wargaming (Screenshot aus dem Spiel). Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>'
 
 
@@ -1186,7 +1221,7 @@ def write_lists(html_path):
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1226,5 +1261,6 @@ if __name__ == "__main__":
     castilla()
     alpenstadt()
     kanal()
+    faust()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
