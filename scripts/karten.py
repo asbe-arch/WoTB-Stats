@@ -1221,11 +1221,10 @@ NO_U = [
  ("S3", (735, 625), "Beim Punkt C im Dorf: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen."),
  ("M1", (580, 600), "Hang südlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft."),
  ("M2", (880, 820), "Ostrand beim Feld: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen."),
- ("J1", (530, 580), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
- ("J2", (420, 560), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
- ("L1", (930, 920), "Südostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
- ("L2", (300, 830), "Bunker im Südwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
- ("L3", (500, 800), "Büsche hinter dem südlichen Dorf: lange Linie in die Mitte und auf die Westseite."),
+ ("L1", (530, 580), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
+ ("L2", (420, 560), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
+ ("J1", (930, 920), "Südostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
+ ("J2", (300, 830), "Bunker im Südwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
 ]
 NO_O = [
  ("S1", (790, 320), "Osten am Hohlweg nördlich von Punkt D: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down."),
@@ -1233,11 +1232,10 @@ NO_O = [
  ("S3", (705, 450), "Beim Punkt D: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen."),
  ("M1", (600, 430), "Hang nördlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft."),
  ("M2", (880, 190), "Ostrand bei den Feldern: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen."),
- ("J1", (540, 430), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
- ("J2", (400, 420), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
- ("L1", (930, 110), "Nordostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
- ("L2", (320, 225), "Bunker im Nordwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
- ("L3", (490, 260), "Büsche hinter dem nördlichen Dorf: lange Linie in die Mitte und auf die Westseite."),
+ ("L1", (540, 430), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
+ ("L2", (400, 420), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
+ ("J1", (930, 110), "Nordostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
+ ("J2", (320, 225), "Bunker im Nordwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
 ]
 SPOTS["normandie"] = {"unten": NO_U, "oben": NO_O}
 
