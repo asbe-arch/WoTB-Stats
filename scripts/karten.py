@@ -1620,7 +1620,7 @@ def write_lists(html_path):
             lists += "      </ul>"
         lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
-        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=9" data-v="9"', part, count=1)
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=10" data-v="10"', part, count=1)
         h = h[:i] + part + h[j:]
         mini = f"img/karten/orig/{name}-mini.jpg?v=1" if orig else f"img/karten/{name}-mini.svg?v=1"
         h = re.sub(rf'(<a class="map-tile done" href="#karte-{sec}"><img src=")[^"]+"', rf'\g<1>{mini}"', h)
