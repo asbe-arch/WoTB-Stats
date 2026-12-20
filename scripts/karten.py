@@ -22,6 +22,7 @@ COL = {
     "own": "#5b9dff", "enemy": "#f06c5f",
 }
 # Farben je Panzertyp (gleich wie Legende in taktik.html)
+GREEN, RED = "#5fd35a", "#f0503f"  # eigene / Gegner wie im Spiel
 CLS = {"S": "#5b9dff", "M": "#3cc483", "J": "#e3b94f", "L": "#c08bff"}
 
 
@@ -75,7 +76,7 @@ def route(m, pts, cls):
 
 def base(m, x, y, own):
     a, b = m.p(x, y)
-    col = COL["own"] if own else COL["enemy"]
+    col = GREEN if own else RED
     return (f'<g transform="translate({a:.0f},{b:.0f})"><rect x="-34" y="-34" width="68" height="68" rx="8" transform="rotate(45)" '
             f'fill="#0e1627" fill-opacity=".8" stroke="{col}" stroke-width="7"/></g>')
 
@@ -787,6 +788,68 @@ def nmarker(m, x, y, cls, n):
             f'<text y="9" font-size="24" font-weight="800" text-anchor="middle" fill="#0e1627">{cls}{n}</text></g>')
 
 
+# Klassen-Symbole wie im Spiel: Leichte = Raute, Mittlere = Raute mit 1 Spalt, Schwere = Raute mit 2 Spalten,
+# Jagdpanzer = Dreieck mit Spitze nach unten. Eigene grün, Gegner rot.
+
+
+def icon_shapes(cls, r):
+    """Gibt Polygone (Punktlisten) des Klassen-Symbols um (0,0) zurück."""
+    if cls == "J":
+        return [[(-r, -0.72 * r), (r, -0.72 * r), (0, 0.95 * r)]]
+    cuts = {"L": [], "M": [0.0], "S": [-r / 3, r / 3]}[cls]
+    g = r * 0.18  # Spaltbreite (in u-Koordinaten)
+    edges = [-r] + [c for cut in cuts for c in (cut - g / 2, cut + g / 2)] + [r]
+    polys = []
+    for u0, u1 in zip(edges[::2], edges[1::2]):
+        # Raute = |u|,|v| <= r mit u = x + y, v = x - y; Band u0..u1
+        polys.append([((u + v) / 2, (u - v) / 2) for u, v in ((u0, -r), (u0, r), (u1, r), (u1, -r))])
+    return polys
+
+
+def icon(cls, col, r=28, stroke=4):
+    return "".join(f'<polygon points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in poly)}" fill="{col}" stroke="#0e1627" '
+                   f'stroke-width="{stroke}" stroke-linejoin="round" paint-order="stroke"/>' for poly in icon_shapes(cls, r))
+
+
+def cmarker(m, x, y, cls, n, col):
+    a, b = m.p(x, y)
+    num = ""
+    if n:
+        num = (f'<text x="20" y="30" font-size="26" font-weight="800" fill="#fff" paint-order="stroke" '
+               f'stroke="#0e1627" stroke-width="6">{n}</text>')
+    return f'<g transform="translate({a:.0f},{b:.0f})">{icon(cls, col)}{num}</g>'
+
+
+def smooth(pts):
+    """Weicher Pfad (Catmull-Rom als Bezier) durch die Punkte."""
+    if len(pts) < 3:
+        return "M" + " L".join(f"{x:.0f},{y:.0f}" for x, y in pts)
+    d = f"M{pts[0][0]:.0f},{pts[0][1]:.0f}"
+    for i in range(len(pts) - 1):
+        p0 = pts[max(i - 1, 0)]
+        p1, p2 = pts[i], pts[i + 1]
+        p3 = pts[min(i + 2, len(pts) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += f" C{c1[0]:.0f},{c1[1]:.0f} {c2[0]:.0f},{c2[1]:.0f} {p2[0]:.0f},{p2[1]:.0f}"
+    return d
+
+
+def walk(m, start, via, end, col):
+    pts = [m.p(*q) for q in [start] + list(via) + [end]]
+    d = smooth(pts)
+    return (f'<path d="{d}" fill="none" stroke="#0e1627" stroke-width="10" stroke-linecap="round" opacity=".55"/>'
+            f'<path d="{d}" fill="none" stroke="{col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 9" opacity=".95"/>')
+
+
+def icon_html(cls, col=None):
+    """Kleines Symbol für die Listen in karten.html."""
+    return f'<svg class="cls-ic" viewBox="-30 -30 60 60" aria-hidden="true">{icon(cls, col or GREEN, 27, 5)}</svg>'
+
+
+CLS_NAME = {"S": "Schwerer", "M": "Mittlerer", "J": "Jagdpanzer", "L": "Leichter"}
+
+
 def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unten", "oben"), keep=""):
     """spots = {"unten": {"S": [(x,y), ...], ...}, "oben": {...}}: alle sinnvollen Positionen je Typ, nummeriert.
     Gibt es img/karten/orig/<name>.jpg (Originalbild von Wargaming), ersetzt es die eigene Skizze; keep bleibt darüber
@@ -805,10 +868,23 @@ def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unt
             b += base(m, x, y, own=(side == sides[0]))
         if cap_xy:
             b += cap(m, *cap_xy)
+        other = sides[1] if side == sides[0] else sides[0]
+        own_bases = bases_bottom if side == sides[0] else bases_top
+        # Gegner: wo die andere Seite ihre Positionen hat (rot, ohne Nummer)
+        for sp in spots.get(other, []):
+            b += cmarker(m, *sp[1], sp[0][0], "", RED)
+        # eigene Laufwege vom nächsten eigenen Start
+        for sp in spots[side]:
+            if len(sp) < 4:
+                continue  # noch kein Laufweg eingetragen
+            (x, y), via = sp[1], sp[3]
+            first = via[0] if via else (x, y)
+            st = min(own_bases, key=lambda q: (q[0] - first[0]) ** 2 + (q[1] - first[1]) ** 2)
+            b += walk(m, st, via, (x, y), GREEN)
         for cls in "JMSL":
-            for code, (x, y), _ in spots[side]:
-                if code[0] == cls:
-                    b += nmarker(m, x, y, cls, code[1:])
+            for sp in spots[side]:
+                if sp[0][0] == cls:
+                    b += cmarker(m, *sp[1], cls, sp[0][1:], GREEN)
         save(f"{name}-{side}", b)
 
 
@@ -1216,28 +1292,48 @@ def faust():
 # ---------------------------------------------------------------- Normandie (Draufsicht 1024 px, Spielfeld 34..980 / 43..990), Start oben / unten
 # Quellen: wikiwiki.jp/wotblitz/ノルマンディー (Osten, Mitte, Westen), Lesta-Wiki (Richtungen Hügel, Mitte, Küste), WG-Artikel zu Overlord (Vorbild auf PC)
 NO_U = [
- ("S1", (790, 700), "Osten am Hohlweg südlich von Punkt C: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down."),
- ("S2", (610, 690), "Südliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren."),
- ("S3", (735, 625), "Beim Punkt C im Dorf: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen."),
- ("M1", (580, 600), "Hang südlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft."),
- ("M2", (880, 820), "Ostrand beim Feld: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen."),
- ("J1", (530, 580), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
- ("J2", (420, 560), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
- ("L1", (930, 920), "Südostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
- ("L2", (300, 830), "Bunker im Südwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
- ("L3", (500, 800), "Büsche hinter dem südlichen Dorf: lange Linie in die Mitte und auf die Westseite."),
+ ("S1", (790, 700), "Osten am Hohlweg südlich von Punkt C: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down.",
+  [(722, 850), (748, 775)]),
+ ("S2", (610, 690), "Südliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren.",
+  [(600, 850), (612, 770)]),
+ ("S3", (735, 625), "Beim Punkt C im Dorf: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen.",
+  [(722, 850), (742, 760), (740, 680)]),
+ ("M1", (580, 600), "Hang südlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft.",
+  [(640, 860), (585, 775), (550, 690)]),
+ ("M2", (880, 820), "Ostrand beim Feld: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen.",
+  [(780, 885)]),
+ ("L1", (530, 580), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken.",
+  [(540, 850), (522, 740), (508, 650)]),
+ ("L2", (420, 560), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren.",
+  [(430, 830), (445, 700)]),
+ ("J1", (930, 920), "Südostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen.",
+  [(800, 935)]),
+ ("J2", (300, 830), "Bunker im Südwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen.",
+  [(345, 885)]),
+ ("J3", (500, 800), "Büsche hinter dem südlichen Dorf: lange Linie in die Mitte und auf die Westseite.",
+  [(470, 875)]),
 ]
 NO_O = [
- ("S1", (790, 320), "Osten am Hohlweg nördlich von Punkt D: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down."),
- ("S2", (610, 330), "Nördliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren."),
- ("S3", (705, 450), "Beim Punkt D: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen."),
- ("M1", (600, 430), "Hang nördlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft."),
- ("M2", (880, 190), "Ostrand bei den Feldern: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen."),
- ("J1", (540, 430), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken."),
- ("J2", (400, 420), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren."),
- ("L1", (930, 110), "Nordostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen."),
- ("L2", (320, 225), "Bunker im Nordwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen."),
- ("L3", (490, 260), "Büsche hinter dem nördlichen Dorf: lange Linie in die Mitte und auf die Westseite."),
+ ("S1", (790, 320), "Osten am Hohlweg nördlich von Punkt D: die Böschungen links und rechts der Straße decken dich. Das unebene Gelände ist gut für hull-down.",
+  [(712, 175), (742, 250)]),
+ ("S2", (610, 330), "Nördliches Dorf: zwischen den Häusern den Gegner aufhalten, Häuser halten Feuer aus dem Osten ab. Immer nur kurz vorfahren.",
+  [(590, 215)]),
+ ("S3", (705, 450), "Beim Punkt D: Wenn der Osten gehalten ist, von hier Richtung Mitte und Absturzstelle Druck machen. Nicht zu weit nach vorn, sonst wirst du von allen Seiten beschossen.",
+  [(712, 175), (740, 265), (752, 370)]),
+ ("M1", (600, 430), "Hang nördlich der Absturzstelle vom Bomber: hull-down auf mittlere Distanz. Hier wird früh gekämpft.",
+  [(575, 215), (548, 300), (565, 385)]),
+ ("M2", (880, 190), "Ostrand bei den Feldern: über die Flanke Gegner aufdecken und in die Seite schießen, wenn die schweren Panzer im Osten kämpfen.",
+  [(770, 125)]),
+ ("L1", (540, 430), "Büsche am Rand der Mitte beim Basiskreis: dort verstecken und aufdecken.",
+  [(530, 215), (515, 330)]),
+ ("L2", (400, 420), "Hang zwischen Punkt A und B: kurz vorfahren, einmal aufdecken oder schießen, dann zurück. Am Anfang nicht an den Strand fahren.",
+  [(430, 220), (440, 330)]),
+ ("J1", (930, 110), "Nordostecke: lange Schusslinie über den ganzen Osten. Gegner, die zwischen den Feldern fahren, sind hier offen.",
+  [(800, 85)]),
+ ("J2", (320, 225), "Bunker im Nordwesten neben den Büschen: deckt die ganze Westseite und die Klippen ab. Gut zum Verteidigen.",
+  [(365, 155)]),
+ ("J3", (490, 260), "Büsche hinter dem nördlichen Dorf: lange Linie in die Mitte und auf die Westseite.",
+  [(450, 175)]),
 ]
 SPOTS["normandie"] = {"unten": NO_U, "oben": NO_O}
 
@@ -1274,12 +1370,14 @@ def write_lists(html_path):
         lists = ""
         for side, items in SPOTS[name].items():
             lists += f'\n      <ul class="map-plan map-spots" data-side="{side}">\n'
-            for code, _, txt in items:
-                lists += f'        <li><i class="dot n c{code[0]}">{code}</i> <span>{txt}</span></li>\n'
+            for sp in items:
+                code, txt = sp[0], sp[2]
+                lists += (f'        <li><i class="cls-n" title="{CLS_NAME[code[0]]} {code[1:]}">{icon_html(code[0])}{code[1:]}</i> '
+                          f'<span>{txt}</span></li>\n')
             lists += "      </ul>"
         lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
-        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=8" data-v="8"', part, count=1)
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=9" data-v="9"', part, count=1)
         h = h[:i] + part + h[j:]
         mini = f"img/karten/orig/{name}-mini.jpg?v=1" if orig else f"img/karten/{name}-mini.svg?v=1"
         h = re.sub(rf'(<a class="map-tile done" href="#karte-{sec}"><img src=")[^"]+"', rf'\g<1>{mini}"', h)

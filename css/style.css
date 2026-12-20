@@ -408,7 +408,10 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .map-top a:hover { text-decoration: underline; }
 .map-index-title { scroll-margin-top: 1rem; }
 .map-legend .base { width: .8rem; height: .8rem; border: 3px solid; transform: rotate(45deg); border-radius: 2px; }
-.map-legend .base.own { border-color: var(--accent); } .map-legend .base.enemy { border-color: var(--bad); }
+.map-legend .base.own { border-color: #5fd35a; } .map-legend .base.enemy { border-color: var(--bad); }
+.cls-ic { width: 1.15rem; height: 1.15rem; flex: none; vertical-align: middle; }
+.cls-n { display: inline-flex; align-items: center; gap: .15rem; min-width: 2.2rem; font-style: normal; font-weight: 800; font-size: .85rem; color: var(--text); flex: none; }
+.map-legend .walk { width: 1.4rem; border-top: 3px dashed #5fd35a; }
 .map-legend .capi { width: 1rem; height: 1rem; border: 2px dashed var(--text); border-radius: 50%; }
 .map-index-title { margin: 1rem 0 .5rem; font-size: .95rem; }
 .map-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .6rem; }
@@ -427,7 +430,7 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .map-img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto .6rem; border-radius: 12px; }
 .map-plan { list-style: none; padding-left: 0 !important; }
 .map-plan li { display: flex; gap: .5rem; align-items: flex-start; }
-.map-plan li .dot { margin-top: .1rem; }
+.map-plan li .dot, .map-plan li .cls-n { margin-top: .1rem; }
 .map-card[data-side="unten"] .map-plan[data-side="oben"], .map-card[data-side="oben"] .map-plan[data-side="unten"] { display: none; }
 .map-card[data-side="links"] .map-plan[data-side="rechts"], .map-card[data-side="rechts"] .map-plan[data-side="links"] { display: none; }
 /* Erklär-Bilder auf der Taktik-Seite */
