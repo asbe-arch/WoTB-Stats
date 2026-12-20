@@ -1636,6 +1636,199 @@ WAYS["faust"] = {
              "L1": [(100, 320), (90, 600), (180, 800)], "L2": [(240, 320)]}}
 
 
+# ---------------------------------------------------------------- Zusätzliche Stellen (2026-12-20: alle guten Stellen je Panzertyp)
+# Quelle je Karte: wikiwiki.jp/wotblitz (Seite = japanischer Kartenname), Laufweg = 4. Wert (Zwischenpunkte vom nächsten Start)
+def _m(items, fx):
+    return [(c, fx(*p), t, [fx(*q) for q in v]) for c, p, t, v in items]
+
+
+def _add(name, side, items):
+    SPOTS[name][side] = list(SPOTS[name][side]) + items
+
+
+_hd = [
+ ("S4", (650, 600), "Innere Straße im Osten: hull-down kämpfen, aber auf Schüsse vom Platz achten.", [(600, 720)]),
+ ("S5", (228, 560), "Grube an den Gleisen im Westen: nur für Schwere mit starkem Turm und guter Rohrsenkung (z. B. Pershing).", [(235, 650)]),
+ ("M4", (550, 565), "Am Platz: den Platz sichern und halten, bis die Schweren in der inneren Straße vorrücken. Flanker und Sniper am Platz ausschalten.", [(500, 700)]),
+ ("J4", (640, 680), "Innere Straße im Osten: bewegliche Jagdpanzer drücken hier mit nach vorn und unterstützen die Mittleren am Platz.", [(590, 735)]),
+ ("J5", (738, 715), "Äußere Straße im Osten hinter den Schweren: für schwer gepanzerte, langsame Jagdpanzer.", [(620, 770)]),
+]
+_add("himmelsdorf", "unten", _hd)
+_add("himmelsdorf", "oben", _m(_hd, lambda x, y: (x, 940 - y)))
+
+_add("mine", "unten", [
+ ("M5", (190, 430), "Lücke und Felsen hinter der Mitte der Leuchtturm-Halbinsel: Angreifer am Hügel von der Seite treffen oder Gegner-Jagdpanzer hinten. Der Felsen blockt deren Sicht.", [(480, 790), (410, 720), (330, 640), (230, 540)]),
+ ("L4", (765, 560), "Äußerstes Gebäude im Osten: Druck auf die Gegner-Mitte von hinten, ohne in den Kreis zu fahren.", [(720, 650)]),
+ ("S5", (800, 445), "Kreis im Osten: nur schnelle Schwere, um Gegner herauszulocken. Nicht halten.", [(730, 640), (775, 520)]),
+])
+_add("mine", "oben", [
+ ("M5", (165, 365), "Lücke und Felsen auf der Leuchtturm-Halbinsel: Angreifer am Hügel von der Seite treffen oder Gegner-Jagdpanzer hinten.", [(250, 300)]),
+ ("L4", (765, 300), "Äußerstes Gebäude im Osten: Druck auf die Gegner-Mitte von hinten, ohne in den Kreis zu fahren.", [(660, 230)]),
+ ("S5", (800, 330), "Kreis im Osten: nur schnelle Schwere, um Gegner herauszulocken. Nicht halten.", [(660, 240), (740, 290)]),
+])
+
+_ws = [
+ ("S4", (420, 555), "Wüstenseite: habt ihr viele Mittlere, sie hier beim hull-down unterstützen und die Front nach vorn schieben.", [(330, 700)]),
+ ("M5", (545, 470), "Kamm über dem Fort in der Mitte: Gegner auf der Stadtseite beschießen. Werden es weniger, runter und das Fort von hinten angreifen.", [(420, 720), (520, 600)]),
+ ("J3", (470, 655), "Wüstenseite hinter den Mittleren: wie die Schweren mitspielen und Gegner beschießen, die sich zeigen.", [(360, 720)]),
+]
+_add("wuestensand", "unten", _ws)
+_add("wuestensand", "oben", _m(_ws, lambda x, y: (x, 920 - y)))
+
+_rf = [
+ ("S4", (765, 215), "Gekrümmtes, enges Tal ganz im Nordosten: flach, Felsen blocken Kreuzfeuer. Nicht zu viele hinein, sonst können die hinteren nicht schießen.", [(800, 600), (800, 400), (785, 300)]),
+ ("M3", (600, 400), "Büsche am inneren Weg: von hier siehst du den Weg im Nordosten und deckst ihn auf.", [(680, 600)]),
+ ("M4", (430, 560), "Von Hügeln umschlossene Stelle in der Mitte, leicht Richtung Südwesten: drinnen hinter den Hügeln verstecken, die Senke ringsum wird beschossen.", [(600, 720), (500, 650)]),
+ ("J3", (840, 815), "Busch in der Kartenecke: wichtigste Sniper-Stelle.", []),
+ ("J4", (205, 780), "Bunker und Büsche im Südwesten: schießen und wieder verstecken. Dort wird heute seltener gekämpft.", [(600, 785), (400, 800)]),
+]
+_add("rockfield", "unten", _rf)
+_add("rockfield", "oben", _m(_rf, lambda x, y: (960 - x, 960 - y)))
+
+_mb = [
+ ("S4", (650, 520), "Auf dem Hügel: Front halten, die Gegner in der Stadt sind von hier in Reichweite. Nicht hinunterfahren, der Hügel bricht Sichtlinien.", [(700, 650), (670, 580)]),
+ ("M4", (500, 425), "Weg oberhalb der Kirche: wenn es stockt, hier hineindrücken und Aufmerksamkeit ziehen. Auf Gegner-Jagdpanzer achten.", [(650, 700), (560, 520)]),
+ ("J3", (722, 600), "Auf dem Hügel einen Schritt zurück: viel Schaden machen und Gegenangriffe abwehren.", [(705, 690)]),
+ ("J4", (565, 520), "Am Weg oberhalb der Kirche: von hier hältst du Flankenangriffe auf den Hügel auf.", [(650, 700), (595, 600)]),
+]
+_add("middleburg", "unten", _mb)
+_add("middleburg", "oben", _m(_mb, lambda x, y: (x, 864 - y)))
+
+_cf = [
+ ("S4", (470, 560), "Unterer Absatz im Süden: Felsen als Deckung, schräg stellen. Von hier auch nach Norden helfen, aber Sniper aus dem Norden beachten.", [(580, 560)]),
+ ("M3", (420, 250), "Mitte im Norden bei Erdhügeln und Rohren: hull-down hinter Deckung. Nicht allein über die Rohre hinaus.", [(600, 400), (500, 300)]),
+ ("J3", (540, 210), "Schnelle Jagdpanzer: in den Norden zu den Mittleren und flexibel reagieren.", [(610, 380)]),
+]
+_add("copperfield", "rechts", _cf)
+_add("copperfield", "links", _m(_cf, lambda x, y: (730 - x, y)))
+
+_dr = [
+ ("S4", (430, 560), "Richtung Dorf, wenn ihr keinen Jagdpanzer habt: zu zweit oder zu dritt auf einzelne Schwere, danach Jagdpanzer jagen.", [(420, 720)]),
+ ("S5", (520, 640), "Mitte an den Bahnruinen und Zügen: langsame Schwere und schwere Jagdpanzer. Mit Ost und West abstimmen, nicht allein vor.", [(500, 740)]),
+ ("M4", (360, 520), "Großer Felsen westlich der Mitte: aufdecken, mit genug Rohrsenkung den ersten Schuss abgeben.", [(380, 700)]),
+ ("M5", (420, 470), "Beim Haus in der Mitte: stehen Gegner im westlichen Tal, von hier mit Rohrsenkung schießen.", [(400, 700), (410, 600)]),
+]
+_add("deadrail", "unten", _dr)
+_add("deadrail", "oben", _m(_dr, lambda x, y: (x, 925 - y)))
+
+_fd = [
+ ("S4", (470, 500), "Burgseite außen: hull-down verteidigen und Gegner abbauen. Innen zur Mitte hin ist eine schlechte Stelle, nicht zu weit vor.", [(200, 520), (350, 510)]),
+ ("M3", (300, 300), "Einer in die Mitte, um die Gegner in die Zange zu nehmen. Danach gemeinsam einzelne Gegner jagen.", [(180, 440), (240, 360)]),
+ ("J3", (262, 500), "Hinter den eigenen Schweren an der Burgseite.", [(200, 515)]),
+]
+_add("fortdespair", "unten", _fd)
+_add("fortdespair", "oben", _m(_fd, lambda x, y: (y, x)))
+
+_add("fallscreek", "unten", [
+ ("L3", (260, 640), "Anhöhe im Südwesten: Blick zu beiden Kartenenden, Flanken gegen die Brücke früh aufdecken. Nur wenige Schusslinien.", [(560, 810), (420, 820), (320, 720)]),
+ ("M4", (600, 500), "Sind die Gegner geschwächt: aus der Mitte über den Fluss und hull-down von der Seite angreifen.", [(640, 720), (630, 600)]),
+])
+_add("fallscreek", "oben", [
+ ("L3", (250, 350), "Anhöhe im Westen: Blick zu beiden Kartenenden, Flanken gegen die Brücke früh aufdecken. Nur wenige Schusslinien.", [(380, 190), (300, 270)]),
+ ("M4", (610, 470), "Sind die Gegner geschwächt: aus der Mitte über den Fluss und hull-down von der Seite angreifen.", [(700, 300), (650, 400)]),
+])
+
+_add("castilla", "unten", [
+ ("S4", (820, 560), "Unterer Weg unter dem Berg im Südosten: hull-down möglich, aber Mittlere aus der Mitte treffen dich hier.", [(700, 760), (800, 660)]),
+ ("S5", (180, 640), "Ganz im Westen vorsichtig vor: am ersten Fluss warten Jagdpanzer auf der Anhöhe im Nordwesten (umgestürzter Baum).", [(430, 700), (250, 700)]),
+ ("J3", (720, 705), "Berg nahe dem eigenen Start: Gegner-Schwere beschießen. Ohne Ziel schnell die Stelle wechseln.", [(620, 760)]),
+])
+_add("castilla", "oben", [
+ ("S4", (800, 380), "Unterer Weg unter dem Berg im Osten: hull-down möglich, aber Mittlere aus der Mitte treffen dich hier.", [(650, 200), (780, 280)]),
+ ("M3", (430, 300), "Gabelung zwischen Kirchhügel und Kreis: hinter den Häusern aufdecken und Gegner-Schwere und -Jagdpanzer am Berg im Osten beschießen.", [(450, 240)]),
+ ("J3", (700, 150), "Berg nahe dem eigenen Start: Gegner-Schwere beschießen.", [(600, 180)]),
+ ("J4", (545, 380), "Hinter Häusern nahe dem Kreis in der Stadt: Gegner-Schwere beschießen.", [(520, 250)]),
+])
+
+_add("alpenstadt", "unten", [
+ ("S4", (280, 430), "Front im Nordwesten: hull-down neben den Mittleren.", [(110, 640), (150, 520)]),
+])
+_add("alpenstadt", "oben", [
+ ("S4", (480, 300), "Front im Nordwesten: hull-down neben den Mittleren.", [(720, 170), (560, 250)]),
+])
+
+_add("kanal", "unten", [
+ ("S4", (200, 420), "Rand der Senke im Nordwesten: hull-down, Gegner-Jagdpanzer und -Schwere in der Mitte aufdecken. Nicht aus der Deckung heraus schießen.", [(200, 600), (190, 500)]),
+ ("J3", (90, 250), "Ecke im Nordwesten: bekannte Sniper-Stelle.", [(100, 600), (70, 400)]),
+])
+_add("kanal", "oben", [
+ ("S4", (300, 350), "Rand der Senke im Nordwesten: hull-down, Gegner-Jagdpanzer und -Schwere in der Mitte aufdecken. Nicht aus der Deckung heraus schießen.", [(540, 190), (400, 250)]),
+ ("J3", (115, 145), "Ecke im Nordwesten: bekannte Sniper-Stelle.", [(540, 160), (300, 110)]),
+])
+
+_add("faust", "unten", [
+ ("M3", (600, 520), "Büsche am Basiskreis: den Nordosten aufdecken, wenn genug Verbündete im Südwesten sind.", [(720, 800), (650, 650)]),
+ ("M4", (330, 760), "Tunnel unter dem Raketensilo: dem hull-down-Kampf in der Südwestecke in die Flanke fahren.", [(700, 880), (450, 840)]),
+ ("S4", (800, 560), "Unter dem Gebäude beim Punkt D: Angriffsweg. Der Hang vom Obergeschoss verdeckt die Sicht dahinter.", [(850, 760), (830, 650)]),
+])
+_add("faust", "oben", [
+ ("M3", (430, 460), "Büsche am Basiskreis: den Nordosten aufdecken, wenn genug Verbündete im Südwesten sind.", [(250, 320), (350, 400)]),
+ ("M4", (250, 720), "Tunnel unter dem Raketensilo: dem hull-down-Kampf in der Südwestecke in die Flanke fahren.", [(130, 320), (150, 600)]),
+ ("S4", (470, 260), "Unter dem Gebäude beim Punkt C: Angriffsweg. Der Hang vom Obergeschoss verdeckt die Sicht dahinter.", [(300, 230)]),
+])
+
+_add("normandie", "unten", [
+ ("S4", (530, 520), "Häuser westlich der Absturzstelle: Nahkampf, die Häuser halten Feuer aus dem Osten ab.", [(600, 850), (540, 700)]),
+ ("M3", (330, 650), "Westseite über den Klippen: sind die Gegner-Jagdpanzer aufgedeckt, ein Weg zum Durchbrechen.", [(420, 850), (380, 750)]),
+])
+_add("normandie", "oben", [
+ ("S4", (530, 470), "Häuser westlich der Absturzstelle: Nahkampf, die Häuser halten Feuer aus dem Osten ab.", [(575, 215), (540, 330)]),
+ ("M3", (330, 360), "Westseite über den Klippen: sind die Gegner-Jagdpanzer aufgedeckt, ein Weg zum Durchbrechen.", [(400, 200), (380, 280)]),
+])
+
+_add("oasispalms", "unten", [
+ ("S4", (120, 150), "Nordwestlich der Stadt: Blick auf die Basis und Gegnern in die Seite, die sich in der Stadt verstecken.", [(60, 230)]),
+])
+
+_add("yukon", "unten", [
+ ("S3", (625, 205), "Richtung Punkt A ganz im Nordosten: möglich, aber riskant, nur mit beweglichen Schweren.", [(705, 480), (690, 330), (655, 250)]),
+])
+_add("yukon", "oben", [
+ ("S3", (590, 150), "Richtung Punkt A ganz im Nordosten: möglich, aber riskant, nur mit beweglichen Schweren.", [(300, 110), (500, 110)]),
+])
+
+# ---------------------------------------------------------------- Nur defensive Startpositionen (2026-12-20, Wunsch von Mathias)
+# Gezeigt werden nur Stellen, die man direkt nach dem Start anfährt und die nicht in die Mitte oder auf die Gegnerseite gehen.
+# Ausgeblendet: Vorstöße, späte Züge im Gefecht und Stellen jenseits der Kartenmitte (Abstand eigener Start -> Gegner-Start).
+ZU_OFFENSIV = {
+    "himmelsdorf": "S2 S3 M2 M4 L2 L3 J4",
+    "mine": "unten:L2 unten:M5",
+    "wuestensand": "S3 M3 M5 unten:L2",
+    "rockfield": "M2 L2",
+    "middleburg": "M3 M4 L2",
+    "deadrail": "S3",
+    "fortdespair": "S3 M3 unten:L2",
+    "fallscreek": "S3 M3 M4 L2",
+    "castilla": "unten:S2",
+    "alpenstadt": "unten:S2 unten:M2 unten:J3",
+    "kanal": "unten:L1 oben:L1 oben:J2 oben:S4",
+    "faust": "S2 M4 S4 oben:J2 oben:L1",
+    "normandie": "S3 M3",
+    "oasispalms": "unten:S1 M2 unten:L2",
+    "molendijk": "M2",
+    "newbay": "L1",
+}
+
+
+def _nur_defensiv():
+    for name, codes in ZU_OFFENSIV.items():
+        for side in SPOTS[name]:
+            weg = {c.split(":")[-1] for c in codes.split() if ":" not in c or c.split(":")[0] == side}
+            ways = WAYS.get(name, {}).get(side, {})
+            rest = [sp for sp in SPOTS[name][side] if sp[0] not in weg]
+            # Laufweg an die Stelle hängen, dann je Panzertyp neu durchnummerieren
+            rest = [(c, p, t, v[0] if v else ways.get(c)) for c, p, t, *v in rest]
+            n = {}
+            out = []
+            for c, p, t, v in rest:
+                n[c[0]] = n.get(c[0], 0) + 1
+                out.append((c[0] + str(n[c[0]]), p, t, v))
+            SPOTS[name][side] = out
+
+
+_nur_defensiv()
+
+
 CREDIT = '<p class="map-credit">Kartenbild: Wargaming (Screenshot aus dem Spiel). Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>'
 
 
@@ -1659,14 +1852,14 @@ def write_lists(html_path):
         lists = ""
         for side, items in SPOTS[name].items():
             lists += f'\n      <ul class="map-plan map-spots" data-side="{side}">\n'
-            for sp in items:
+            for sp in sorted(items, key=lambda q: ("SMLJ".index(q[0][0]), int(q[0][1:]))):
                 code, txt = sp[0], sp[2]
                 lists += (f'        <li><i class="cls-n" title="{CLS_NAME[code[0]]} {code[1:]}">{icon_html(code[0])}{code[1:]}</i> '
                           f'<span>{txt}</span></li>\n')
             lists += "      </ul>"
         lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
-        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=10" data-v="10"', part, count=1)
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=12" data-v="12"', part, count=1)
         h = h[:i] + part + h[j:]
         mini = f"img/karten/orig/{name}-mini.jpg?v=1" if orig else f"img/karten/{name}-mini.svg?v=1"
         h = re.sub(rf'(<a class="map-tile done" href="#karte-{sec}"><img src=")[^"]+"', rf'\g<1>{mini}"', h)
