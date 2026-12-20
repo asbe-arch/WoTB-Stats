@@ -77,8 +77,8 @@ def route(m, pts, cls):
 def base(m, x, y, own):
     a, b = m.p(x, y)
     col = GREEN if own else RED
-    return (f'<g transform="translate({a:.0f},{b:.0f})"><rect x="-34" y="-34" width="68" height="68" rx="8" transform="rotate(45)" '
-            f'fill="#0e1627" fill-opacity=".8" stroke="{col}" stroke-width="7"/></g>')
+    return (f'<g transform="translate({a:.0f},{b:.0f})"><rect x="-39" y="-39" width="78" height="78" rx="8" transform="rotate(45)" '
+            f'fill="#0e1627" stroke="{col}" stroke-width="7"/></g>')
 
 
 def cap(m, x, y):
@@ -1358,6 +1358,160 @@ def normandie():
            keep=g_point(m, 219, 497, "A") + g_point(m, 490, 490, "B") + g_point(m, 755, 598, "C") + g_point(m, 750, 408, "D"))
 
 
+# ---------------------------------------------------------------- Oasenpalmen (Draufsicht 450 px, Spielfeld 26..424), Start unten links / oben rechts
+# Quellen: wikiwiki.jp/wotblitz/オアシスの椰子 (Version 2.0: Stadt im Nordwesten, Wüste im Südosten, je Start zwei Jagdpanzer-Stellen),
+# cyber.sports.ru/wotblitz/blogs/1575686 (Schwere je Start an der Ecke), Laufwege nach seiner Minikarte
+OA_U = [
+ ("S1", (200, 140), "Stadt beim Basiskreis: Häuser als Deckung. Gut gepanzerte Schwere halten hier die Basis, die Stadt liegt tiefer und eignet sich zum Verteidigen.",
+  [(90, 230), (150, 175)]),
+ ("S2", (300, 350), "Südosten vor den Bergen: den Weg vom Gegner-Start in die Ecke abdecken. Von hier kommst du schnell zurück, wenn der Kampf kippt.",
+  [(160, 400), (245, 380)]),
+ ("S3", (165, 265), "Südlicher Teil der Stadt: Gegner beschießen, die aus der Wüste in die Stadt wollen. Nicht allein, bei Umzingelung Hilfe rufen.",
+  [(110, 285)]),
+ ("M1", (235, 280), "Wüste in der Mitte: früh aufdecken, dann hull-down auf den Dünen und große Gegner beschießen.",
+  [(150, 345), (200, 305)]),
+ ("M2", (345, 345), "Südosten in der Wüste: hier treffen sich meist die Mittleren. Tief drin gibt es Kreuzfeuer, also nur mit wenigen und von der Seite angreifen.",
+  [(170, 395), (265, 375)]),
+ ("L1", (235, 215), "Mitte auf der Wüstenseite an der Oase: die Wüste aufdecken und die Stadt unterstützen. Nicht zu weit vor, wenn die Gegner in der Wüste stehen.",
+  [(120, 270), (185, 240)]),
+ ("L2", (150, 52), "Am linken Rand nach Norden: Gegner am Basiskreis und in der Stadt aufdecken, dann zurück.",
+  [(45, 210), (58, 75)]),
+ ("J1", (42, 240), "Kartenrand nahe dem Start: lange Linie in die Stadt.", []),
+ ("J2", (120, 245), "Busch am Eingang zur Stadt: Gegner beschießen, die durch die Stadt kommen. Nicht vom Team trennen.",
+  [(85, 270)]),
+]
+OA_O = [
+ ("S1", (385, 365), "Fast bis in die Südost-Ecke fahren: eine Bodenwelle verdeckt deine Wanne, der Gegner bleibt sichtbar. Zurück kommst du hier schwer, also nur mit Überzahl.",
+  [(410, 230), (405, 305)]),
+ ("S2", (270, 120), "Nordostrand der Stadt beim Basiskreis: Häuser als Deckung und die Basis im Blick.",
+  [(330, 95)]),
+ ("M1", (270, 245), "Wüste in der Mitte: früh aufdecken, dann hull-down auf den Dünen und große Gegner beschießen.",
+  [(345, 195)]),
+ ("M2", (330, 300), "Südosten in der Wüste: hier treffen sich meist die Mittleren. Tief drin gibt es Kreuzfeuer, also nur mit wenigen und von der Seite angreifen.",
+  [(385, 215), (355, 265)]),
+ ("L1", (255, 205), "Mitte auf der Wüstenseite an der Oase: die Wüste aufdecken und die Stadt unterstützen. Nicht zu weit vor, wenn die Gegner in der Wüste stehen.",
+  [(330, 170)]),
+ ("L2", (195, 48), "Am oberen Rand nach Westen: Gegner am Basiskreis aufdecken, dann zurück.",
+  [(300, 50)]),
+ ("J1", (320, 55), "Busch links vom Start: lange Linie über den Norden.", []),
+ ("J2", (305, 130), "Busch am Eingang zur Stadt: Gegner beschießen, die durch die Stadt kommen. Nicht vom Team trennen.",
+  [(355, 120)]),
+]
+SPOTS["oasispalms"] = {"unten": OA_U, "oben": OA_O}
+
+
+def oasispalms():
+    m = Map((26, 424, 26, 424))
+    th = THEMES["o_wueste"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/oasispalms.jpg
+    t += text(*m.p(225, 225), "Oasenpalmen", 40, COL["text"])
+    build2("oasispalms", m, t, [(372, 83), (370, 165)], [(75, 291), (112, 374)], (183, 99), SPOTS["oasispalms"])
+
+
+# ---------------------------------------------------------------- Molendijk (Draufsicht 800 px = Spielfeld), Start unten links / oben rechts
+# Quellen: wikiwiki.jp/wotblitz/モレンダイク (Stadt im Südosten, Hügel in der Mitte, Hügel im Nordwesten), Lesta-Wiki (Dorf, Mitte, Stadt),
+# Laufwege nach seiner Minikarte
+MO_U = [
+ ("S1", (540, 660), "Südrand der Stadt über die Brücke: hier kämpfen meist die Schweren. Nicht zu tief in die Stadt, sonst wirst du eingekreist. Auf Jagdpanzer weiter hinten achten.",
+  [(250, 700), (420, 650)]),
+ ("S2", (470, 590), "Westliche Häuserreihe der Stadt: Blick auf die Mitte, Häuser als Deckung. Erst über die Mittellinie, wenn du weißt, wo die Gegner stehen.",
+  [(250, 700), (420, 650)]),
+ ("S3", (400, 455), "Hügel in der Mitte: hull-down kämpfen, von hier siehst du in die Stadt und nach Nordwesten. Gegner-Schwere in der Stadt von der Seite beschießen.",
+  [(250, 640), (360, 540)]),
+ ("M1", (95, 440), "Hügel im Westen: Gegner-Leichte und -Mittlere aufdecken und hull-down kämpfen.",
+  [(60, 600)]),
+ ("M2", (115, 255), "Weiter nach Norden zum Punkt A: nur, wenn auf dem Hügel im Nordwesten keine Gegner sind. Dann mit dem Team Jagdpanzer und die Mitte angreifen.",
+  [(55, 600), (55, 400)]),
+ ("L1", (220, 240), "Hügel im Nordwesten beim Punkt A: Gegner-Leichte und -Mittlere aufdecken. Grate und Hindernisse als Deckung nutzen.",
+  [(55, 600), (50, 380), (115, 270)]),
+ ("L2", (140, 330), "Zwischen den Feldern im Westen: aufdecken und zurück. Nicht früh über den Grat, dort warten Gegner-Jagdpanzer.",
+  [(60, 600), (80, 420)]),
+ ("J1", (185, 560), "Hügel nahe dem Start: Nordwesten und Mitte im Blick, wenn Gegner über den Grat kommen.", []),
+ ("J2", (380, 690), "Vor der Brücke zur Stadt: wenn schon genug Jagdpanzer am Start stehen, hier die Schweren in der Stadt unterstützen.",
+  [(250, 700)]),
+]
+MO_O = [
+ ("S1", (665, 520), "Nordostteil der Stadt: hier kämpfen meist die Schweren. Nicht zu tief in die Stadt, sonst wirst du eingekreist. Auf Jagdpanzer weiter hinten achten.",
+  [(700, 260), (705, 420)]),
+ ("S2", (570, 475), "Nördliche Häuserreihe der Stadt: Blick auf die Mitte, Häuser als Deckung. Erst über die Mittellinie, wenn du weißt, wo die Gegner stehen.",
+  [(665, 300), (645, 420)]),
+ ("S3", (475, 380), "Hügel in der Mitte über die Brücke: hull-down kämpfen, von hier siehst du in die Stadt und nach Nordwesten. Gegner-Schwere in der Stadt von der Seite beschießen.",
+  [(645, 270), (610, 365)]),
+ ("M1", (400, 110), "Norden zu den Hügeln im Nordwesten: Gegner-Leichte und -Mittlere aufdecken und hull-down kämpfen.",
+  [(520, 60)]),
+ ("M2", (245, 125), "Weiter nach Westen zum Punkt A: nur, wenn dort keine Gegner sind. Dann mit dem Team Jagdpanzer und die Mitte angreifen.",
+  [(500, 55), (330, 80)]),
+ ("L1", (240, 232), "Beim Punkt A im Nordwesten: Gegner-Leichte und -Mittlere aufdecken. Grate und Hindernisse als Deckung nutzen.",
+  [(500, 60), (300, 110)]),
+ ("L2", (310, 215), "Hügel nördlich vom Fluss: aufdecken und zurück. Nicht früh über den Grat, dort warten Gegner-Jagdpanzer.",
+  [(500, 90), (380, 150)]),
+ ("J1", (735, 230), "Hügel nahe dem Start: Mitte und Norden im Blick, wenn Gegner über den Grat kommen.", []),
+ ("J2", (725, 560), "Ostrand der Stadt: wenn schon genug Jagdpanzer am Start stehen, hier die Schweren in der Stadt unterstützen.",
+  [(745, 300), (745, 450)]),
+]
+SPOTS["molendijk"] = {"unten": MO_U, "oben": MO_O}
+
+
+def molendijk():
+    m = Map((0, 800, 0, 800))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/molendijk.jpg
+    t += text(*m.p(400, 400), "Molendijk", 40, COL["text"])
+    build2("molendijk", m, t, [(617, 75), (685, 143)], [(82, 677), (145, 710)], (433, 412), SPOTS["molendijk"],
+           keep=g_point(m, 180, 207, "A") + g_point(m, 620, 597, "C"))
+
+
+# ---------------------------------------------------------------- Yukon (Draufsicht 800 px, Spielfeld 37..750 / 57..759), Start oben links / unten rechts
+# Quellen: wikiwiki.jp/wotblitz/ユーコン (Nordosten Sägewerk für Schwere, Mitte Häuser, Südwesten Fluss und Wasserfall-Hügel für
+# Mittlere, Leichte und Jagdpanzer), Lesta-Wiki (Wasserfall, Dorf, Sägewerk, Lager)
+YU_O = [
+ ("S1", (420, 120), "Nordosten am Holzplatz: hier kämpfen die Schweren. Hinter Deckung hull-down, die Deckung ist niedrig, also die Wanne verstecken.",
+  [(300, 112)]),
+ ("S2", (540, 112), "Beim offenen Schuppen am Holzplatz: zweite Stelle im Nordosten. Nicht allein Richtung Punkt A, das braucht ein schnelles Fahrzeug.",
+  [(300, 110), (430, 100)]),
+ ("M1", (380, 175), "Hinter den Schweren: sie unterstützen, ohne den Jagdpanzern die Sicht zu nehmen.",
+  [(280, 140)]),
+ ("M2", (150, 420), "Südwesten: mit dem Spielverlauf gehen, wie ein Leichter aufdecken und flankieren.",
+  [(90, 250)]),
+ ("L1", (130, 480), "Büsche im Südwesten Richtung Wasserfall-Hügel: Gegner-Mittlere und -Leichte aufdecken. Nicht unter den Wasserfall, dort schießen die Hügel im Süden und Westen.",
+  [(85, 250), (105, 380)]),
+ ("L2", (390, 330), "Durch die Mitte zur Seite der Schweren: einzelne Gegner abfangen. Die kleinen Häuser geben wenig Deckung.",
+  [(250, 200), (330, 280)]),
+ ("J1", (350, 112), "Schwere Jagdpanzer folgen den Schweren in den Nordosten und schießen, wenn Gegner sich zeigen.",
+  [(260, 110)]),
+ ("J2", (110, 330), "Hinter dem Weg der Mittleren und Leichten im Westen: Gegner beschießen, die losfahren.",
+  [(85, 220)]),
+]
+YU_U = [
+ ("S1", (680, 265), "Nordosten von Süden her am Sägewerk: hier kämpfen die Schweren. Hinter Deckung hull-down, die Deckung ist niedrig, also die Wanne verstecken.",
+  [(705, 480), (690, 360)]),
+ ("S2", (630, 225), "Hang vor Punkt A: von hier triffst du Gegner hinter dem Holzplatz.",
+  [(700, 480), (665, 330)]),
+ ("M1", (585, 335), "Hinter den Schweren: sie unterstützen, ohne den Jagdpanzern die Sicht zu nehmen.",
+  [(650, 470)]),
+ ("M2", (340, 600), "Südwesten: mit dem Spielverlauf gehen, wie ein Leichter aufdecken und flankieren.",
+  [(560, 640), (440, 625)]),
+ ("L1", (270, 590), "Büsche im Südwesten Richtung Wasserfall-Hügel: Gegner-Mittlere und -Leichte aufdecken. Nicht unter den Wasserfall, dort schießen die Hügel im Süden und Westen.",
+  [(560, 655), (420, 640), (330, 615)]),
+ ("L2", (410, 400), "Durch die Mitte zur Seite der Schweren: einzelne Gegner abfangen. Die kleinen Häuser geben wenig Deckung.",
+  [(600, 520), (500, 455)]),
+ ("J1", (655, 420), "Schwere Jagdpanzer folgen den Schweren in den Nordosten und schießen, wenn Gegner sich zeigen.",
+  [(685, 500)]),
+ ("J2", (480, 620), "Hinter dem Weg der Mittleren und Leichten im Süden: Gegner beschießen, die losfahren.",
+  [(580, 645)]),
+]
+SPOTS["yukon"] = {"unten": YU_U, "oben": YU_O}
+
+
+def yukon():
+    m = Map((37, 750, 57, 759))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/yukon.jpg
+    t += text(*m.p(400, 400), "Yukon", 40, COL["text"])
+    build2("yukon", m, t, [(172, 108), (100, 148)], [(690, 583), (638, 667)], (490, 262), SPOTS["yukon"],
+           keep=g_point(m, 603, 175, "A") + g_point(m, 240, 526, "D"))
+
+
 # ---------------------------------------------------------------- Laufwege (Zwischenpunkte in Bildpixeln, vom nächsten eigenen Start)
 def _mir(ways, fx):
     return {c: [fx(x, y) for x, y in pts] for c, pts in ways.items()}
@@ -1444,7 +1598,7 @@ def write_lists(html_path):
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1488,5 +1642,8 @@ if __name__ == "__main__":
     kanal()
     faust()
     normandie()
+    oasispalms()
+    molendijk()
+    yukon()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
