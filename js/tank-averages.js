@@ -178,17 +178,41 @@
   }
 
   /** Eine im Browser gespeicherte BlitzStars-Datei übernehmen. Liefert info() oder wirft einen Fehler mit Erklärung. */
-  function importText(text) {
+  /**
+   * Vergleicht zwei Stände: wie viele Panzer haben andere Werte (Schaden, Siegquote, Spielerzahl)
+   * oder sind neu? Ohne alten Stand: null.
+   */
+  function diff(prev, next) {
+    if (!prev || !prev.tanks || !next || !next.tanks) return null;
+    var changed = 0, added = 0;
+    Object.keys(next.tanks).forEach(function (id) {
+      var a = prev.tanks[id], b = next.tanks[id];
+      if (!a) { added++; return; }
+      if (a.dmg !== b.dmg || a.wr !== b.wr || a.n !== b.n) changed++;
+    });
+    return { changed: changed, added: added, same: changed === 0 && added === 0 };
+  }
+
+  /**
+   * Eine im Browser gespeicherte BlitzStars-Datei übernehmen. fileTime: Zeitpunkt, an dem die Datei
+   * gespeichert wurde (File.lastModified), sonst jetzt. Liefert info() plus changes (Vergleich mit dem
+   * bisherigen Stand) oder wirft einen Fehler mit Erklärung.
+   */
+  function importText(text, fileTime) {
     var d = fromBlitzStars(parseText(text));
+    if (fileTime && isFinite(fileTime)) d.fetched = new Date(fileTime).toISOString();
+    var changes = diff(data, d);
     try { localStorage.setItem(LOCAL_KEY, JSON.stringify(d)); } catch (e) { throw new Error("Der Browser hat keinen Platz zum Speichern der Werte."); }
     d.local = true;
     setData(d);
-    return info();
+    var inf = info();
+    inf.changes = changes;
+    return inf;
   }
 
   var api = {
     setData: setData, info: info, raw: raw, expect: expect, percentile: percentile, pctText: pctText, load: load,
-    parseText: parseText, fromBlitzStars: fromBlitzStars, importText: importText,
+    parseText: parseText, fromBlitzStars: fromBlitzStars, importText: importText, diff: diff,
     MIN_PLAYERS: MIN_PLAYERS, URL_RAW: URL_RAW
   };
   root.TankAvg = api;
