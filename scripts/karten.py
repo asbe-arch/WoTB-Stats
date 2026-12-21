@@ -1558,6 +1558,44 @@ def newbay():
            keep=g_point(m, 742, 258, "A") + g_point(m, 205, 627, "B") + g_point(m, 506, 806, "C"))
 
 
+# Lagune (Spiel-Datei 15_lagoon_ln, im japanischen Wiki „Laguna“): Bild 2048 px, Spielfeld 132..1934 / 120..1923.
+# Die Karte ist an der Diagonale Nordwest-Südost gespiegelt (x <-> y). Quelle: wikiwiki.jp/wotblitz/ラグーナ
+# (Ruinen im Nordwesten = Schwere, Küste mit Hochebene und Tunnel im Südosten = Leichte/Mittlere, Mitte = enge Gänge).
+def _lg(x, y):
+    return (round(x * 1.06), round(y * 1.06))  # Koordinaten aus der Vorschau (1932 px) in Bildpixel
+
+
+_LG = [
+ ("S1", _lg(410, 790), "Ruinen im Nordwesten beim Punkt D: hier kämpfen die Schweren. Ruinen und Gelände geben Deckung, die Kämpfe stocken oft. Als Wand durch die engen Gänge drücken, nicht hinten bleiben.", [_lg(260, 1250), _lg(290, 950)]),
+ ("S2", _lg(250, 620), "Ruinen am Westrand vor dem großen Gebäude: Deckung für die Schweren. Sind nur wenige Schwere im Team, nicht allein in den Nordwesten, sondern mit den Mittleren fahren.", [_lg(260, 1250), _lg(250, 850)]),
+ ("M1", _lg(1000, 1560), "Felsrücken im Süden Richtung Küste: Mittlere und Leichte fahren in den Südosten. Nicht in die Schusswechsel der Schweren einmischen.", [_lg(700, 1610)]),
+ ("M2", _lg(1240, 1500), "Vor dem Strand bei Punkt A: die Hänge der Hochebene sind steil, hull-down geht kaum. Hinter den Felsen bleiben und auf Flanken über die Hochebene achten.", [_lg(750, 1620), _lg(1050, 1630)]),
+ ("L1", _lg(820, 1470), "Felsen im Süden: den Südosten zuerst aufdecken, bevor die Mittleren vorfahren. Nicht früh sterben, das Aufdecken entscheidet hier viel.", [_lg(620, 1580)]),
+ ("J1", _lg(190, 1210), "Feuerstellung nahe dem Start Richtung Ruinen: den Schweren im Nordwesten helfen. Nach dem Schuss bist du aufgedeckt, also Stellung wechseln.", [_lg(240, 1380)]),
+ ("J2", _lg(880, 1650), "Hügel mit Büschen im Süden: Sniper-Stelle Richtung Küste. Wird schnell beschossen, nach ein, zwei Schüssen zurück zu den Verbündeten.", [_lg(650, 1660)]),
+]
+_LG_O = {"Ruinen im Nordwesten beim Punkt D": "Ruinen im Norden beim Punkt C", "Ruinen am Westrand vor dem großen Gebäude": "Ruinen am Nordrand beim Tempel",
+         "Felsrücken im Süden": "Felsrücken im Osten", "Felsen im Süden": "Felsen im Osten", "Hügel mit Büschen im Süden": "Hügel mit Büschen im Osten",
+         "nicht allein in den Nordwesten": "nicht allein nach Norden", "den Schweren im Nordwesten": "den Schweren im Norden"}
+
+
+def _lg_o(t):
+    for a, b in _LG_O.items():
+        t = t.replace(a, b)
+    return t
+
+
+SPOTS["lagune"] = {"unten": _LG, "oben": [(c, (p[1], p[0]), _lg_o(t), [(b, a) for a, b in v]) for c, p, t, v in _LG]}
+
+
+def lagune():
+    m = Map((132, 1934, 120, 1923))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/lagune.jpg
+    t += text(*m.p(1030, 1030), "Lagune", 40, COL["text"])
+    build2("lagune", m, t, [_lg(1580, 420), _lg(1437, 297)], [_lg(430, 1610), _lg(283, 1470)], _lg(985, 987), SPOTS["lagune"])
+
+
 # ---------------------------------------------------------------- Laufwege (Zwischenpunkte in Bildpixeln, vom nächsten eigenen Start)
 def _mir(ways, fx):
     return {c: [fx(x, y) for x, y in pts] for c, pts in ways.items()}
@@ -1837,7 +1875,7 @@ def write_lists(html_path):
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon", "newbay": "newbay"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon", "newbay": "newbay", "lagune": "lagune"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1885,5 +1923,6 @@ if __name__ == "__main__":
     molendijk()
     yukon()
     newbay()
+    lagune()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
