@@ -1565,27 +1565,30 @@ def _lg(x, y):
     return (round(x * 1.06), round(y * 1.06))  # Koordinaten aus der Vorschau (1932 px) in Bildpixel
 
 
+def _lu(x, y):
+    return (round(132 + x * 1.802), round(120 + y * 1.803))  # Kartenkoordinaten 0..1000 in Bildpixel
+
+
+# Positionen nach seinen Korrekturen im Bild vom 2026-12-21 (Pfeile), Flanken nach wikiwiki.jp (Laguna)
 _LG = [
- ("S1", _lg(410, 790), "Ruinen im Nordwesten beim Punkt D: hier kämpfen die Schweren. Ruinen und Gelände geben Deckung, die Kämpfe stocken oft. Als Wand durch die engen Gänge drücken, nicht hinten bleiben.", [_lg(260, 1250), _lg(290, 950)]),
+ ("S1", _lu(80, 440), "Ruinen im Nordwesten beim Punkt D: hier kämpfen die Schweren. Ruinen und Gelände geben Deckung, die Kämpfe stocken oft. Als Wand durch die engen Gänge drücken, nicht hinten bleiben.", [_lg(260, 1250), _lg(250, 1000)]),
  ("S2", _lg(250, 620), "Ruinen am Westrand vor dem großen Gebäude: Deckung für die Schweren. Sind nur wenige Schwere im Team, nicht allein in den Nordwesten, sondern mit den Mittleren fahren.", [_lg(260, 1250), _lg(250, 850)]),
- ("M1", _lg(1000, 1560), "Felsrücken im Süden Richtung Küste: Mittlere und Leichte fahren in den Südosten. Nicht in die Schusswechsel der Schweren einmischen.", [_lg(700, 1610)]),
+ ("M1", _lu(772, 900), "Beim Punkt A am Strand: Mittlere und Leichte fahren in den Südosten. Nicht in die Schusswechsel der Schweren einmischen.", [_lg(750, 1620), _lg(1100, 1640)]),
  ("M2", _lg(1240, 1500), "Vor dem Strand bei Punkt A: die Hänge der Hochebene sind steil, hull-down geht kaum. Hinter den Felsen bleiben und auf Flanken über die Hochebene achten.", [_lg(750, 1620), _lg(1050, 1630)]),
- ("L1", _lg(820, 1470), "Felsen im Süden: den Südosten zuerst aufdecken, bevor die Mittleren vorfahren. Nicht früh sterben, das Aufdecken entscheidet hier viel.", [_lg(620, 1580)]),
- ("J1", _lg(190, 1210), "Feuerstellung nahe dem Start Richtung Ruinen: den Schweren im Nordwesten helfen. Nach dem Schuss bist du aufgedeckt, also Stellung wechseln.", [_lg(240, 1380)]),
- ("J2", _lg(880, 1650), "Hügel mit Büschen im Süden: Sniper-Stelle Richtung Küste. Wird schnell beschossen, nach ein, zwei Schüssen zurück zu den Verbündeten.", [_lg(650, 1660)]),
+ ("L1", _lu(796, 690), "Hang nördlich von Punkt A: die Küste und die Hochebene aufdecken, bevor die Mittleren vorfahren. Nicht früh sterben, das Aufdecken entscheidet hier viel.", [_lg(750, 1620), _lg(1150, 1600), _lg(1300, 1450)]),
+ ("J1", _lu(31, 520), "Feuerstellung am Westrand Richtung Ruinen: den Schweren beim Punkt D helfen. Nach dem Schuss bist du aufgedeckt, also Stellung wechseln.", [_lg(220, 1350)]),
+ ("J2", _lu(494, 955), "Hügel mit Büschen im Süden: Sniper-Stelle Richtung Küste. Wird schnell beschossen, nach ein, zwei Schüssen zurück zu den Verbündeten.", [_lg(650, 1680)]),
 ]
-_LG_O = {"Ruinen im Nordwesten beim Punkt D": "Ruinen im Norden beim Punkt C", "Ruinen am Westrand vor dem großen Gebäude": "Ruinen am Nordrand beim Tempel",
-         "Felsrücken im Süden": "Felsrücken im Osten", "Felsen im Süden": "Felsen im Osten", "Hügel mit Büschen im Süden": "Hügel mit Büschen im Osten",
-         "nicht allein in den Nordwesten": "nicht allein nach Norden", "den Schweren im Nordwesten": "den Schweren im Norden"}
-
-
-def _lg_o(t):
-    for a, b in _LG_O.items():
-        t = t.replace(a, b)
-    return t
-
-
-SPOTS["lagune"] = {"unten": _LG, "oben": [(c, (p[1], p[0]), _lg_o(t), [(b, a) for a, b in v]) for c, p, t, v in _LG]}
+_LG_O = [
+ ("S1", _lu(440, 80), "Ruinen im Norden beim Punkt C: hier kämpfen die Schweren. Ruinen und Gelände geben Deckung, die Kämpfe stocken oft. Als Wand durch die engen Gänge drücken, nicht hinten bleiben.", [_lg(1250, 260), _lg(1000, 250)]),
+ ("S2", _lg(620, 250), "Ruinen am Nordrand beim Tempel: Deckung für die Schweren. Sind nur wenige Schwere im Team, nicht allein nach Norden, sondern mit den Mittleren fahren.", [_lg(1250, 260), _lg(850, 250)]),
+ ("M1", _lg(1560, 1000), "Felsrücken im Osten Richtung Küste: Mittlere und Leichte fahren in den Südosten. Nicht in die Schusswechsel der Schweren einmischen.", [_lg(1610, 700)]),
+ ("M2", _lg(1500, 1240), "Vor dem Strand bei Punkt A: die Hänge der Hochebene sind steil, hull-down geht kaum. Hinter den Felsen bleiben und auf Flanken über die Hochebene achten.", [_lg(1620, 750), _lg(1630, 1050)]),
+ ("L1", _lu(883, 817), "Hang nördlich von Punkt A an der Küste: den Strand und die Hochebene aufdecken, bevor die Mittleren vorfahren. Nicht früh sterben, das Aufdecken entscheidet hier viel.", [_lg(1620, 750), _lg(1640, 1100)]),
+ ("J1", _lu(488, 46), "Feuerstellung am Nordrand Richtung Ruinen: den Schweren beim Punkt C helfen. Nach dem Schuss bist du aufgedeckt, also Stellung wechseln.", [_lg(1350, 220)]),
+ ("J2", _lu(901, 614), "Hügel mit Büschen im Osten: Sniper-Stelle Richtung Küste. Wird schnell beschossen, nach ein, zwei Schüssen zurück zu den Verbündeten.", [_lg(1650, 650)]),
+]
+SPOTS["lagune"] = {"unten": _LG, "oben": _LG_O}
 
 
 def lagune():
