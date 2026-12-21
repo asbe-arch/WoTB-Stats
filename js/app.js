@@ -315,6 +315,7 @@
     document.title = APP_TITLE;
     $("#setup").hidden = false;
     $("#main").hidden = true;
+    $("#menuVergleich").href = BASE + "vergleich.html";
     $("#realm").value = prefillRealm || global.realm || "eu";
     $("#nickname").value = prefillName || "";
     $("#nickname").focus();
@@ -338,6 +339,7 @@
   function showMain() {
     $("#setup").hidden = true;
     $("#main").hidden = false;
+    $("#menuVergleich").href = BASE + "vergleich.html?spieler=" + encodeURIComponent(state.player.nickname) + "&server=" + state.realm;
     setAuto(true);
     render();
   }
