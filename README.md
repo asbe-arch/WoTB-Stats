@@ -79,5 +79,6 @@ Alle Daten bleiben im Browser (localStorage).
 - `js/tracker.js` – Erkennung neuer Runden durch Vergleich der Statistik
 - `js/api.js` – Wargaming-API (EU, NA, Asien)
 - `js/app.js` – Oberfläche
+- `vergleich.html`, `js/compare.js`, `js/vergleich.js` – Seite „Panzervergleich“ (zwei Panzer nebeneinander)
 
 Tests: `npm test` (Node 18+).
