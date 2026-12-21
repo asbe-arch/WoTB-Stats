@@ -1558,6 +1558,47 @@ def newbay():
            keep=g_point(m, 742, 258, "A") + g_point(m, 205, 627, "B") + g_point(m, 506, 806, "C"))
 
 
+# Lagune (Spiel-Datei 15_lagoon_ln, im japanischen Wiki „Laguna“): Bild 2048 px, Spielfeld 132..1934 / 120..1923.
+# Die Karte ist an der Diagonale Nordwest-Südost gespiegelt (x <-> y). Quelle: wikiwiki.jp/wotblitz/ラグーナ
+# (Ruinen im Nordwesten = Schwere, Küste mit Hochebene und Tunnel im Südosten = Leichte/Mittlere, Mitte = enge Gänge).
+def _lg(x, y):
+    return (round(x * 1.06), round(y * 1.06))  # Koordinaten aus der Vorschau (1932 px) in Bildpixel
+
+
+def _lu(x, y):
+    return (round(132 + x * 1.802), round(120 + y * 1.803))  # Kartenkoordinaten 0..1000 in Bildpixel
+
+
+# Positionen nach seinen Korrekturen im Bild vom 2026-12-21 (Pfeile), Flanken nach wikiwiki.jp (Laguna)
+_LG = [
+ ("S1", _lu(80, 440), "Ruinen im Nordwesten beim Punkt D: hier kämpfen die Schweren. Ruinen und Gelände geben Deckung, die Kämpfe stocken oft. Als Wand durch die engen Gänge drücken, nicht hinten bleiben.", [_lg(260, 1250), _lg(250, 1000)]),
+ ("S2", _lg(250, 620), "Ruinen am Westrand vor dem großen Gebäude: Deckung für die Schweren. Sind nur wenige Schwere im Team, nicht allein in den Nordwesten, sondern mit den Mittleren fahren.", [_lg(260, 1250), _lg(250, 850)]),
+ ("M1", _lu(772, 900), "Beim Punkt A am Strand: Mittlere und Leichte fahren in den Südosten. Nicht in die Schusswechsel der Schweren einmischen.", [_lg(750, 1620), _lg(1100, 1640)]),
+ ("M2", _lg(1240, 1500), "Vor dem Strand bei Punkt A: die Hänge der Hochebene sind steil, hull-down geht kaum. Hinter den Felsen bleiben und auf Flanken über die Hochebene achten.", [_lg(750, 1620), _lg(1050, 1630)]),
+ ("L1", _lu(796, 690), "Hang nördlich von Punkt A: die Küste und die Hochebene aufdecken, bevor die Mittleren vorfahren. Nicht früh sterben, das Aufdecken entscheidet hier viel.", [_lg(750, 1620), _lg(1150, 1600), _lg(1300, 1450)]),
+ ("J1", _lu(31, 520), "Feuerstellung am Westrand Richtung Ruinen: den Schweren beim Punkt D helfen. Nach dem Schuss bist du aufgedeckt, also Stellung wechseln.", [_lg(220, 1350)]),
+ ("J2", _lu(494, 955), "Hügel mit Büschen im Süden: Sniper-Stelle Richtung Küste. Wird schnell beschossen, nach ein, zwei Schüssen zurück zu den Verbündeten.", [_lg(650, 1680)]),
+]
+_LG_O = [
+ ("S1", _lu(440, 80), "Ruinen im Norden beim Punkt C: hier kämpfen die Schweren. Ruinen und Gelände geben Deckung, die Kämpfe stocken oft. Als Wand durch die engen Gänge drücken, nicht hinten bleiben.", [_lg(1250, 260), _lg(1000, 250)]),
+ ("S2", _lg(620, 250), "Ruinen am Nordrand beim Tempel: Deckung für die Schweren. Sind nur wenige Schwere im Team, nicht allein nach Norden, sondern mit den Mittleren fahren.", [_lg(1250, 260), _lg(850, 250)]),
+ ("M1", _lg(1560, 1000), "Felsrücken im Osten Richtung Küste: Mittlere und Leichte fahren in den Südosten. Nicht in die Schusswechsel der Schweren einmischen.", [_lg(1610, 700)]),
+ ("M2", _lg(1500, 1240), "Vor dem Strand bei Punkt A: die Hänge der Hochebene sind steil, hull-down geht kaum. Hinter den Felsen bleiben und auf Flanken über die Hochebene achten.", [_lg(1620, 750), _lg(1630, 1050)]),
+ ("L1", _lu(883, 817), "Hang nördlich von Punkt A an der Küste: den Strand und die Hochebene aufdecken, bevor die Mittleren vorfahren. Nicht früh sterben, das Aufdecken entscheidet hier viel.", [_lg(1620, 750), _lg(1640, 1100)]),
+ ("J1", _lu(488, 46), "Feuerstellung am Nordrand Richtung Ruinen: den Schweren beim Punkt C helfen. Nach dem Schuss bist du aufgedeckt, also Stellung wechseln.", [_lg(1350, 220)]),
+ ("J2", _lu(901, 614), "Hügel mit Büschen im Osten: Sniper-Stelle Richtung Küste. Wird schnell beschossen, nach ein, zwei Schüssen zurück zu den Verbündeten.", [_lg(1650, 650)]),
+]
+SPOTS["lagune"] = {"unten": _LG, "oben": _LG_O}
+
+
+def lagune():
+    m = Map((132, 1934, 120, 1923))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/lagune.jpg
+    t += text(*m.p(1030, 1030), "Lagune", 40, COL["text"])
+    build2("lagune", m, t, [_lg(1580, 420), _lg(1437, 297)], [_lg(430, 1610), _lg(283, 1470)], _lg(985, 987), SPOTS["lagune"])
+
+
 # ---------------------------------------------------------------- Laufwege (Zwischenpunkte in Bildpixeln, vom nächsten eigenen Start)
 def _mir(ways, fx):
     return {c: [fx(x, y) for x, y in pts] for c, pts in ways.items()}
@@ -1837,7 +1878,7 @@ def write_lists(html_path):
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon", "newbay": "newbay"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon", "newbay": "newbay", "lagune": "lagune"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1885,5 +1926,6 @@ if __name__ == "__main__":
     molendijk()
     yukon()
     newbay()
+    lagune()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
