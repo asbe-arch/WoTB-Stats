@@ -494,11 +494,8 @@
     var c = el("article", "battle");
 
     var head = el("div", "battle-head");
-    if (v.image) {
-      var img = el("img", "tank-img");
-      img.src = v.image; img.alt = ""; img.loading = "lazy";
-      head.appendChild(img);
-    }
+    var img = BlitzKit.tankImg(r.tank_id, v.image);
+    if (img) head.appendChild(img);
     var title = el("div", "battle-title");
     var mode = isRanked(r) ? ["ranked", "Ranked-Gefecht"] : ["standard", "Standard-Gefecht"];
     var mb = el("span", "mode " + mode[0], r.battles > 1 ? mode[1].replace("Gefecht", "Gefechte") : mode[1]);
