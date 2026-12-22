@@ -465,7 +465,7 @@
     grid.appendChild(stat("Ø verursacht", fmt(s.avg.damage)));
     grid.appendChild(stat("Ø erhalten", fmt(s.avg.damageReceived)));
     grid.appendChild(stat("Ø Abschüsse", s.avg.frags ? fmt(s.avg.frags, 2) : "–"));
-    grid.appendChild(stat("Überlebt", pct(s.avg.survival)));
+    grid.appendChild(stat("Schadens\u00adverhältnis", s.avg.damageRatio === null ? "–" : fmt(s.avg.damageRatio, 2)));
     grid.appendChild(stat("Trefferquote", pct(s.avg.hitRate)));
     info.appendChild(grid);
     if (rankedNote) info.appendChild(rankedNote);

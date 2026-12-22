@@ -33,6 +33,7 @@
       battles: b,
       damage: all.damage_dealt / b,
       damageReceived: all.damage_received / b,
+      damageRatio: all.damage_received ? all.damage_dealt / all.damage_received : null,
       frags: all.frags / b,
       spotted: all.spotted / b,
       winRate: all.wins / b,
