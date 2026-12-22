@@ -210,11 +210,8 @@
   function renderPicker(side) {
     var btn = $("#pick" + side + " .vs-pick-btn"), v = info(pair[side]);
     btn.innerHTML = "";
-    if (v.image) {
-      var img = el("img", "tank-img");
-      img.src = v.image; img.alt = "";
-      btn.appendChild(img);
-    }
+    var img = BlitzKit.tankImg(pair[side], v.image);
+    if (img) btn.appendChild(img);
     btn.appendChild(el("span", "tank-name", label(pair[side])));
     btn.appendChild(el("span", "battle-sub", TYPE_LABEL[v.type] || "Typ unbekannt"));
     btn.appendChild(el("span", "vs-change", "Panzer wechseln"));

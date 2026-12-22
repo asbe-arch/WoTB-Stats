@@ -36,5 +36,15 @@ test("kaputte Daten werfen einen Fehler statt Unsinn zu liefern", () => {
 });
 
 test("ohne fetch: leeres Ergebnis", async () => {
-  assert.deepStrictEqual(await BlitzKit.lookup([1]), {});
+  const saved = globalThis.fetch;
+  delete globalThis.fetch;
+  try { assert.deepStrictEqual(await BlitzKit.lookup([1]), {}); }
+  finally { globalThis.fetch = saved; }
+});
+
+test("Panzerbild: erst Wargaming, dann BlitzKit", () => {
+  const bk = "https://api.blitzkit.app/tanks/27137/icons/big.webp";
+  assert.deepStrictEqual(BlitzKit.images(27137, undefined), [bk]);
+  assert.deepStrictEqual(BlitzKit.images(27137, "https://wg/x.png"), ["https://wg/x.png", bk]);
+  assert.deepStrictEqual(BlitzKit.images(null, undefined), []);
 });

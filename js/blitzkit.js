@@ -4,13 +4,15 @@
  * Spieldateien aus und veröffentlicht eine Panzerliste im Protobuf-Format:
  *   https://api.blitzkit.app/definitions/tanks.pb
  * Aufbau siehe github.com/blitzkit/blitzkit, packages/protos/src/blitzkit/tank_definitions.proto.
- * Wir lesen daraus nur Name, Stufe, Typ, Nation, Premium und HP und merken uns das im Browser.
+ * Panzerbilder liegen dort unter https://api.blitzkit.app/tanks/<tank_id>/icons/big.webp.
+ * Wir lesen aus der Liste nur Name, Stufe, Typ, Nation, Premium und HP und merken uns das im Browser.
  * Fehler (Seite nicht erreichbar, Format geändert) werden still ignoriert: dann bleibt "Panzer #ID".
  */
 (function (root) {
   "use strict";
 
   var URL = "https://api.blitzkit.app/definitions/tanks.pb";
+  var ICONS = "https://api.blitzkit.app/tanks/";
   var CACHE_KEY = "wotb-stats:blitzkit-tanks";
   var MAX_AGE = 7 * 24 * 3600 * 1000;   // Liste spätestens nach 7 Tagen neu laden
   var RETRY_AFTER = 24 * 3600 * 1000;    // fehlt ein Panzer trotzdem, frühestens nach 1 Tag erneut
@@ -161,7 +163,33 @@
     return download().then(function (m2) { return pick(m2, ids); });
   }
 
-  var api = { decode: decode, lookup: lookup, URL: URL };
+  /** Adressen für das Bild eines Panzers, beste zuerst: Wargaming, dann BlitzKit. */
+  function images(id, wgImage) {
+    var out = [];
+    if (wgImage) out.push(wgImage);
+    if (id) out.push(ICONS + id + "/icons/big.webp");
+    return out;
+  }
+
+  /**
+   * <img> für einen Panzer. Fehlt das Bild bei Wargaming oder lädt es nicht, kommt das von BlitzKit;
+   * gibt es auch das nicht, verschwindet das Bild. Ohne Panzer-ID und Bild: null.
+   */
+  function tankImg(id, wgImage) {
+    var list = images(id, wgImage);
+    if (!list.length) return null;
+    var img = document.createElement("img");
+    img.className = "tank-img";
+    img.alt = "";
+    img.onerror = function () {
+      if (list.length) img.src = list.shift();
+      else img.remove();
+    };
+    img.src = list.shift();
+    return img;
+  }
+
+  var api = { decode: decode, lookup: lookup, images: images, tankImg: tankImg, URL: URL };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.BlitzKit = api;
 })(this);
