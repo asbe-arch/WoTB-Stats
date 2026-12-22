@@ -35,18 +35,6 @@ test("Panzer ohne Gefechte oder ohne Panzerinfo", () => {
   assert.equal(v.hpRatio, null);
 });
 
-test("Fazit: Zufall, verschiedene Stufen und wenige Gefechte werden genannt", () => {
-  const a = Compare.tankValues(tank(1, 40, { wins: 22 }), T44);
-  const b = Compare.tankValues(tank(2, 200), T54);
-  const s = Compare.summary(a, b).join(" ");
-  assert.match(s, /Öfter gewinnst du mit T-44: 55,0\u00a0% statt 50,0\u00a0%/);
-  assert.match(s, /Zufall/);
-  assert.match(s, /verschiedene Stufen/);
-  assert.match(s, /erst 40 Gefechte/);
-  const big = Compare.tankValues(tank(1, 2000, { wins: 1160 }), T44);
-  assert.doesNotMatch(Compare.summary(big, b).concat(Compare.summary(big, Compare.tankValues(tank(2, 2000), T54))).slice(-3).join(" "), /Zufall/);
-});
-
 test("Schnitt aller Spieler ab 10 Gefechten", () => {
   const p = { dmg: [600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400] };
   const e = { n: 5000, wr: 0.5, dmg: 1000, rec: 900, xp: 600, frags: 0.8, spot: 1, hit: 0.8, surv: 0.35, p };

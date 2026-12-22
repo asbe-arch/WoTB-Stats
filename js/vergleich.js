@@ -247,10 +247,6 @@
     var b = Compare.tankValues(tankById(pair[1]), vehicles[pair[1]]);
     document.title = a.name + " gegen " + b.name + " – World of Tanks Blitz – Stats";
 
-    var sum = $("#summary");
-    sum.innerHTML = "";
-    Compare.summary(a, b).forEach(function (x) { sum.appendChild(el("li", null, x)); });
-
     var box = $("#rows");
     box.innerHTML = "";
     var names = el("div", "vs-row vs-names"); // bleibt beim Scrollen oben stehen
