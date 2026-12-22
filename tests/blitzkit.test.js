@@ -36,7 +36,10 @@ test("kaputte Daten werfen einen Fehler statt Unsinn zu liefern", () => {
 });
 
 test("ohne fetch: leeres Ergebnis", async () => {
-  assert.deepStrictEqual(await BlitzKit.lookup([1]), {});
+  const saved = globalThis.fetch;
+  delete globalThis.fetch;
+  try { assert.deepStrictEqual(await BlitzKit.lookup([1]), {}); }
+  finally { globalThis.fetch = saved; }
 });
 
 test("Panzerbild: erst Wargaming, dann BlitzKit", () => {

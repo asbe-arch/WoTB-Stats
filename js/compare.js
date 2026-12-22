@@ -1,5 +1,5 @@
 /*
- * Vergleich zweier Panzer eines Spielers: Kennzahlen, Zeilen mit dem jeweils besseren Wert und Kurzfazit.
+ * Vergleich zweier Panzer eines Spielers: Kennzahlen, Zeilen mit dem jeweils besseren Wert.
  * Reine Funktionen ohne DOM, damit sie im Browser und in Node (Tests) laufen.
  */
 (function (root) {
@@ -7,7 +7,6 @@
   var TankAvg = root.TankAvg || (typeof require !== "undefined" ? require("./tank-averages.js") : null);
 
   var MIN_PCT = 10;   // ab so vielen Gefechten wird mit allen Spielern verglichen (wie im Profil)
-  var FEW = 50;       // darunter schwanken die Schnitte noch stark
 
   function num(x) { return typeof x === "number" && isFinite(x) ? x : 0; }
   function div(a, b) { return b ? a / b : null; }
@@ -36,7 +35,6 @@
       tier: v.tier || null,
       type: v.type || null,
       battles: n,
-      wins: num(a.wins),
       winRate: winRate,
       survival: num(a.survived_battles) / n,
       xp: num(a.xp) / n,
@@ -114,40 +112,6 @@
     }).filter(function (g) { return g.rows.length; });
   }
 
-  /** Ist der Unterschied der Siegquoten mehr als Zufall? (zwei Anteile, 95 %) */
-  function winDiffSure(a, b) {
-    var p = (a.wins + b.wins) / (a.battles + b.battles);
-    var se = Math.sqrt(p * (1 - p) * (1 / a.battles + 1 / b.battles));
-    return se > 0 && Math.abs(a.winRate - b.winRate) / se >= 1.96;
-  }
-
-  /** Kurzfazit in ganzen Sätzen, nur aus den Zahlen. */
-  function summary(a, b) {
-    var out = [];
-    var w = a.winRate >= b.winRate ? a : b, l = w === a ? b : a;
-    if (pct(w.winRate) === pct(l.winRate)) out.push("Du gewinnst mit beiden Panzern gleich oft (" + pct(w.winRate) + ").");
-    else out.push("Öfter gewinnst du mit " + w.name + ": " + pct(w.winRate) + " statt " + pct(l.winRate) + "." +
-      (winDiffSure(a, b) ? "" : " Bei dieser Anzahl an Gefechten kann dieser Unterschied aber noch Zufall sein."));
-
-    w = a.damage >= b.damage ? a : b; l = w === a ? b : a;
-    if (fmt(w.damage) === fmt(l.damage)) out.push("Du machst mit beiden Panzern gleich viel Schaden (" + fmt(w.damage) + " pro Gefecht).");
-    else out.push("Mehr Schaden machst du mit " + w.name + ": " + fmt(w.damage) + " statt " + fmt(l.damage) + " pro Gefecht.");
-
-    var tiers = a.tier && b.tier && a.tier !== b.tier;
-    if (a.dmgPct !== null && b.dmgPct !== null) {
-      w = a.dmgPct >= b.dmgPct ? a : b; l = w === a ? b : a;
-      out.push(better(w.dmgPct) === better(l.dmgPct)
-        ? "Gemessen an allen Spielern auf dem jeweiligen Panzer bist du beim Schaden mit beiden gleich gut (besser als " + better(w.dmgPct) + ")."
-        : "Gemessen an allen Spielern auf dem jeweiligen Panzer bist du beim Schaden mit " + w.name + " stärker: besser als " + better(w.dmgPct) + " statt " + better(l.dmgPct) + ".");
-    } else if (tiers) {
-      out.push("Die Panzer haben verschiedene Stufen. Auf der höheren Stufe ist mehr Schaden normal, deshalb zeigt der Schaden allein nicht, welchen du besser fährst.");
-    }
-    [a, b].forEach(function (t) {
-      if (t.battles < FEW) out.push("Mit " + t.name + " hast du erst " + fmt(t.battles) + (t.battles === 1 ? " Gefecht" : " Gefechte") + ". Die Werte schwanken noch stark.");
-    });
-    return out.map(function (x) { return x.replace(/ %/g, "\u00a0%"); }); // kein Zeilenumbruch vor %
-  }
-
   /** Panzer mit Gefechten, meistgespielte zuerst. */
   function sortTanks(tanks) {
     return (tanks || []).filter(function (t) { return t.all && num(t.all.battles) > 0; })
@@ -165,7 +129,7 @@
     return [a, b];
   }
 
-  var api = { tankValues: tankValues, compare: compare, summary: summary, winDiffSure: winDiffSure, sortTanks: sortTanks, pickPair: pickPair };
+  var api = { tankValues: tankValues, compare: compare, sortTanks: sortTanks, pickPair: pickPair };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Compare = api;
 })(typeof window !== "undefined" ? window : globalThis);
