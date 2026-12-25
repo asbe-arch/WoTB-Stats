@@ -292,6 +292,7 @@
   /* „Neue Session“ gibt es auch im Stream-Widget. Startet es dort eine neue Session, schreibt es den
      neuen Startzeitpunkt in die Spielerdaten; hier wird er übernommen und die Ansicht aktualisiert. */
   function onStorage(e) {
+    if (e.key === Backup.MARK_KEY) { reloadStored(); return; } // Import in einem anderen Tab
     if (!state || !e.key || e.key !== playerKey(state.realm, state.player.account_id) || !e.newValue) return;
     var s = null;
     try { s = JSON.parse(e.newValue); } catch (err) { return; }
@@ -362,6 +363,68 @@
     } else {
       window.prompt("Widget-Link:", url);
     }
+  }
+
+  // ---------- Daten sichern ----------
+  /** Liest nach einem Import alles neu aus dem Speicher, sonst würde der alte Stand ihn wieder überschreiben. */
+  function reloadStored() {
+    global = loadGlobal();
+    if (state) state = loadPlayer(state.player, state.realm);
+    renderRecent();
+    var shown = function () { if (state && !$("#main").hidden) render(); };
+    shown();
+    if (window.TankAvg) TankAvg.reload(BASE).then(shown);
+  }
+
+  function backupStatus(msg, isError) {
+    var s = $("#backupStatus");
+    s.textContent = msg;
+    s.className = "status" + (isError ? " error" : "");
+  }
+
+  function many(n, one, more) { return fmt(n) + " " + (n === 1 ? one : more); }
+
+  function exportAll() {
+    var now = Date.now();
+    var file = Backup.collect(localStorage, now);
+    var c = Backup.counts(file);
+    if (!c.players && !c.averages) { backupStatus("Es sind noch keine Daten gespeichert.", true); return; }
+    var url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+    var a = el("a");
+    a.href = url;
+    a.download = Backup.fileName(now);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    backupStatus("Exportiert: " + many(c.players, "Spieler", "Spieler") + " mit " + many(c.rounds, "Eintrag", "Einträgen") +
+      (c.averages ? " und den BlitzStars-Werten" : ". BlitzStars-Werte sind in diesem Browser nicht geladen") +
+      ". Datei: " + a.download);
+  }
+
+  function importMessage(r) {
+    var t = "Import fertig" + (r.exported && !isNaN(Date.parse(r.exported)) ? " (Export vom " + timeStr(Date.parse(r.exported)) + ")" : "") + ": " +
+      many(r.added, "Eintrag", "Einträge") + " dazugekommen, " + fmt(r.known) + " schon vorhanden.";
+    if (r.split) t += " " + many(r.split, "Sammeleintrag", "Sammeleinträge") + " durch die einzelnen Runden ersetzt.";
+    if (r.noRoom) t += " " + many(r.noRoom, "älterer Eintrag passte", "ältere Einträge passten") + " nicht mehr hinein, weil die App je Spieler 500 speichert.";
+    if (r.invalid) t += " " + many(r.invalid, "unlesbarer Eintrag", "unlesbare Einträge") + " ausgelassen.";
+    if (r.averages === "taken") t += " BlitzStars-Werte übernommen.";
+    if (r.averages === "kept") t += " Deine BlitzStars-Werte bleiben, sie sind gleich alt oder neuer.";
+    return t;
+  }
+
+  function importFile() {
+    var input = $("#importFile");
+    var f = input.files && input.files[0];
+    if (!f) return;
+    backupStatus("Datei wird gelesen …");
+    f.text().then(function (text) {
+      var r = Backup.importText(text, localStorage, Date.now());
+      reloadStored();
+      backupStatus(importMessage(r));
+    }).catch(function (e) {
+      backupStatus((e && e.message) || "Die Datei konnte nicht gelesen werden.", true);
+    }).then(function () { input.value = ""; });
   }
 
   // ---------- Darstellung ----------
@@ -616,6 +679,9 @@
     $("#btnSettings").addEventListener("click", switchPlayer);
     $("#btnWidget").addEventListener("click", function () { window.open(widgetUrl(), "_blank", "noopener"); });
     $("#btnWidgetCopy").addEventListener("click", copyWidgetLink);
+    $("#btnExport").addEventListener("click", exportAll);
+    $("#btnImport").addEventListener("click", function () { $("#importFile").click(); });
+    $("#importFile").addEventListener("change", importFile);
     // Bereiche zum Auf- und Zuklappen (Profilkarten klappt profile-view.js beim Zeichnen ein)
     if (window.Fold) {
       Fold.make($("#sessionBox"), $("#sessionBox > h2"), "session", true);

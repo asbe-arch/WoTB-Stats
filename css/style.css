@@ -79,6 +79,8 @@ button.ghost { background: transparent; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
 .toggle { display: flex; align-items: center; gap: .4rem; font-size: .9rem; }
 .status { flex-basis: 100%; font-size: .9rem; color: var(--muted); min-height: 1.2em; }
+#backupBox p { margin: 0 0 .8rem; }
+#backupStatus { margin-top: .6rem; overflow-wrap: anywhere; }
 .status.error { color: var(--bad); }
 
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .6rem; }

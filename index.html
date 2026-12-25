@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=75">
+  <link rel="stylesheet" href="css/style.css?v=80">
 </head>
 <body>
   <header class="topbar">
@@ -90,6 +90,18 @@
         <p class="muted small">Wargaming aktualisiert die Statistik meist einige Minuten nach Gefechtsende.</p>
       </details>
     </section>
+
+    <section id="backupBox" class="card">
+      <h2>Daten sichern</h2>
+      <p class="muted small">Der Export enthält alle Spieler mit allen gespeicherten Runden und die BlitzStars-Werte.
+        Beim Import kommen fehlende Runden dazu, deine vorhandenen bleiben erhalten.</p>
+      <div class="actions">
+        <button id="btnExport" type="button">Alles exportieren</button>
+        <button id="btnImport" type="button">Export importieren</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div id="backupStatus" class="status" role="status"></div>
+    </section>
   </main>
 
   <footer class="muted small">
@@ -107,7 +119,7 @@
   </script>
   <script src="js/fold.js?v=39"></script>
   <script src="js/glossary.js?v=38"></script>
-  <script src="js/tank-averages.js?v=66"></script>
+  <script src="js/tank-averages.js?v=80"></script>
   <script src="js/classes.js?v=36"></script>
   <script src="js/rating.js?v=78"></script>
   <script src="js/tracker.js?v=36"></script>
@@ -116,6 +128,7 @@
   <script src="js/profile-view.js?v=66"></script>
   <script src="js/api.js?v=28"></script>
   <script src="js/blitzkit.js?v=76"></script>
-  <script src="js/app.js?v=78"></script>
+  <script src="js/backup.js?v=80"></script>
+  <script src="js/app.js?v=80"></script>
 </body>
 </html>
