@@ -671,47 +671,98 @@
     return t;
   }
 
+  function say(text, cls) {
+    ui.msg = text; ui.msgCls = cls || "";
+    // die Box kann inzwischen neu gezeichnet sein: dann die aktuelle Meldungszeile nehmen
+    Array.prototype.forEach.call(document.querySelectorAll(".tupdate-msg"), function (m) { m.className = "tupdate-msg small" + (cls ? " " + cls : ""); m.textContent = text; });
+  }
+  function sayError(e) { say((e && e.message) || "Die Datei konnte nicht gelesen werden.", "c-lo"); }
+
+  function button(cls, text, onClick) {
+    var b = el("button", cls, text);
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
   function updateBox(onDone) {
     var box = el("div", "tupdate");
     box.appendChild(el("div", "eyebrow", "Werte aktualisieren"));
+    var folderOk = !!window.AvgFolder && AvgFolder.supported();
+    var folder = folderOk ? AvgFolder.info() : null;
+    function done(inf) { ui.updOpen = true; say(importMsg(inf), "c-hi"); onDone(); }
+
     var steps = el("ol", "tupdate-steps");
     var s1 = el("li");
     var a = el("a", "btnlink", "BlitzStars-Datei öffnen");
     a.href = TankAvg.URL_RAW; a.target = "_blank"; a.rel = "noopener";
+    if (folder) a.addEventListener("click", function () { AvgFolder.watch(done, sayError); });
     s1.appendChild(a);
     s1.appendChild(el("span", "muted small", " Es öffnet sich ein neuer Tab mit viel Text. Warte, bis er ganz geladen ist."));
     var s2 = el("li");
-    s2.appendChild(el("span", null, "Dort Strg+S drücken (am Handy: Teilen → Speichern) und die Datei speichern."));
+    s2.appendChild(el("span", null, folder ? "Dort Strg+S drücken und die Datei im Ordner „" + folder.name + "“ speichern."
+      : "Dort Strg+S drücken (am Handy: Teilen → Speichern) und die Datei speichern."));
     var s3 = el("li");
-    var pick = el("button", "primary small", "Gespeicherte Datei auswählen");
-    pick.type = "button";
+
     var input = el("input");
     input.type = "file"; input.accept = ".json,.htm,.html,.txt,application/json,text/html,text/plain"; input.hidden = true;
-    pick.addEventListener("click", function () { input.click(); });
-    s3.appendChild(pick);
-    s3.appendChild(input);
-    [s1, s2, s3].forEach(function (x) { steps.appendChild(x); });
-    box.appendChild(steps);
-    var msg = el("div", "tupdate-msg small" + (ui.msgCls ? " " + ui.msgCls : ""), ui.msg);
-    box.appendChild(msg);
-    function say(text, cls) {
-      ui.msg = text; ui.msgCls = cls || "";
-      // die Box kann inzwischen neu gezeichnet sein: dann die aktuelle Meldungszeile nehmen
-      Array.prototype.forEach.call(document.querySelectorAll(".tupdate-msg"), function (m) { m.className = "tupdate-msg small" + (cls ? " " + cls : ""); m.textContent = text; });
-    }
+    var pick = button(folder ? "ghost small" : "primary small", folder ? "Andere Datei auswählen" : "Gespeicherte Datei auswählen", function () { input.click(); });
     input.addEventListener("change", function () {
       var f = input.files && input.files[0];
       if (!f) return;
       say("Datei wird gelesen …");
-      f.text().then(function (text) {
-        var inf = TankAvg.importText(text, f.lastModified);
-        say(importMsg(inf), "c-hi");
-        onDone();
-      }).catch(function (e) {
-        say((e && e.message) || "Die Datei konnte nicht gelesen werden.", "c-lo");
-      }).then(function () { input.value = ""; });
+      f.text().then(function (text) { done(TankAvg.importText(text, f.lastModified)); })
+        .catch(sayError).then(function () { input.value = ""; });
     });
+
+    function chooseFolder() {
+      AvgFolder.choose().then(function (f) {
+        if (!f) return null;
+        say("Ordner „" + f.name + "“ ist festgelegt.", "c-hi");
+        onDone();
+        return AvgFolder.check().then(function (inf) { if (inf) done(inf); });
+      }).catch(sayError);
+    }
+
+    if (folder) {
+      s3.appendChild(button("primary small", "Neue Werte einlesen", function () {
+        say("Datei wird gelesen …");
+        AvgFolder.read().then(done).catch(sayError);
+      }));
+      s3.appendChild(el("span", "muted small", folder.granted
+        ? " Meist nicht nötig: Die App liest eine neue Datei von selbst ein, sobald sie im Ordner liegt."
+        : " Fragt der Browser nach dem Ordner, erlaube den Zugriff für jeden Besuch. Dann liest die App neue Dateien künftig von selbst ein."));
+    } else {
+      s3.appendChild(pick);
+    }
+    [s1, s2, s3].forEach(function (x) { steps.appendChild(x); });
+    box.appendChild(steps);
+
+    if (folder) {
+      var more = el("div", "tupdate-more");
+      more.appendChild(button("ghost small", "Ordner ändern", chooseFolder));
+      more.appendChild(pick);
+      box.appendChild(more);
+    } else if (folderOk) {
+      var setup = el("div", "tupdate-folder");
+      setup.appendChild(button("small", "Festen Ordner festlegen", chooseFolder));
+      setup.appendChild(el("span", "muted small", " Einmal einrichten, dann findet die App die Datei selbst. Lege dafür einen eigenen Ordner an, zum Beispiel „BlitzStars“ in „Dokumente“. " +
+        "„Dokumente“ oder „Downloads“ selbst lässt der Browser nicht zu, einen Ordner darin schon."));
+      box.appendChild(setup);
+    }
+    box.appendChild(input);
+    box.appendChild(el("div", "tupdate-msg small" + (ui.msgCls ? " " + ui.msgCls : ""), ui.msg));
     return box;
+  }
+
+  /** Beim Start: gemerkten Ordner holen und eine neuere Datei daraus still übernehmen. */
+  function initFolder(onDone) {
+    if (!window.AvgFolder) return;
+    AvgFolder.init().then(function (f) {
+      if (!f) return null;
+      onDone();
+      return AvgFolder.check().then(function (inf) { if (inf) { say(importMsg(inf), "c-hi"); onDone(); } });
+    }).catch(sayError);
   }
 
   function serverCard(data) {
@@ -1084,5 +1135,5 @@
     container.appendChild(sc);
   }
 
-  root.ProfileView = { render: render, lineChart: lineChart };
+  root.ProfileView = { render: render, lineChart: lineChart, initFolder: initFolder };
 })(this);
