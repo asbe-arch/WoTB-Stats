@@ -627,7 +627,11 @@
     });
 
     // Durchschnittswerte aller Spieler je Panzer (BlitzStars) nachladen; danach neu zeichnen.
-    if (window.TankAvg) TankAvg.load(BASE).then(function (info) { if (info && state && !$("#main").hidden) render(); });
+    if (window.TankAvg) TankAvg.load(BASE).then(function (info) {
+      var redraw = function () { if (state && !$("#main").hidden) render(); };
+      if (info) redraw();
+      ProfileView.initFolder(redraw);
+    });
 
     // Vor/Zurück im Browser wechselt zwischen Spielerauswahl und Spielern.
     window.addEventListener("popstate", route);
