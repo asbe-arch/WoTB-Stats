@@ -71,6 +71,10 @@ Die App besteht nur aus statischen Dateien, kein Build nötig.
 
 Alle Daten bleiben im Browser (localStorage).
 
+## Daten sichern
+
+„Alles exportieren“ (ganz unten in der App) legt alle Spieler, Runden, Tagesverläufe, Einstellungen und die BlitzStars-Werte als eine JSON-Datei im Download-Ordner ab. „Export importieren“ führt so eine Datei mit den vorhandenen Daten zusammen: Vorhandene Runden bleiben, fehlende kommen dazu, gleiche Gefechte zählen nicht doppelt. Ein vorhandener Sammeleintrag wird durch einzelne Runden ersetzt, wenn die Datei genau diese Gefechte vollständig enthält. Es bleibt bei höchstens 500 Einträgen je Spieler. Nicht enthalten ist der Zwischenspeicher mit Panzernamen von BlitzKit, er lädt sich selbst neu.
+
 ## Entwicklung
 
 - `js/rating.js` – Bewertungslogik
@@ -79,6 +83,7 @@ Alle Daten bleiben im Browser (localStorage).
 - `js/tracker.js` – Erkennung neuer Runden durch Vergleich der Statistik
 - `js/api.js` – Wargaming-API (EU, NA, Asien)
 - `js/app.js` – Oberfläche
+- `js/backup.js` – Export und Import aller gespeicherten Daten
 - `vergleich.html`, `js/compare.js`, `js/vergleich.js` – Seite „Panzervergleich“ (zwei Panzer nebeneinander)
 
 Tests: `npm test` (Node 18+).

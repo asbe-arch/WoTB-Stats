@@ -177,7 +177,9 @@
     return loading;
   }
 
-  /** Eine im Browser gespeicherte BlitzStars-Datei übernehmen. Liefert info() oder wirft einen Fehler mit Erklärung. */
+  /** Neu laden, wenn sich der gespeicherte Stand geändert hat (z. B. durch einen Import). */
+  function reload(base) { loading = null; return load(base); }
+
   /**
    * Vergleicht zwei Stände: wie viele Panzer haben andere Werte (Schaden, Siegquote, Spielerzahl)
    * oder sind neu? Ohne alten Stand: null.
@@ -211,7 +213,7 @@
   }
 
   var api = {
-    setData: setData, info: info, raw: raw, expect: expect, percentile: percentile, pctText: pctText, load: load,
+    setData: setData, info: info, raw: raw, expect: expect, percentile: percentile, pctText: pctText, load: load, reload: reload,
     parseText: parseText, fromBlitzStars: fromBlitzStars, importText: importText, diff: diff,
     MIN_PLAYERS: MIN_PLAYERS, URL_RAW: URL_RAW
   };
