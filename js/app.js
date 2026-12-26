@@ -68,6 +68,15 @@
     return st;
   }
 
+  /**
+   * Ist die App in mehreren Tabs offen, kann ein anderer Tab schon weiter sein. Dann dessen Stand übernehmen,
+   * sonst würde dieser Tab einzeln erkannte Runden mit einem Sammeleintrag überschreiben.
+   */
+  function adoptNewer() {
+    var s = loadPlayer(state.player, state.realm);
+    if ((s.lastCheck || 0) > (state.lastCheck || 0)) state = s;
+  }
+
   function save() {
     if (!state) return;
     var copy = Object.assign({}, state);
@@ -225,6 +234,7 @@
       fetched = true;
       if (api === myApi) setConn(true);
       Object.assign(state.vehicles, newVehicles);
+      adoptNewer();
       var hadSnapshot = !!state.snapshot;
       var now = Date.now();
       // Gleiche Regel wie im Stream-Widget: nach 3 Std. ohne Gefecht beginnt eine neue Session.
@@ -305,8 +315,9 @@
 
   function setAuto(on) {
     if (pollTimer) clearInterval(pollTimer);
-    // Im Hintergrund-Tab wird nicht abgefragt, beim Zurückkehren sofort geprüft (siehe init).
-    pollTimer = on ? setInterval(function () { if (!document.hidden) check(false); }, POLL_MS) : null;
+    // Auch im Hintergrund prüfen: Beim Spielen ist der Tab verdeckt, und ohne Prüfung zwischen zwei Gefechten
+    // lassen sie sich nicht mehr trennen. Browser drosseln verdeckte Tabs auf etwa 1 Prüfung pro Minute, das reicht.
+    pollTimer = on ? setInterval(function () { check(false); }, POLL_MS) : null;
   }
 
   function showSettings(prefillName, prefillRealm) {
@@ -483,8 +494,8 @@
     var tanks = tankList();
     var metrics = o ? Profile.metrics(o, tanks, state.vehicles, state.player.achievements, state.player.createdAt, Date.now()) : null;
     if (!metrics) { box.innerHTML = ""; return; }
-    // Profil-Diagramme nur mit Standard-Gefechten (gleiche Quelle wie die Profilwerte).
-    var std = (state.records || []).filter(function (r) { return !isRanked(r); });
+    // Profil-Diagramme nur mit einzelnen Standard-Gefechten (gleiche Quelle wie die Profilwerte).
+    var std = (state.records || []).filter(function (r) { return !isRanked(r) && isSingle(r); });
     ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles, records: std,
       onAveragesChanged: function () { render(); } });
   }
@@ -544,36 +555,72 @@
       if (emptyText) container.appendChild(el("p", "muted", emptyText));
       return;
     }
-    recs.forEach(function (r) { container.appendChild(card(r)); });
+    recs.forEach(function (r) {
+      if (isSingle(r)) container.appendChild(card(r));
+      else Tracker.split(r).forEach(function (part) { container.appendChild(sumCard(r, part)); });
+    });
     container.scrollTop = scroll;
   }
 
   function isRanked(r) { return r.mode === "ranked"; }
 
-  function card(r) {
-    var v = r.tank_id ? (state.vehicles[r.tank_id] || { name: "Panzer #" + r.tank_id })
-      : { name: "Panzer unbekannt" };
-    var res = r.result;
-    var c = el("article", "battle");
+  /** Eine einzelne Runde mit exakten Werten, kein Sammeleintrag (nur Summe mehrerer Runden bekannt). */
+  function isSingle(r) { return r.battles === 1; }
 
+  /** Kopfzeile einer Runde: Bild, Gefechtsart, Panzer, Zeit und Ergebnis. */
+  function battleHead(r, v, when, d) {
     var head = el("div", "battle-head");
     var img = BlitzKit.tankImg(r.tank_id, v.image);
     if (img) head.appendChild(img);
     var title = el("div", "battle-title");
     var mode = isRanked(r) ? ["ranked", "Ranked-Gefecht"] : ["standard", "Standard-Gefecht"];
-    var mb = el("span", "mode " + mode[0], r.battles > 1 ? mode[1].replace("Gefecht", "Gefechte") : mode[1]);
+    var mb = el("span", "mode " + mode[0], mode[1]);
     mb.title = isRanked(r) ? "Gewertetes Gefecht (Ranked). Zählt bei Wargaming getrennt von den normalen Gefechten."
       : "Normales Zufallsgefecht. Zählt in deine normale Statistik.";
     title.appendChild(mb);
     title.appendChild(el("div", "tank-name", (v.tier ? ROMAN[v.tier] + " · " : "") + v.name));
-    var sub = [TYPE_LABEL[v.type] || "", timeStr(r.time)];
-    if (r.battles > 1) sub.unshift(r.battles + " Runden zusammengefasst");
-    title.appendChild(el("div", "battle-sub", sub.filter(Boolean).join(" · ")));
+    title.appendChild(el("div", "battle-sub", [TYPE_LABEL[v.type] || "", when].filter(Boolean).join(" · ")));
     head.appendChild(title);
-    if (r.battles === 1) {
-      var outcome = r.delta.wins ? ["win", "Sieg"] : r.delta.losses ? ["loss", "Niederlage"] : ["draw", "Unentschieden"];
-      head.appendChild(el("span", "pill " + outcome[0], outcome[1]));
-    }
+    var outcome = d.wins ? ["win", "Sieg"] : d.losses ? ["loss", "Niederlage"]
+      : d.wins === null || d.losses === null ? ["draw", "Ergebnis unbekannt"] : ["draw", "Unentschieden"];
+    head.appendChild(el("span", "pill " + outcome[0], outcome[1]));
+    return head;
+  }
+
+  /**
+   * Eine Runde, von der nur die Summe mit anderen Runden bekannt ist (App war beim Spielen zu).
+   * Zeigt nur, was sicher feststeht, und keine Note.
+   */
+  function sumCard(r, part) {
+    var v = vehicleOf(r), d = part.delta, s = r.delta;
+    var c = el("article", "battle");
+    c.appendChild(battleHead(r, v, part.time ? timeStr(part.time) : "vor " + timeStr(r.time), d));
+    var grid = el("div", "stats compact");
+    grid.appendChild(stat("Schaden verursacht", fmt(d.damage_dealt)));
+    grid.appendChild(stat("Schaden erhalten", fmt(d.damage_received)));
+    grid.appendChild(stat("Abschüsse", r.ref && r.ref.frags === null ? "–" : fmt(d.frags)));
+    grid.appendChild(stat("Aufgeklärt", fmt(d.spotted)));
+    grid.appendChild(stat("Treffer", "–"));
+    grid.appendChild(stat("Überlebt", d.survived_battles === null ? "–" : d.survived_battles ? "Ja" : "Nein"));
+    grid.appendChild(stat("EP", fmt(d.xp)));
+    grid.appendChild(stat("Schaden/HP", "–"));
+    c.appendChild(grid);
+    c.appendChild(el("div", "ref muted", "Einzelwerte unbekannt, deshalb keine Note. Die App hat " + r.battles +
+      " Runden auf einmal erfasst, dafür nennt Wargaming nur die Summe: " + fmt(s.damage_dealt) + " Schaden verursacht, " +
+      fmt(s.damage_received) + " erhalten, " + fmt(s.wins) + (s.wins === 1 ? " Sieg." : " Siege.")));
+    return c;
+  }
+
+  function vehicleOf(r) {
+    return r.tank_id ? (state.vehicles[r.tank_id] || { name: "Panzer #" + r.tank_id }) : { name: "Panzer unbekannt" };
+  }
+
+  function card(r) {
+    var v = vehicleOf(r);
+    var res = r.result;
+    var c = el("article", "battle");
+
+    var head = battleHead(r, v, timeStr(r.time), r.delta);
     head.appendChild(badge(res.grade, res.score));
     c.appendChild(head);
 
@@ -582,10 +629,10 @@
     grid.appendChild(stat("Schaden verursacht", fmt(x.damage)));
     grid.appendChild(stat("Schaden erhalten", fmt(x.damageReceived)));
     // Liefert Wargaming keine Abschüsse pro Panzer, steht hier "–" statt einer falschen 0
-    grid.appendChild(stat("Abschüsse", r.ref && r.ref.frags === null && !x.frags ? "–" : fmt(x.frags, r.battles > 1 ? 1 : 0)));
-    grid.appendChild(stat("Aufgeklärt", fmt(x.spotted, r.battles > 1 ? 1 : 0)));
+    grid.appendChild(stat("Abschüsse", r.ref && r.ref.frags === null && !x.frags ? "–" : fmt(x.frags)));
+    grid.appendChild(stat("Aufgeklärt", fmt(x.spotted)));
     grid.appendChild(stat("Treffer", x.hitRate === null ? "–" : pct(x.hitRate)));
-    grid.appendChild(stat("Überlebt", r.battles === 1 ? (x.survival ? "Ja" : "Nein") : pct(x.survival)));
+    grid.appendChild(stat("Überlebt", x.survival ? "Ja" : "Nein"));
     grid.appendChild(stat("EP", fmt(x.xp)));
     grid.appendChild(stat("Schaden/HP", x.hpRatio === null ? "–" : fmt(x.hpRatio, 2)));
     c.appendChild(grid);

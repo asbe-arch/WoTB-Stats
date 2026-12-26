@@ -1,7 +1,8 @@
 /*
  * Erkennt neue Runden, indem zwei Abfragen der Panzerstatistik verglichen werden.
  * Hat ein Panzer genau 1 Gefecht mehr, ist das eine einzelne Runde mit exakten Werten.
- * Bei mehreren Gefechten seit der letzten Abfrage wird ein Sammeleintrag erzeugt.
+ * Bei mehreren Gefechten seit der letzten Abfrage wird ein Sammeleintrag gespeichert, weil nur die Summe bekannt
+ * ist. Angezeigt wird er als einzelne Runden (siehe split).
  */
 (function (root) {
   "use strict";
@@ -115,7 +116,28 @@
     };
   }
 
-  var api = { toSnapshot: toSnapshot, detect: detect, detectRanked: detectRanked, summarize: summarize };
+  /**
+   * Teilt einen Eintrag in seine einzelnen Runden auf, neueste zuerst: [{time, delta}].
+   * Ist nur die Summe mehrerer Runden bekannt, steht in delta nur, was für jede Runde sicher feststeht
+   * (z. B. Sieg, wenn alle gewonnen wurden). Alles andere ist null, es wird nichts geteilt oder geschätzt.
+   * time ist nur für die letzte Runde bekannt.
+   */
+  function split(r) {
+    var n = r.battles;
+    if (n <= 1) return [{ time: r.time, delta: r.delta }];
+    var delta = { battles: 1 };
+    Rating.STAT_FIELDS.forEach(function (f) {
+      if (f === "battles") return;
+      var sum = r.delta[f] || 0;
+      var yesNo = f === "wins" || f === "losses" || f === "survived_battles" || f === "win_and_survived";
+      delta[f] = sum === 0 ? 0 : yesNo && sum === n ? 1 : null;
+    });
+    var out = [];
+    for (var i = 0; i < n; i++) out.push({ time: i === 0 ? r.time : null, delta: delta });
+    return out;
+  }
+
+  var api = { toSnapshot: toSnapshot, detect: detect, detectRanked: detectRanked, summarize: summarize, split: split };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Tracker = api;
 })(this);
