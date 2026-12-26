@@ -1599,6 +1599,50 @@ def lagune():
     build2("lagune", m, t, [_lg(1580, 420), _lg(1437, 297)], [_lg(430, 1610), _lg(283, 1470)], _lg(985, 987), SPOTS["lagune"])
 
 
+# ---------------------------------------------------------------- Malinowka im Winter (Draufsicht 874 px, Spielfeld 45..825 / 45..831)
+# Koordinaten 0..1500 im zugeschnittenen Spielfeld. Start oben links / unten rechts, gespiegelt an der Diagonale
+# Südwest-Nordost. Quellen: wikiwiki.jp/wotblitz/冬のマリノフカ und /マリノフカ (Windmühle im Nordosten = Schwere, Klippen bei der
+# Kirche = Mittlere/Leichte, eigene Hügel = Sniper, See im Südwesten nur absichern), worldoftanksblitz.org (Startecken).
+# Genaue Startpunkte und die Punkte A bis C sind nicht belegt: Start nur ungefähr, Punkte fehlen.
+def _mw(x, y):
+    return (1500 - y, 1500 - x)
+
+
+_MW_O = [
+ ("S1", (950, 260), "Hügel innen vor der Windmühle: hull-down über die Kuppe schießen, von hier triffst du viele Gegner. Jagdpanzer und Gegner aus dem Dorf können dich aber auch treffen, also nur mit starkem Turm und guter Rohrsenkung.",
+  [(440, 230), (620, 90), (720, 180), (850, 215)]),
+ ("S2", (1080, 95), "Flaches Gelände außen an der Windmühle: Wanne hinter einer Bodenwelle verstecken. Du triffst weniger Gegner, bist aber sicherer als auf dem Hügel innen. Beide Stellen decken sich gegenseitig.",
+  [(440, 230), (520, 130), (640, 60), (900, 95)]),
+ ("S3", (910, 170), "Felsen auf dem Weg zur Windmühle: wenn das Team hinten bleibt, hier hull-down halten statt allein zur Windmühle zu fahren. Wird es eng, zurück und aus der Sicht.",
+  [(440, 230), (600, 80), (720, 180)]),
+ ("M1", (660, 690), "Klippe bei der Kirche: stärkste Stelle zum Aufdecken. Oben ruhig stehen bleiben, du siehst Gegner auf dem Weg zur Windmühle, am See und auf ihren Hügeln.",
+  [(400, 330), (420, 420), (600, 440), (690, 620)]),
+ ("M2", (770, 520), "Hof am eigenen Dorfrand: die Häuser geben Deckung. Die Mitte beobachten und die Schweren an der Windmühle unterstützen, nicht gleich zu Beginn weiter ins Dorf.",
+  [(400, 330), (420, 420), (600, 440)]),
+ ("L1", (600, 590), "Hinteres Ende der Klippe: für das Team aufdecken, ohne selbst zu schießen. Wirst du aufgedeckt, sofort zurück hinter die Felsen.",
+  [(400, 330), (420, 420), (600, 440)]),
+ ("L2", (330, 640), "Hügel am zugefrorenen See: hat der Gegner viele Leichte und Mittlere, sichert hier einer die Seite ab. Nicht allein über das Eis fahren, dort wirst du schnell eingekreist.",
+  [(390, 420), (330, 530)]),
+ ("J1", (760, 90), "Zweite Reihe hinter den Schweren, für schwere Jagdpanzer: untere Wanne hinter dem Gelände verstecken, der Felsen daneben blockt Schüsse vom Gegner-Hügel. Diese Stelle gibt es nur auf dieser Seite.",
+  [(440, 230), (520, 130), (640, 60)]),
+ ("J2", (775, 300), "Eigener Hügel Richtung Windmühle: Sniper-Stelle, um die Schweren dort zu decken. Nicht zu weit vorfahren.",
+  [(440, 230), (600, 80), (700, 180)]),
+ ("J3", (430, 480), "Eigener Hügel Richtung See: auf Gegner schießen, die von der Klippe aus aufgedeckt werden.",
+  [(400, 330), (400, 420)]),
+]
+# J1 gibt es laut Quelle nur auf der Nordseite
+_MW_U = [({"J2": "J1", "J3": "J2"}.get(c, c), _mw(*p), t, [_mw(*q) for q in v]) for c, p, t, v in _MW_O if c != "J1"]
+SPOTS["malinowka"] = {"unten": _MW_U, "oben": _MW_O}
+
+
+def malinowka():
+    m = Map((0, 1500, 0, 1500))
+    th = THEMES["o_gras"]
+    t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/malinowka.jpg
+    t += text(*m.p(750, 750), "Malinowka im Winter", 40, COL["text"])
+    build2("malinowka", m, t, [(200, 300)], [_mw(200, 300)], None, SPOTS["malinowka"])
+
+
 # ---------------------------------------------------------------- Laufwege (Zwischenpunkte in Bildpixeln, vom nächsten eigenen Start)
 def _mir(ways, fx):
     return {c: [fx(x, y) for x, y in pts] for c, pts in ways.items()}
@@ -1878,7 +1922,7 @@ def write_lists(html_path):
     import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
-           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon", "newbay": "newbay", "lagune": "lagune"}
+           "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon", "newbay": "newbay", "lagune": "lagune", "malinowka": "malinowka"}
     h = open(html_path, encoding="utf-8").read()
     for name, sec in ids.items():
         i = h.index(f'id="karte-{sec}"')
@@ -1927,5 +1971,6 @@ if __name__ == "__main__":
     yukon()
     newbay()
     lagune()
+    malinowka()
     write_lists(os.path.join(os.path.dirname(__file__), "..", "karten.html"))
     print("ok:", sorted(os.listdir(OUT)))
