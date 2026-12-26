@@ -1603,7 +1603,7 @@ def lagune():
 # Koordinaten 0..1500 im zugeschnittenen Spielfeld. Start oben links / unten rechts, gespiegelt an der Diagonale
 # Südwest-Nordost. Quellen: wikiwiki.jp/wotblitz/冬のマリノフカ und /マリノフカ (Windmühle im Nordosten = Schwere, Klippen bei der
 # Kirche = Mittlere/Leichte, eigene Hügel = Sniper, See im Südwesten nur absichern), worldoftanksblitz.org (Startecken).
-# Genaue Startpunkte und die Punkte A bis C sind nicht belegt: Start nur ungefähr, Punkte fehlen.
+# Startpunkte von Mathias bestätigt (2026-12-26). Basis und Punkte A bis C sind im Bild nicht zu sehen und fehlen.
 def _mw(x, y):
     return (1500 - y, 1500 - x)
 
