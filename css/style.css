@@ -530,3 +530,55 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
   .vs-label { font-size: .8rem; }
   .vs-val { font-size: 1rem; }
 }
+
+/* ---------- Replay (replay.html) ---------- */
+.rp-load p { margin: 0 0 .8rem; }
+.rp-load .small { margin: .7rem 0 0; }
+.rp-load.over { border-color: var(--accent); background: var(--accent-soft); }
+.rp-stats { margin-top: .9rem; }
+.rp-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.rp-grid > .card { margin: 0; min-width: 0; }
+.rp-map canvas { display: block; width: 100%; border-radius: 10px; }
+.rp-score { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.rp-score div { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
+.rp-score .enemy { justify-content: flex-end; }
+.rp-score .own strong { color: #5fd35a; } .rp-score .enemy strong { color: var(--bad); }
+.rp-controls { display: flex; align-items: center; gap: .7rem; margin-top: .8rem; }
+.rp-controls button { min-width: 7rem; }
+.rp-controls input { flex: 1; min-width: 0; padding: 0; accent-color: var(--accent); }
+.rp-controls output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-options { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin-top: .3rem; }
+.toggle input { padding: 0; accent-color: var(--accent); width: 1.05rem; height: 1.05rem; }
+.rp-dot { width: .75rem; height: .75rem; border-radius: 50%; display: inline-block; flex: none; }
+.rp-dot.me { background: #5bbcff; } .rp-dot.own { background: #5fd35a; } .rp-dot.enemy { background: #f0503f; }
+.rp-dot.lost { background: #f0503f; opacity: .4; }
+.rp-map .map-credit { margin-bottom: 0; }
+/* PC: Zeitablauf so hoch wie die Karte, lange Listen scrollen im Feld */
+.rp-side { display: flex; flex-direction: column; }
+.rp-only { margin-bottom: .7rem; }
+.rp-events { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; align-content: start; flex: 1 1 0; min-height: 320px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.rp-ev { display: flex; gap: .7rem; width: 100%; text-align: left; background: var(--soft); border-left: 4px solid var(--muted); padding: .5rem .7rem; opacity: .6; }
+.rp-ev.past { opacity: 1; }
+.rp-ev.now { border-color: var(--accent); background: var(--accent-soft); }
+.rp-ev.good { border-left-color: var(--good); } .rp-ev.bad { border-left-color: var(--bad); } .rp-ev.mid { border-left-color: var(--mid); }
+.rp-ev.own { border-left-color: #5fd35a; } .rp-ev.enemy { border-left-color: #f0503f; }
+.rp-time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.rp-text { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.rp-text .muted { font-size: .85rem; }
+.rp-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: .9rem; align-self: start; }
+.rp-table th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+.rp-table th, .rp-table td { padding: .4rem .3rem; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+.rp-table th:first-child, .rp-table td:first-child { text-align: left; }
+.rp-table td:first-child span { display: block; font-size: .78rem; overflow-wrap: anywhere; }
+.rp-table tr.me { background: var(--accent-soft); }
+@media (max-width: 800px) {
+  .rp-grid, .rp-teams { grid-template-columns: minmax(0, 1fr); }
+  .rp-grid { gap: .7rem; margin-bottom: .7rem; }
+  .rp-events { flex: none; min-height: 0; max-height: 60vh; }
+}
+@media (max-width: 560px) {
+  .rp-stats { grid-template-columns: repeat(3, 1fr); }
+  .rp-map { padding: .6rem; }
+  .rp-controls button { min-width: 6.2rem; padding: .6rem .5rem; }
+}

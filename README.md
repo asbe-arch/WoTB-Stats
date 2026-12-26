@@ -71,6 +71,10 @@ Die App besteht nur aus statischen Dateien, kein Build nötig.
 
 Alle Daten bleiben im Browser (localStorage).
 
+## Replay auswerten
+
+`replay.html` (Menü „Replay“) liest eine Replay-Datei (`.wotbreplay`) direkt im Browser, ohne Hochladen und ohne KI. Zu sehen sind Fahrweg, Schüsse und Treffer auf der Karte, der Zeitablauf und die Werte beider Teams. Gegner erscheinen nur, solange sie aufgedeckt waren. Das Replay wird nicht gespeichert.
+
 ## Daten sichern
 
 „Alles exportieren“ (ganz unten in der App) legt alle Spieler, Runden, Tagesverläufe, Einstellungen und die BlitzStars-Werte als eine JSON-Datei im Download-Ordner ab. „Export importieren“ führt so eine Datei mit den vorhandenen Daten zusammen: Vorhandene Runden bleiben, fehlende kommen dazu, gleiche Gefechte zählen nicht doppelt. Ein vorhandener Sammeleintrag wird durch einzelne Runden ersetzt, wenn die Datei genau diese Gefechte vollständig enthält. Es bleibt bei höchstens 500 Einträgen je Spieler. Nicht enthalten ist der Zwischenspeicher mit Panzernamen von BlitzKit, er lädt sich selbst neu.
@@ -78,6 +82,7 @@ Alle Daten bleiben im Browser (localStorage).
 ## Entwicklung
 
 - `js/rating.js` – Bewertungslogik
+- `js/replay.js` – Leser für Replay-Dateien, `js/replay-view.js` – Oberfläche dazu, `js/replay-maps.js` – Kartendaten (Bilder in `img/replay/`)
 - `js/profile.js` – Profil-Kennzahlen, Richtwerte, Verlauf, Einschätzung
 - `js/profile-view.js` – Darstellung des Profils (Diagramme, Balken)
 - `js/tracker.js` – Erkennung neuer Runden durch Vergleich der Statistik
