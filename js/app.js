@@ -451,8 +451,10 @@
     renderProfile();
     var sessionRecs = state.records.filter(function (r) { return r.detectedAt >= state.sessionStart; });
     renderSession(sessionRecs);
-    renderList($("#sessionList"), sessionRecs, "Noch keine Runden in dieser Session.");
-    var older = state.records.filter(function (r) { return r.detectedAt < state.sessionStart; });
+    // Sammeleinträge (nur die Summe mehrerer Runden bekannt) werden nicht angezeigt, zählen aber in den Session-Werten mit.
+    renderList($("#sessionList"), sessionRecs.filter(isSingle), sessionRecs.length
+      ? "Von den Runden dieser Session gibt es keine Einzelwerte." : "Noch keine Runden in dieser Session.");
+    var older = state.records.filter(function (r) { return r.detectedAt < state.sessionStart && isSingle(r); });
     $("#historyBox").hidden = !older.length;
     renderList($("#historyList"), older, "");
     showLastCheck();
@@ -494,8 +496,8 @@
     var tanks = tankList();
     var metrics = o ? Profile.metrics(o, tanks, state.vehicles, state.player.achievements, state.player.createdAt, Date.now()) : null;
     if (!metrics) { box.innerHTML = ""; return; }
-    // Profil-Diagramme nur mit Standard-Gefechten (gleiche Quelle wie die Profilwerte).
-    var std = (state.records || []).filter(function (r) { return !isRanked(r); });
+    // Profil-Diagramme nur mit einzelnen Standard-Gefechten (gleiche Quelle wie die Profilwerte).
+    var std = (state.records || []).filter(function (r) { return !isRanked(r) && isSingle(r); });
     ProfileView.render(box, { metrics: metrics, history: state.history || [], tanks: tanks, vehicles: state.vehicles, records: std,
       onAveragesChanged: function () { render(); } });
   }
@@ -561,6 +563,9 @@
 
   function isRanked(r) { return r.mode === "ranked"; }
 
+  /** Eine einzelne Runde mit exakten Werten, kein Sammeleintrag. */
+  function isSingle(r) { return r.battles === 1; }
+
   function card(r) {
     var v = r.tank_id ? (state.vehicles[r.tank_id] || { name: "Panzer #" + r.tank_id })
       : { name: "Panzer unbekannt" };
@@ -572,19 +577,16 @@
     if (img) head.appendChild(img);
     var title = el("div", "battle-title");
     var mode = isRanked(r) ? ["ranked", "Ranked-Gefecht"] : ["standard", "Standard-Gefecht"];
-    var mb = el("span", "mode " + mode[0], r.battles > 1 ? mode[1].replace("Gefecht", "Gefechte") : mode[1]);
+    var mb = el("span", "mode " + mode[0], mode[1]);
     mb.title = isRanked(r) ? "Gewertetes Gefecht (Ranked). Zählt bei Wargaming getrennt von den normalen Gefechten."
       : "Normales Zufallsgefecht. Zählt in deine normale Statistik.";
     title.appendChild(mb);
     title.appendChild(el("div", "tank-name", (v.tier ? ROMAN[v.tier] + " · " : "") + v.name));
     var sub = [TYPE_LABEL[v.type] || "", timeStr(r.time)];
-    if (r.battles > 1) sub.unshift(r.battles + " Runden zusammengefasst");
     title.appendChild(el("div", "battle-sub", sub.filter(Boolean).join(" · ")));
     head.appendChild(title);
-    if (r.battles === 1) {
-      var outcome = r.delta.wins ? ["win", "Sieg"] : r.delta.losses ? ["loss", "Niederlage"] : ["draw", "Unentschieden"];
-      head.appendChild(el("span", "pill " + outcome[0], outcome[1]));
-    }
+    var outcome = r.delta.wins ? ["win", "Sieg"] : r.delta.losses ? ["loss", "Niederlage"] : ["draw", "Unentschieden"];
+    head.appendChild(el("span", "pill " + outcome[0], outcome[1]));
     head.appendChild(badge(res.grade, res.score));
     c.appendChild(head);
 
@@ -593,10 +595,10 @@
     grid.appendChild(stat("Schaden verursacht", fmt(x.damage)));
     grid.appendChild(stat("Schaden erhalten", fmt(x.damageReceived)));
     // Liefert Wargaming keine Abschüsse pro Panzer, steht hier "–" statt einer falschen 0
-    grid.appendChild(stat("Abschüsse", r.ref && r.ref.frags === null && !x.frags ? "–" : fmt(x.frags, r.battles > 1 ? 1 : 0)));
-    grid.appendChild(stat("Aufgeklärt", fmt(x.spotted, r.battles > 1 ? 1 : 0)));
+    grid.appendChild(stat("Abschüsse", r.ref && r.ref.frags === null && !x.frags ? "–" : fmt(x.frags)));
+    grid.appendChild(stat("Aufgeklärt", fmt(x.spotted)));
     grid.appendChild(stat("Treffer", x.hitRate === null ? "–" : pct(x.hitRate)));
-    grid.appendChild(stat("Überlebt", r.battles === 1 ? (x.survival ? "Ja" : "Nein") : pct(x.survival)));
+    grid.appendChild(stat("Überlebt", x.survival ? "Ja" : "Nein"));
     grid.appendChild(stat("EP", fmt(x.xp)));
     grid.appendChild(stat("Schaden/HP", x.hpRatio === null ? "–" : fmt(x.hpRatio, 2)));
     c.appendChild(grid);
