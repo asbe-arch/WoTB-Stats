@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panzervergleich – World of Tanks Blitz – Stats</title>
+  <link rel="stylesheet" href="css/style.css?v=81">
+</head>
+<body class="vergleich">
+  <header class="topbar">
+    <h1>World of Tanks Blitz <span>–&nbsp;Stats</span></h1>
+    <div class="player" id="playerName">Panzervergleich</div>
+    <nav class="menu" aria-label="Menü">
+      <a href="./" id="backLink">Stats</a>
+      <a href="vergleich.html" class="active" aria-current="page">Panzervergleich</a>
+      <a href="taktik.html">Taktik &amp; Techniken</a>
+      <a href="karten.html">Karten</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="status" class="status" role="status"></div>
+
+    <section id="setup" class="card" hidden>
+      <h2>Spieler auswählen</h2>
+      <p>Wessen Panzer möchtest du vergleichen? Gib den Namen ein, wie er im Spiel steht.</p>
+      <form class="form" action="vergleich.html" method="get">
+        <label>Spielername
+          <input id="nickname" name="spieler" autocomplete="off" placeholder="Name im Spiel" required minlength="3">
+        </label>
+        <label>Server
+          <select id="realm" name="server"></select>
+        </label>
+        <div class="actions"><button type="submit" class="primary">Suchen</button></div>
+      </form>
+    </section>
+
+    <div id="compare" hidden>
+      <section class="card">
+        <h2>Zwei Panzer vergleichen</h2>
+        <div class="vs-head">
+          <div id="pick0" class="vs-pick"></div>
+          <div class="vs-mid" aria-hidden="true">gegen</div>
+          <div id="pick1" class="vs-pick"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Alle Werte</h2>
+        <div id="rows"></div>
+        <p id="note" class="muted small"></p>
+      </section>
+    </div>
+
+    <p class="back"><a href="./" class="backLink2">Zurück zur App</a></p>
+  </main>
+
+  <footer class="muted small">
+    <p>Nicht mit Wargaming verbunden. Daten: Wargaming.net Public API. Panzer und Panzerbilder, die dort fehlen: <a href="https://blitzkit.app" target="_blank" rel="noopener">BlitzKit</a>.</p>
+  </footer>
+
+  <script>
+    // Wargaming Application-ID (Typ "Mobile") für alle Nutzer dieser App.
+    window.WOTB_CONFIG = {
+      appId: "e83b9d9b29c1fe2e8850c8256f63cd8c",
+      defaultRealm: "eu"
+    };
+  </script>
+  <script src="js/tank-averages.js?v=66"></script>
+  <script src="js/api.js?v=28"></script>
+  <script src="js/blitzkit.js?v=76"></script>
+  <script src="js/compare.js?v=77"></script>
+  <script src="js/vergleich.js?v=78"></script>
+</body>
+</html>
