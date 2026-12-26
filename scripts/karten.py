@@ -90,7 +90,7 @@ def base(m, x, y, own):
 
 def cap(m, x, y):
     a, b = m.p(x, y)
-    return (f'<g transform="translate({a:.0f},{b:.0f})"><circle r="42" fill="none" stroke="#e7ecf5" stroke-width="6" stroke-dasharray="10 8"/>'
+    return (f'<g transform="translate({a:.0f},{b:.0f})"><circle r="42" fill="#0e1627" fill-opacity=".85" stroke="#e7ecf5" stroke-width="6" stroke-dasharray="10 8"/>'
             f'<path d="M-8,18 V-20 L16,-12 L-8,-4" fill="#e7ecf5" stroke="#e7ecf5" stroke-width="4" stroke-linejoin="round"/></g>')
 
 
@@ -305,7 +305,7 @@ def himmelsdorf():
     # Bäume und Büsche zwischen den Blöcken
     t += g_bushes(m, [(300, 300), (290, 650), (560, 360), (420, 640), (690, 520), (520, 640), (250, 760), (700, 340), (360, 560), (610, 560)], th, 9)
     t += text(*m.p(430, 450), "Platz", 30, COL["text"])
-    build2("himmelsdorf", m, t, [(249, 182), (406, 172), (502, 172)], [(249, 745), (393, 786), (490, 765)], (510, 490), SPOTS["himmelsdorf"])
+    build2("himmelsdorf", m, t, [(249, 182), (406, 172), (502, 172)], [(249, 745), (393, 786), (490, 765)], (561, 498), SPOTS["himmelsdorf"])
 
 
 # ---------------------------------------------------------------- Mine (Screenshot 996 px)
@@ -355,7 +355,7 @@ def wuestensand():
         t += g_block(m, 795 + dx, y, 812 + dx, y + 14, roof="#c2aa82", ridge="#7c6748", flat=True)
     t += g_bushes(m, [(630, 420), (700, 470), (860, 600), (620, 560), (592, 735), (600, 228), (240, 210), (330, 640), (470, 520), (200, 580)], th, 4)
     t += text(*m.p(760, 230), "Stadt", 32, COL["text"])
-    build2("wuestensand", m, t, [(245, 165), (717, 165)], [(282, 755), (717, 786)], (706, 460), SPOTS["wuestensand"])
+    build2("wuestensand", m, t, [(245, 165), (717, 165)], [(282, 755), (717, 786)], (711, 446), SPOTS["wuestensand"])
 
 
 # ---------------------------------------------------------------- Gelände-Stil (Höhenlinien, Wald, Büsche, Wasser)
@@ -544,7 +544,7 @@ def rockfield():
         t += g_boulder(m, *r)
     for x, y in [(180, 620), (245, 720), (370, 805)]:
         t += g_house(m, x, y, 30, 26)
-    build2("rockfield", m, t, [(235, 247), (288, 247)], [(713, 686), (724, 750)], (437, 547), SPOTS["rockfield"])
+    build2("rockfield", m, t, [(235, 247), (288, 247)], [(713, 686), (724, 750)], (417, 546), SPOTS["rockfield"])
 
 
 # ---------------------------------------------------------------- Middleburg (Screenshot 895 px), Stadt im Westen, Hügel im Osten
@@ -586,7 +586,7 @@ def middleburg():
     t += text(*m.p(150, 205), "Stadt", 32, COL["text"])
     t += text(*m.p(640, 470), "Hügel", 34, COL["text"])
     t += text(*m.p(448, 538), "Kirche", 24, COL["text"])
-    build2("middleburg", m, t, [(318, 117), (663, 137)], [(353, 747), (703, 770)], (205, 480), SPOTS["middleburg"])
+    build2("middleburg", m, t, [(318, 117), (663, 137)], [(353, 747), (703, 770)], (230, 471), SPOTS["middleburg"])
 
 
 # ---------------------------------------------------------------- Copperfield (Screenshot 722 px), Start links / rechts, beide im Süden
@@ -1175,7 +1175,7 @@ def castilla():
     t += g_bushes(m, [(105, 575), (420, 775), (370, 150), (450, 420), (790, 680), (250, 470), (700, 300), (600, 700), (160, 470), (770, 560)], th, 41)
     t += text(*m.p(180, 618), "Kirchhügel", 26, COL["text"]) + text(*m.p(560, 520), "Stadt", 28, COL["text"])
     t += text(*m.p(800, 360), "Berg", 28, COL["text"]) + text(*m.p(725, 160), "Fabrik", 22, COL["text"])
-    build2("castilla", m, t, [(492, 175)], [(512, 773)], (492, 485), SPOTS["castilla"])
+    build2("castilla", m, t, [(492, 175)], [(512, 773)], (505, 480), SPOTS["castilla"])
 
 
 # ---------------------------------------------------------------- Originalbild von Wargaming als Hintergrund (Screenshot aus dem Spiel)
@@ -1685,7 +1685,7 @@ def malinowka():
     th = THEMES["o_gras"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/malinowka.jpg
     t += text(*m.p(750, 750), "Malinowka im Winter", 40, COL["text"])
-    build2("malinowka", m, t, [(200, 300)], [_mw(200, 300)], None, SPOTS["malinowka"])
+    build2("malinowka", m, t, [(200, 300)], [_mw(200, 300)], (912, 633), SPOTS["malinowka"])
 
 
 # ---------------------------------------------------------------- Laufwege (Zwischenpunkte in Bildpixeln, vom nächsten eigenen Start)
