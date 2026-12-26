@@ -26,16 +26,13 @@ Wargaming veröffentlicht keine Serverdurchschnitte. Die Richtwerte (`js/profile
 
 ### Bewertung
 
-| Teil | Gewicht | Vergleich mit |
-|---|---|---|
-| Schaden | 45 % | deinem Schnitt auf dem Panzer (ab 10 Gefechten), sonst der HP des Panzers |
-| Abschüsse | 15 % | deinem Schnitt |
-| Sieg | 15 % | – |
-| Überleben | 10 % | – |
-| Trefferquote | 8 % | deinem Schnitt |
-| Aufklärung | 7 % | deinem Schnitt |
+Die Gewichte hängen vom Panzertyp ab (`js/classes.js`), die Tabelle steht in der App unter „So funktioniert die Bewertung“. Schaden, Abschüsse, Aufklärung und Treffer werden mit dem ersten vorhandenen Wert verglichen:
 
-50 Punkte heißen „so gut wie sonst“. S ab 80, A ab 65, B ab 50, C ab 35, darunter D.
+1. Schnitt aller Spieler auf dem Panzer (BlitzStars-Werte geladen, mindestens 100 Spieler)
+2. eigener Schnitt auf dem Panzer (ab 10 Gefechten)
+3. Richtwert für Stufe und Typ
+
+50 Punkte heißen etwa „so gut wie der Vergleichswert“. S ab 80, A ab 65, B ab 50, C ab 35, darunter D.
 
 ## Benutzen
 

@@ -542,6 +542,21 @@
   }
 
   /**
+   * Woran liegt es auf einer Stufe mit schwacher Siegquote? Nimmt den Typ, mit dem du dort am meisten Siege
+   * liegen lässt (Rückstand auf den Siege-Richtwert × Gefechte), und darin den größten Rückstand (weak, sonst null).
+   * Null, wenn auf der Stufe kein Typ darunter liegt.
+   */
+  function tierProblem(cs, tier) {
+    var best = null, most = 0;
+    (cs || []).forEach(function (c) {
+      if (c.tier !== tier) return;
+      var lost = (BENCH.winRate - c.winRate) * c.battles;
+      if (lost > most) { best = c; most = lost; }
+    });
+    return best ? { cell: best, weak: weakestCell([best]) } : null;
+  }
+
+  /**
    * Größte Stärke: Kombination aus Typ, Stufe und Bereich, in der du über alle Gefechte am weitesten
    * über dem Richtwert liegst (relativer Vorsprung × Gefechte). Gegenstück zu weakestCell.
    */
@@ -691,7 +706,7 @@
 
   var api = {
     refWord: refWord,
-    BENCH: BENCH, DAY: DAY, AREA: AREA, AREA_TIP: AREA_TIP, areaTip: areaTip,
+    BENCH: BENCH, DAY: DAY, AREA: AREA, AREA_TIP: AREA_TIP, areaTip: areaTip, tierProblem: tierProblem,
     aggregateTanks: aggregateTanks, benchmarks: benchmarks, metrics: metrics,
     historyEntry: historyEntry, lastRounds: lastRounds, addHistory: addHistory, series: series, between: between,
     trend: trend, progress: progress, vehicleInsights: vehicleInsights, ratios: ratios, classify: classify,

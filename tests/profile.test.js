@@ -194,3 +194,14 @@ test("Zeiträume 30/60/90 Tage aus dem Tagesverlauf", () => {
   assert.strictEqual(p.columns[2].stats, null);
   assert.deepStrictEqual(Profile.periods([], [30]).columns, []);
 });
+
+test("Schwache Stufe: nennt den Typ mit den meisten verlorenen Siegen und dessen Schwachpunkt", () => {
+  const cell = (type, tier, battles, winRate, damage) => ({ type, tier, battles, winRate, damage, spotted: 1, survival: 0.4,
+    bench: { damage: 1500, spotted: 1, survival: 0.4, real: 1 } });
+  const cs = [cell("heavyTank", 10, 20, 0.3, 1500), cell("mediumTank", 10, 200, 0.44, 1200), cell("lightTank", 9, 500, 0.3, 500)];
+  const p = Profile.tierProblem(cs, 10);
+  assert.strictEqual(p.cell.type, "mediumTank");
+  assert.strictEqual(p.weak.area, "damage");
+  assert.strictEqual(Profile.tierProblem([cell("heavyTank", 10, 20, 0.3, 1500)], 10).weak, null);
+  assert.strictEqual(Profile.tierProblem([cell("heavyTank", 10, 20, 0.6, 1500)], 10), null);
+});
