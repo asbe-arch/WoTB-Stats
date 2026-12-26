@@ -83,10 +83,14 @@
           <li><b>Schwerer Panzer:</b> Schaden 48 %, Abschüsse 15 %, Sieg 15 %, Überleben 11 %, Treffer 8 %, Aufklärung 3 %</li>
           <li><b>Jagdpanzer:</b> Schaden 50 %, Abschüsse 15 %, Sieg 15 %, Treffer 10 %, Überleben 8 %, Aufklärung 2 %</li>
         </ul>
-        <p>Schaden, Abschüsse, Aufklärung und Treffer werden mit deinem eigenen Schnitt auf diesem Panzer verglichen
-          (ab 10 Gefechten), sonst mit dem Richtwert für Stufe und Typ des Panzers. Bei Leichten Panzern gilt für die
-          Aufklärung mindestens 80 % des Klassen-Richtwerts, auch wenn dein eigener Schnitt niedriger ist.
-          50 Punkte bedeuten „so gut wie sonst“, mehr ist besser.</p>
+        <p>Schaden, Abschüsse, Aufklärung und Treffer werden mit einem Vergleichswert gemessen. Die App nimmt den ersten, den es gibt:</p>
+        <ol class="small">
+          <li>den Schnitt aller Spieler auf diesem Panzer (wenn du die BlitzStars-Werte geladen hast und mindestens 100 Spieler dabei sind)</li>
+          <li>deinen eigenen Schnitt auf diesem Panzer (ab 10 Gefechten)</li>
+          <li>den Richtwert für Stufe und Typ des Panzers</li>
+        </ol>
+        <p>50 Punkte bedeuten etwa „so gut wie der Vergleichswert“, mehr ist besser. Ranked-Gefechte misst die App immer an deinem Ranked-Schnitt.
+          Gilt bei Leichten Panzern dein eigener Schnitt, zählen für die Aufklärung mindestens 80 % des Richtwerts.</p>
         <p>S ab 80 · A ab 65 · B ab 50 · C ab 35 · D darunter.</p>
         <p class="muted small">Wargaming aktualisiert die Statistik meist einige Minuten nach Gefechtsende.</p>
       </details>
@@ -125,8 +129,8 @@
   <script src="js/rating.js?v=78"></script>
   <script src="js/tracker.js?v=81"></script>
   <script src="js/session.js?v=29"></script>
-  <script src="js/profile.js?v=42"></script>
-  <script src="js/profile-view.js?v=66"></script>
+  <script src="js/profile.js?v=84"></script>
+  <script src="js/profile-view.js?v=84"></script>
   <script src="js/api.js?v=28"></script>
   <script src="js/blitzkit.js?v=76"></script>
   <script src="js/backup.js?v=80"></script>

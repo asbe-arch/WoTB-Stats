@@ -278,10 +278,15 @@
     return v < ref ? ref : v * 1.05;
   }
 
-  function cellText(w) {
+  /** Dein Wert neben dem Richtwert, z. B. „1.393 Schaden, Richtwert 1.550“. */
+  function cellValues(w) {
     var v = w.area === "survival" ? pct(w.value, 0) + " überlebt" : w.area === "spotted" ? fmt(w.value, 2) + " aufgeklärt" : fmt(w.value) + " Schaden";
     var r = w.area === "survival" ? pct(w.bench, 0) : w.area === "spotted" ? fmt(w.bench, 2) : fmt(w.bench);
-    return Classes.TYPE_PLURAL[w.type] + ", Stufe " + ROMAN[w.tier] + " (" + v + ", " + Profile.refWord(w.real) + " " + r + ")";
+    return v + ", " + Profile.refWord(w.real) + " " + r;
+  }
+
+  function cellText(w) {
+    return Classes.TYPE_PLURAL[w.type] + ", Stufe " + ROMAN[w.tier] + " (" + cellValues(w) + ")";
   }
 
   function stepsBox(list) {
@@ -310,21 +315,28 @@
     return { text: t, good: good, steps: steps };
   }
 
-  function winTexts(m, b, vi) {
+  function winTexts(m, b, vi, cs) {
     var t = "Siegquote " + pct(m.winRate) + ", " + Profile.refWord(b.realShare) + " " + pct(b.winRate) + ".";
     var tiers = vi.tiers.slice().sort(function (x, y) { return y.winRate - x.winRate; });
-    var tip, good = m.winRate >= b.winRate ? "Du gewinnst " + pct(m.winRate) + " deiner Gefechte, mehr als " + (b.realShare > 0.5 ? "der Schnitt aller Spieler auf deinen Panzern" : "ein typischer Spieler") + " (" + pct(b.winRate, 0) + ")." : "";
+    var tip, steps, good = m.winRate >= b.winRate ? "Du gewinnst " + pct(m.winRate) + " deiner Gefechte, mehr als " + (b.realShare > 0.5 ? "der Schnitt aller Spieler auf deinen Panzern" : "ein typischer Spieler") + " (" + pct(b.winRate, 0) + ")." : "";
     if (tiers.length && tiers[0].winRate > 0.5) good = (good ? good + " " : "") + "Auf Stufe " + ROMAN[tiers[0].tier] + " gewinnst du " + pct(tiers[0].winRate) + ".";
     if (tiers.length >= 2) {
       var top = tiers[0], low = tiers[tiers.length - 1];
       t += " Stärkste Stufe " + ROMAN[top.tier] + " (" + pct(top.winRate) + "), schwächste Stufe " + ROMAN[low.tier] + " (" + pct(low.winRate) + ").";
-      tip = low.winRate < 0.5
-        ? "Spiel Stufe " + ROMAN[low.tier] + " vorerst nicht mehr, dort verlierst du mehr als du gewinnst. Spiel Stufe " + ROMAN[top.tier] + ", bis deine Siegquote " + pct(target(m.winRate, b.winRate), 1) + " erreicht."
-        : "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.areaTip("winRate", b);
+      var why = low.winRate < 0.5 ? Profile.tierProblem(cs, low.tier) : null;
+      if (why) {
+        var c = why.cell, w = why.weak;
+        t += " Auf Stufe " + ROMAN[low.tier] + " kosten dich " + Classes.TYPE_PLURAL[c.type] + " die meisten Siege: " + pct(c.winRate) + " in " + fmt(c.battles) + " Gefechten." +
+          (w ? " Dort fehlt dir vor allem: " + w.label + " (" + cellValues(w) + ")." : "");
+        // Ab dem 4. Schritt, weil die Karten „Schaden“ und „Spielstil“ schon die ersten drei zeigen.
+        steps = Classes.steps(c.type, w ? w.area : "winRate", w ? 1 : 3, w ? 3 : 0).concat(w ? Classes.steps(c.type, "winRate", 2) : []);
+      } else {
+        tip = "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.areaTip("winRate", b);
+      }
     } else {
       tip = "Ziel: Siegquote " + pct(target(m.winRate, b.winRate), 1) + ". " + Profile.areaTip("winRate", b);
     }
-    return { text: t, good: good, tip: tip };
+    return { text: t, good: good, tip: tip, steps: steps };
   }
 
   function battleTexts(m, b) {
@@ -939,7 +951,7 @@
 
     // Vier Übersichtskarten mit Tipp
     var grid = el("div", "pgrid");
-    var dT = damageTexts(m, cs), wT = winTexts(m, b, vi), bT = battleTexts(m, b), sT = styleTexts(m, cs);
+    var dT = damageTexts(m, cs), wT = winTexts(m, b, vi, cs), bT = battleTexts(m, b), sT = styleTexts(m, cs);
     [
       { title: "Schaden", value: ratio(m.damageRatio), vs: "Schadensverhältnis", cls: "",
         extra: fmt(m.damage) + " verursacht · " + fmt(m.damageReceived) + " erhalten pro Gefecht", t: dT },
