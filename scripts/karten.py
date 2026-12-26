@@ -9,6 +9,9 @@ Pro Karte entstehen zwei Bilder: Start unten und Start oben.
 Aufruf:  python3 scripts/karten.py
 """
 import os
+import re
+
+import karten_herrschaft as herr
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "img", "karten")
 S = 1000
@@ -32,6 +35,10 @@ class Map:
 
     def p(self, x, y):
         return ((x - self.x0) / (self.x1 - self.x0) * S, (y - self.y0) / (self.y1 - self.y0) * S)
+
+    def inv(self, x, y):
+        """0..1000 im Spielfeld zurück in Bildpixel."""
+        return (self.x0 + x / S * (self.x1 - self.x0), self.y0 + y / S * (self.y1 - self.y0))
 
     def pts(self, pts):
         return " ".join(f"{a:.0f},{b:.0f}" for a, b in (self.p(x, y) for x, y in pts))
@@ -83,7 +90,7 @@ def base(m, x, y, own):
 
 def cap(m, x, y):
     a, b = m.p(x, y)
-    return (f'<g transform="translate({a:.0f},{b:.0f})"><circle r="42" fill="none" stroke="#e7ecf5" stroke-width="6" stroke-dasharray="10 8"/>'
+    return (f'<g transform="translate({a:.0f},{b:.0f})"><circle r="42" fill="#0e1627" fill-opacity=".85" stroke="#e7ecf5" stroke-width="6" stroke-dasharray="10 8"/>'
             f'<path d="M-8,18 V-20 L16,-12 L-8,-4" fill="#e7ecf5" stroke="#e7ecf5" stroke-width="4" stroke-linejoin="round"/></g>')
 
 
@@ -298,7 +305,7 @@ def himmelsdorf():
     # Bäume und Büsche zwischen den Blöcken
     t += g_bushes(m, [(300, 300), (290, 650), (560, 360), (420, 640), (690, 520), (520, 640), (250, 760), (700, 340), (360, 560), (610, 560)], th, 9)
     t += text(*m.p(430, 450), "Platz", 30, COL["text"])
-    build2("himmelsdorf", m, t, [(249, 182), (406, 172), (502, 172)], [(249, 745), (393, 786), (490, 765)], (510, 490), SPOTS["himmelsdorf"])
+    build2("himmelsdorf", m, t, [(249, 182), (406, 172), (502, 172)], [(249, 745), (393, 786), (490, 765)], (561, 498), SPOTS["himmelsdorf"])
 
 
 # ---------------------------------------------------------------- Mine (Screenshot 996 px)
@@ -348,7 +355,7 @@ def wuestensand():
         t += g_block(m, 795 + dx, y, 812 + dx, y + 14, roof="#c2aa82", ridge="#7c6748", flat=True)
     t += g_bushes(m, [(630, 420), (700, 470), (860, 600), (620, 560), (592, 735), (600, 228), (240, 210), (330, 640), (470, 520), (200, 580)], th, 4)
     t += text(*m.p(760, 230), "Stadt", 32, COL["text"])
-    build2("wuestensand", m, t, [(245, 165), (717, 165)], [(282, 755), (717, 786)], (706, 460), SPOTS["wuestensand"])
+    build2("wuestensand", m, t, [(245, 165), (717, 165)], [(282, 755), (717, 786)], (711, 446), SPOTS["wuestensand"])
 
 
 # ---------------------------------------------------------------- Gelände-Stil (Höhenlinien, Wald, Büsche, Wasser)
@@ -537,7 +544,7 @@ def rockfield():
         t += g_boulder(m, *r)
     for x, y in [(180, 620), (245, 720), (370, 805)]:
         t += g_house(m, x, y, 30, 26)
-    build2("rockfield", m, t, [(235, 247), (288, 247)], [(713, 686), (724, 750)], (437, 547), SPOTS["rockfield"])
+    build2("rockfield", m, t, [(235, 247), (288, 247)], [(713, 686), (724, 750)], (417, 546), SPOTS["rockfield"])
 
 
 # ---------------------------------------------------------------- Middleburg (Screenshot 895 px), Stadt im Westen, Hügel im Osten
@@ -579,7 +586,7 @@ def middleburg():
     t += text(*m.p(150, 205), "Stadt", 32, COL["text"])
     t += text(*m.p(640, 470), "Hügel", 34, COL["text"])
     t += text(*m.p(448, 538), "Kirche", 24, COL["text"])
-    build2("middleburg", m, t, [(318, 117), (663, 137)], [(353, 747), (703, 770)], (205, 480), SPOTS["middleburg"])
+    build2("middleburg", m, t, [(318, 117), (663, 137)], [(353, 747), (703, 770)], (230, 471), SPOTS["middleburg"])
 
 
 # ---------------------------------------------------------------- Copperfield (Screenshot 722 px), Start links / rechts, beide im Süden
@@ -854,23 +861,60 @@ WAYS = {}  # WAYS[karte][seite][code] = Zwischenpunkte (Bildpixel) vom Start zur
 
 
 def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unten", "oben"), keep=""):
-    """spots = {"unten": {"S": [(x,y), ...], ...}, "oben": {...}}: alle sinnvollen Positionen je Typ, nummeriert.
-    Gibt es img/karten/orig/<name>.jpg (Originalbild von Wargaming), ersetzt es die eigene Skizze; keep bleibt darüber
-    (z. B. Punkte A/B/C). Die Übersicht nimmt dann orig/<name>-mini.jpg, sonst <name>-mini.svg."""
+    """spots = {"unten": [(code, (x, y), text, Laufweg), ...], "oben": [...]}: alle sinnvollen Positionen je Typ.
+    Zeichnet je Startseite ein Bild für Begegnung (<name>-<seite>.svg, Basis cap_xy) und, wenn die Basen belegt sind,
+    eines für Herrschaft (<name>-h-<seite>.svg, Punkte aus karten_herrschaft.py).
+    Gibt es img/karten/orig/<name>.jpg (Originalbild von Wargaming), ersetzt es die eigene Skizze; für Herrschaft geht
+    orig/<name>-h.jpg vor. keep gehört nur zur Skizze. Die Übersicht nimmt orig/<name>-mini.jpg, sonst <name>-mini.svg."""
     bg = orig_bg(name)
-    if bg:
-        terrain = bg + keep
-    else:
+    if not bg:
         terrain += keep
         save(f"{name}-mini", terrain + (cap(m, *cap_xy) if cap_xy else ""))  # Miniaturbild für die Übersicht
+    _draw_sides(name, m, bg or terrain, bases_top, bases_bottom, cap(m, *cap_xy) if cap_xy else "", spots, sides, WAYS.get(name, {}))
+    if name in herr.PUNKTE:
+        points = "".join(h_point(x, y, letter) for letter, (x, y) in herr.PUNKTE[name].items())
+        H_SPOTS[name] = h_spots(name, m, spots)
+        _draw_sides(f"{name}-h", m, orig_bg(f"{name}-h") or bg or terrain, bases_top, bases_bottom, points, H_SPOTS[name], sides, {})
+
+
+H_SPOTS = {}  # wie SPOTS, für Herrschaft; füllt build2
+
+
+def h_point(x, y, letter):
+    """Basis in Herrschaft (Koordinaten 0..1000)."""
+    return (f'<circle cx="{x}" cy="{y}" r="44" fill="#0e1627" fill-opacity=".95" stroke="#e7ecf5" stroke-width="5"/>'
+            + text(x, y + 14, letter, 40, COL["text"]))
+
+
+def h_spots(name, m, spots):
+    """Löst die Einträge aus karten_herrschaft.STELLEN auf und nummeriert je Panzertyp neu."""
+    out = {}
+    for side, entries in herr.STELLEN[name].items():
+        known = {sp[0]: sp for sp in spots[side]}
+        ways = WAYS.get(name, {}).get(side, {})
+        n, out[side] = {}, []
+        for e in entries:
+            if e[0][0] == "=":
+                sp = known[e[0][1:]]
+                cls, pos, letter = sp[0][0], sp[1], e[1]
+                txt = e[2] if len(e) > 2 else sp[2]
+                via = sp[3] if len(sp) > 3 else ways.get(sp[0])
+            else:
+                cls, letter, txt = e[0], e[2], e[3]
+                pos, via = m.inv(*e[1]), [m.inv(*q) for q in e[4]]
+            n[cls] = n.get(cls, 0) + 1
+            out[side].append((f"{cls}{n[cls]}", pos, f"<b>Basis {letter}:</b> {txt}", via))
+    return out
+
+
+def _draw_sides(name, m, terrain, bases_top, bases_bottom, goals, spots, sides, all_ways):
+    """goals = fertiges SVG der Basis bzw. der Punkte A bis D."""
     for side in sides:
         b = terrain
         for x, y in bases_top:
             b += base(m, x, y, own=(side == sides[1]))
         for x, y in bases_bottom:
             b += base(m, x, y, own=(side == sides[0]))
-        if cap_xy:
-            b += cap(m, *cap_xy)
         other = sides[1] if side == sides[0] else sides[0]
         own_bases = bases_bottom if side == sides[0] else bases_top
         # Gegner: wo die andere Seite ihre Positionen hat (rot, ohne Nummer). Liegt eine eigene Stelle direkt daneben,
@@ -887,7 +931,7 @@ def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unt
                 a, c = a + (ea - a) / dl * 55, c + (ec - c) / dl * 55
             b += f'<g transform="translate({a:.0f},{c:.0f})">{icon(sp[0][0], RED)}</g>'
         # eigene Laufwege vom nächsten eigenen Start
-        ways = WAYS.get(name, {}).get(side, {})
+        ways = all_ways.get(side, {})
         for sp in spots[side]:
             via = sp[3] if len(sp) > 3 else ways.get(sp[0])
             if via is None:
@@ -896,6 +940,7 @@ def build2(name, m, terrain, bases_top, bases_bottom, cap_xy, spots, sides=("unt
             first = via[0] if via else (x, y)
             st = min(own_bases, key=lambda q: (q[0] - first[0]) ** 2 + (q[1] - first[1]) ** 2)
             b += walk(m, st, via, (x, y), GREEN)
+        b += goals  # über den Laufwegen, unter den Symbolen
         for cls in "JMSL":
             for sp in spots[side]:
                 if sp[0][0] == cls:
@@ -1130,7 +1175,7 @@ def castilla():
     t += g_bushes(m, [(105, 575), (420, 775), (370, 150), (450, 420), (790, 680), (250, 470), (700, 300), (600, 700), (160, 470), (770, 560)], th, 41)
     t += text(*m.p(180, 618), "Kirchhügel", 26, COL["text"]) + text(*m.p(560, 520), "Stadt", 28, COL["text"])
     t += text(*m.p(800, 360), "Berg", 28, COL["text"]) + text(*m.p(725, 160), "Fabrik", 22, COL["text"])
-    build2("castilla", m, t, [(492, 175)], [(512, 773)], (492, 485), SPOTS["castilla"])
+    build2("castilla", m, t, [(492, 175)], [(512, 773)], (505, 480), SPOTS["castilla"])
 
 
 # ---------------------------------------------------------------- Originalbild von Wargaming als Hintergrund (Screenshot aus dem Spiel)
@@ -1640,7 +1685,7 @@ def malinowka():
     th = THEMES["o_gras"]
     t = gel_defs(th) + f'<rect width="{S}" height="{S}" fill="{th["ground"]}"/>'  # nur Ersatz, das Originalbild liegt in orig/malinowka.jpg
     t += text(*m.p(750, 750), "Malinowka im Winter", 40, COL["text"])
-    build2("malinowka", m, t, [(200, 300)], [_mw(200, 300)], None, SPOTS["malinowka"])
+    build2("malinowka", m, t, [(200, 300)], [_mw(200, 300)], (912, 633), SPOTS["malinowka"])
 
 
 # ---------------------------------------------------------------- Laufwege (Zwischenpunkte in Bildpixeln, vom nächsten eigenen Start)
@@ -1917,9 +1962,21 @@ _nur_defensiv()
 CREDIT = '<p class="map-credit">Kartenbild: Wargaming (Screenshot aus dem Spiel). Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>'
 
 
+def mode_switch(name):
+    """Umschalter Begegnung / Herrschaft für eine Karte."""
+    if name in herr.PUNKTE:
+        second = '<button type="button" data-mode="h">Herrschaft</button>'
+    elif name in herr.NUR_BEGEGNUNG:
+        second = '<button type="button" disabled title="Diese Karte gibt es nur in Begegnung">Herrschaft gibt es hier nicht</button>'
+    else:
+        second = '<button type="button" disabled title="Die Lage der Basen ist noch nicht belegt">Herrschaft (folgt)</button>'
+    return ('<div class="map-switch map-mode" role="group" aria-label="Modus">\n'
+            '        <button type="button" data-mode="b" class="on">Begegnung</button>\n'
+            f'        {second}\n      </div>')
+
+
 def write_lists(html_path):
     """Schreibt die nummerierten Positionen als Listen in karten.html (je Karte und Seite)."""
-    import re
     ids = {"himmelsdorf": "himmelsdorf", "mine": "mine", "wuestensand": "wuestensand", "rockfield": "rockfield", "middleburg": "middleburg",
            "copperfield": "copperfield", "deadrail": "deadrail", "fortdespair": "fortdespair",
            "fallscreek": "fallscreek", "castilla": "castilla", "alpenstadt": "alpenstadt", "kanal": "kanal", "faust": "faust", "normandie": "normandie", "oasispalms": "oasispalms", "molendijk": "molendijk", "yukon": "yukon", "newbay": "newbay", "lagune": "lagune", "malinowka": "malinowka"}
@@ -1928,23 +1985,31 @@ def write_lists(html_path):
         i = h.index(f'id="karte-{sec}"')
         j = h.index("</section>", i)
         part = h[i:j]
-        part = re.sub(r'\s*<ul class="map-plan[^"]*" data-side="[^"]+">.*?</ul>', "", part, flags=re.S)
+        part = re.sub(r'\s*<ul class="map-plan[^>]*>.*?</ul>', "", part, flags=re.S)
         part = re.sub(r'\s*<p class="map-top">.*?</p>', "", part, flags=re.S)
         part = re.sub(r'\s*<p class="map-credit">.*?</p>', "", part, flags=re.S)
         orig = os.path.exists(os.path.join(OUT, "orig", name + ".jpg"))
         if orig:
             part = re.sub(r'(<img class="map-img"[^>]*>)', r'\1\n      ' + CREDIT, part, count=1)
+        has_h = name in H_SPOTS
+        modes = [("b", {side: [(sp[0], sp[1], herr.ohne_punkte(sp[2])) for sp in items] for side, items in SPOTS[name].items()})]
+        if has_h:
+            modes.append(("h", H_SPOTS[name]))
+        part = re.sub(r'\s*<div class="map-switch map-mode".*?</div>', "", part, flags=re.S)
+        part = part.replace('<div class="map-switch" role="group" aria-label="Startseite">',
+                            mode_switch(name) + '\n      <div class="map-switch" role="group" aria-label="Startseite">', 1)
         lists = ""
-        for side, items in SPOTS[name].items():
-            lists += f'\n      <ul class="map-plan map-spots" data-side="{side}">\n'
-            for sp in sorted(items, key=lambda q: ("SMLJ".index(q[0][0]), int(q[0][1:]))):
-                code, txt = sp[0], sp[2]
-                lists += (f'        <li><i class="cls-n" title="{CLS_NAME[code[0]]} {code[1:]}">{icon_html(code[0])}{code[1:]}</i> '
-                          f'<span>{txt}</span></li>\n')
-            lists += "      </ul>"
+        for mode, by_side in modes:
+            for side, items in by_side.items():
+                lists += f'\n      <ul class="map-plan map-spots" data-mode="{mode}" data-side="{side}">\n'
+                for sp in sorted(items, key=lambda q: ("SMLJ".index(q[0][0]), int(q[0][1:]))):
+                    code, txt = sp[0], sp[2]
+                    lists += (f'        <li><i class="cls-n" title="{CLS_NAME[code[0]]} {code[1:]}">{icon_html(code[0])}{code[1:]}</i> '
+                              f'<span>{txt}</span></li>\n')
+                lists += "      </ul>"
         lists += '\n      <p class="map-top"><a href="#kartenuebersicht">↑ Zur Kartenübersicht</a></p>'
         part = part.rstrip() + lists + "\n    "
-        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=12" data-v="12"', part, count=1)
+        part = re.sub(r'\.svg\?v=\d+"( data-v="\d+")?', '.svg?v=13" data-v="13"', part, count=1)
         h = h[:i] + part + h[j:]
         mini = f"img/karten/orig/{name}-mini.jpg?v=1" if orig else f"img/karten/{name}-mini.svg?v=1"
         h = re.sub(rf'(<a class="map-tile done" href="#karte-{sec}"><img src=")[^"]+"', rf'\g<1>{mini}"', h)
