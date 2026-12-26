@@ -72,6 +72,8 @@ Alle Daten bleiben im Browser (localStorage).
 
 `replay.html` (Menü „Replay“) liest eine Replay-Datei (`.wotbreplay`) direkt im Browser, ohne Hochladen und ohne KI. Zu sehen sind Fahrweg, Schüsse und Treffer auf der Karte, der Zeitablauf und die Werte beider Teams. Gegner erscheinen nur, solange sie aufgedeckt waren. Das Replay wird nicht gespeichert.
 
+In Chrome und Edge am PC lässt sich ein Replay-Ordner festlegen (`js/replay-folder.js`): Solange die Seite offen ist, zeigt sie automatisch das neueste Replay daraus. Der Browser gibt Ordner unter `AppData` nicht frei, dort speichert das Spiel aber normalerweise. Der Replay-Ordner muss deshalb woanders liegen, zum Beispiel in einem Unterordner von „Dokumente“, auf den eine Verzeichnisverbindung (`mklink /J`) am alten Ort zeigt.
+
 ## Daten sichern
 
 „Alles exportieren“ (ganz unten in der App) legt alle Spieler, Runden, Tagesverläufe, Einstellungen und die BlitzStars-Werte als eine JSON-Datei im Download-Ordner ab. „Export importieren“ führt so eine Datei mit den vorhandenen Daten zusammen: Vorhandene Runden bleiben, fehlende kommen dazu, gleiche Gefechte zählen nicht doppelt. Ein vorhandener Sammeleintrag wird durch einzelne Runden ersetzt, wenn die Datei genau diese Gefechte vollständig enthält. Es bleibt bei höchstens 500 Einträgen je Spieler. Nicht enthalten ist der Zwischenspeicher mit Panzernamen von BlitzKit, er lädt sich selbst neu.

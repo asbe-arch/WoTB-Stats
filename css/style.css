@@ -535,6 +535,8 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .rp-load p { margin: 0 0 .8rem; }
 .rp-load .small { margin: .7rem 0 0; }
 .rp-load.over { border-color: var(--accent); background: var(--accent-soft); }
+.rp-load .rp-auto { margin: .8rem 0 0; }
+.rp-auto.on { color: var(--good); }
 .rp-stats { margin-top: .9rem; }
 .rp-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; }
 .rp-grid > .card { margin: 0; min-width: 0; }

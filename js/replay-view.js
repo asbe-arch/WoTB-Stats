@@ -33,7 +33,8 @@
   function cars() { return Object.keys(round.cars).map(function (id) { return round.cars[id]; }); }
 
   // ---------- Datei laden ----------
-  function load(file) {
+  /** auto: vom Replay-Ordner gemeldet; dann nicht zur Runde scrollen. */
+  function load(file, auto) {
     if (!file) return;
     var mine = ++loadId;
     play(false);
@@ -41,15 +42,16 @@
     file.arrayBuffer().then(function (ab) { return Replay.read(new Uint8Array(ab)); }).then(function (r) {
       if (mine !== loadId) return;
       status("");
-      show(r);
+      show(r, auto);
     }).catch(function (e) {
       if (mine !== loadId) return;
       console.error(e);
+      if (auto) { status("Das neueste Replay (" + file.name + ") konnte nicht gelesen werden.", true); return; }
       status("Diese Datei konnte nicht gelesen werden. Bitte eine .wotbreplay-Datei aus World of Tanks Blitz auswählen.", true);
     });
   }
 
-  function show(r) {
+  function show(r, auto) {
     round = r;
     tanks = {};
     now = 0;
@@ -64,7 +66,7 @@
     $("#round").hidden = false;
     $("#time").max = r.duration.toFixed(1);
     render();
-    $("#round").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!auto) $("#round").scrollIntoView({ behavior: "smooth", block: "start" });
     loadTanks(r);
   }
 
@@ -379,7 +381,29 @@
     else requestAnimationFrame(frame);
   }
 
+  // ---------- Replay-Ordner ----------
+  function folderState(s, name) {
+    var b = $("#btnFolder"), p = $("#auto");
+    b.hidden = false;
+    b.textContent = s === "none" ? "Replay-Ordner festlegen" : s === "ask" ? "Ordner wieder freigeben" : "Anderer Ordner";
+    b.dataset.state = s;
+    p.className = "rp-auto" + (s === "ready" || s === "empty" ? " on" : "");
+    p.textContent = {
+      none: "Lege deinen Replay-Ordner einmal fest, dann erscheint nach jedem Gefecht automatisch das neueste Replay.",
+      ask: "Der Browser braucht wieder deine Erlaubnis für den Ordner „" + name + "“. Wähle „Bei jedem Besuch zulassen“, dann fragt er nicht mehr.",
+      ready: "Automatisch: Das neueste Replay aus „" + name + "“ wird angezeigt.",
+      empty: "Automatisch: In „" + name + "“ liegt noch kein Replay.",
+      gone: "Der Ordner „" + name + "“ kann nicht gelesen werden. Bitte lege ihn neu fest."
+    }[s];
+    p.hidden = false;
+  }
+
   // ---------- Bedienung ----------
+  $("#btnFolder").addEventListener("click", function () {
+    (this.dataset.state === "ask" ? ReplayFolder.allow() : ReplayFolder.choose()).catch(function () {
+      status("Der Ordner konnte nicht geöffnet werden.", true);
+    });
+  });
   $("#btnFile").addEventListener("click", function () { $("#file").click(); });
   $("#file").addEventListener("change", function () { load(this.files[0]); this.value = ""; });
   ["dragover", "dragleave", "drop"].forEach(function (type) {
@@ -399,5 +423,6 @@
     speed = Number(b.dataset.speed);
     this.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
   });
+  ReplayFolder.init(function (f) { load(f, true); }, folderState);
   window.addEventListener("resize", function () { if (round) { resize(); draw(); } });
 })();
