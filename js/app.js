@@ -68,6 +68,15 @@
     return st;
   }
 
+  /**
+   * Ist die App in mehreren Tabs offen, kann ein anderer Tab schon weiter sein. Dann dessen Stand übernehmen,
+   * sonst würde dieser Tab einzeln erkannte Runden mit einem Sammeleintrag überschreiben.
+   */
+  function adoptNewer() {
+    var s = loadPlayer(state.player, state.realm);
+    if ((s.lastCheck || 0) > (state.lastCheck || 0)) state = s;
+  }
+
   function save() {
     if (!state) return;
     var copy = Object.assign({}, state);
@@ -225,6 +234,7 @@
       fetched = true;
       if (api === myApi) setConn(true);
       Object.assign(state.vehicles, newVehicles);
+      adoptNewer();
       var hadSnapshot = !!state.snapshot;
       var now = Date.now();
       // Gleiche Regel wie im Stream-Widget: nach 3 Std. ohne Gefecht beginnt eine neue Session.
@@ -305,8 +315,9 @@
 
   function setAuto(on) {
     if (pollTimer) clearInterval(pollTimer);
-    // Im Hintergrund-Tab wird nicht abgefragt, beim Zurückkehren sofort geprüft (siehe init).
-    pollTimer = on ? setInterval(function () { if (!document.hidden) check(false); }, POLL_MS) : null;
+    // Auch im Hintergrund prüfen: Beim Spielen ist der Tab verdeckt, und ohne Prüfung zwischen zwei Gefechten
+    // lassen sie sich nicht mehr trennen. Browser drosseln verdeckte Tabs auf etwa 1 Prüfung pro Minute, das reicht.
+    pollTimer = on ? setInterval(function () { check(false); }, POLL_MS) : null;
   }
 
   function showSettings(prefillName, prefillRealm) {

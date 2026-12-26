@@ -7,11 +7,11 @@ Web-App, die deine gespielten Runden in **World of Tanks Blitz** erkennt, auswer
 ## So funktioniert es
 
 1. Die App fragt über die offizielle Wargaming-API deine Panzerstatistik ab und merkt sich den Stand.
-2. Du spielst. Bei der nächsten Prüfung (automatisch alle 10 Sekunden, solange die Seite offen ist, oder per Knopf) vergleicht sie den neuen Stand mit dem alten.
+2. Du spielst. Bei der nächsten Prüfung (automatisch alle 10 Sekunden, im Hintergrund-Tab etwa einmal pro Minute, solange die Seite offen ist, oder per Knopf) vergleicht sie den neuen Stand mit dem alten.
 3. Hat ein Panzer genau ein Gefecht mehr, sind das die exakten Werte dieser Runde: Schaden, erhaltener Schaden, Abschüsse, Aufklärung, Treffer, Sieg/Niederlage, Überleben, EP.
 4. Jede Runde wird bewertet und bekommt konkrete Hinweise. Oben siehst du die Bewertung der ganzen Session.
 
-Wurden zwischen zwei Prüfungen mehrere Runden mit demselben Panzer gespielt, werden sie zu einem Eintrag zusammengefasst. Wargaming aktualisiert die Statistik meist einige Minuten nach dem Gefecht.
+Wurden zwischen zwei Prüfungen mehrere Runden mit demselben Panzer gespielt, werden sie zu einem Eintrag zusammengefasst, weil Wargaming nur Summen liefert. Das passiert, wenn die App beim Spielen geschlossen war. Wargaming aktualisiert die Statistik meist einige Minuten nach dem Gefecht.
 
 ### Spielerprofil
 
