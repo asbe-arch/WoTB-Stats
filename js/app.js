@@ -451,10 +451,8 @@
     renderProfile();
     var sessionRecs = state.records.filter(function (r) { return r.detectedAt >= state.sessionStart; });
     renderSession(sessionRecs);
-    // Sammeleinträge (nur die Summe mehrerer Runden bekannt) werden nicht angezeigt, zählen aber in den Session-Werten mit.
-    renderList($("#sessionList"), sessionRecs.filter(isSingle), sessionRecs.length
-      ? "Von den Runden dieser Session gibt es keine Einzelwerte." : "Noch keine Runden in dieser Session.");
-    var older = state.records.filter(function (r) { return r.detectedAt < state.sessionStart && isSingle(r); });
+    renderList($("#sessionList"), sessionRecs, "Noch keine Runden in dieser Session.");
+    var older = state.records.filter(function (r) { return r.detectedAt < state.sessionStart; });
     $("#historyBox").hidden = !older.length;
     renderList($("#historyList"), older, "");
     showLastCheck();
@@ -557,21 +555,20 @@
       if (emptyText) container.appendChild(el("p", "muted", emptyText));
       return;
     }
-    recs.forEach(function (r) { container.appendChild(card(r)); });
+    recs.forEach(function (r) {
+      if (isSingle(r)) container.appendChild(card(r));
+      else Tracker.split(r).forEach(function (part) { container.appendChild(sumCard(r, part)); });
+    });
     container.scrollTop = scroll;
   }
 
   function isRanked(r) { return r.mode === "ranked"; }
 
-  /** Eine einzelne Runde mit exakten Werten, kein Sammeleintrag. */
+  /** Eine einzelne Runde mit exakten Werten, kein Sammeleintrag (nur Summe mehrerer Runden bekannt). */
   function isSingle(r) { return r.battles === 1; }
 
-  function card(r) {
-    var v = r.tank_id ? (state.vehicles[r.tank_id] || { name: "Panzer #" + r.tank_id })
-      : { name: "Panzer unbekannt" };
-    var res = r.result;
-    var c = el("article", "battle");
-
+  /** Kopfzeile einer Runde: Bild, Gefechtsart, Panzer, Zeit und Ergebnis. */
+  function battleHead(r, v, when, d) {
     var head = el("div", "battle-head");
     var img = BlitzKit.tankImg(r.tank_id, v.image);
     if (img) head.appendChild(img);
@@ -582,11 +579,48 @@
       : "Normales Zufallsgefecht. Zählt in deine normale Statistik.";
     title.appendChild(mb);
     title.appendChild(el("div", "tank-name", (v.tier ? ROMAN[v.tier] + " · " : "") + v.name));
-    var sub = [TYPE_LABEL[v.type] || "", timeStr(r.time)];
-    title.appendChild(el("div", "battle-sub", sub.filter(Boolean).join(" · ")));
+    title.appendChild(el("div", "battle-sub", [TYPE_LABEL[v.type] || "", when].filter(Boolean).join(" · ")));
     head.appendChild(title);
-    var outcome = r.delta.wins ? ["win", "Sieg"] : r.delta.losses ? ["loss", "Niederlage"] : ["draw", "Unentschieden"];
+    var outcome = d.wins ? ["win", "Sieg"] : d.losses ? ["loss", "Niederlage"]
+      : d.wins === null || d.losses === null ? ["draw", "Ergebnis unbekannt"] : ["draw", "Unentschieden"];
     head.appendChild(el("span", "pill " + outcome[0], outcome[1]));
+    return head;
+  }
+
+  /**
+   * Eine Runde, von der nur die Summe mit anderen Runden bekannt ist (App war beim Spielen zu).
+   * Zeigt nur, was sicher feststeht, und keine Note.
+   */
+  function sumCard(r, part) {
+    var v = vehicleOf(r), d = part.delta, s = r.delta;
+    var c = el("article", "battle");
+    c.appendChild(battleHead(r, v, part.time ? timeStr(part.time) : "vor " + timeStr(r.time), d));
+    var grid = el("div", "stats compact");
+    grid.appendChild(stat("Schaden verursacht", fmt(d.damage_dealt)));
+    grid.appendChild(stat("Schaden erhalten", fmt(d.damage_received)));
+    grid.appendChild(stat("Abschüsse", r.ref && r.ref.frags === null ? "–" : fmt(d.frags)));
+    grid.appendChild(stat("Aufgeklärt", fmt(d.spotted)));
+    grid.appendChild(stat("Treffer", "–"));
+    grid.appendChild(stat("Überlebt", d.survived_battles === null ? "–" : d.survived_battles ? "Ja" : "Nein"));
+    grid.appendChild(stat("EP", fmt(d.xp)));
+    grid.appendChild(stat("Schaden/HP", "–"));
+    c.appendChild(grid);
+    c.appendChild(el("div", "ref muted", "Einzelwerte unbekannt, deshalb keine Note. Die App hat " + r.battles +
+      " Runden auf einmal erfasst, dafür nennt Wargaming nur die Summe: " + fmt(s.damage_dealt) + " Schaden verursacht, " +
+      fmt(s.damage_received) + " erhalten, " + fmt(s.wins) + (s.wins === 1 ? " Sieg." : " Siege.")));
+    return c;
+  }
+
+  function vehicleOf(r) {
+    return r.tank_id ? (state.vehicles[r.tank_id] || { name: "Panzer #" + r.tank_id }) : { name: "Panzer unbekannt" };
+  }
+
+  function card(r) {
+    var v = vehicleOf(r);
+    var res = r.result;
+    var c = el("article", "battle");
+
+    var head = battleHead(r, v, timeStr(r.time), r.delta);
     head.appendChild(badge(res.grade, res.score));
     c.appendChild(head);
 

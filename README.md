@@ -11,7 +11,7 @@ Web-App, die deine gespielten Runden in **World of Tanks Blitz** erkennt, auswer
 3. Hat ein Panzer genau ein Gefecht mehr, sind das die exakten Werte dieser Runde: Schaden, erhaltener Schaden, Abschüsse, Aufklärung, Treffer, Sieg/Niederlage, Überleben, EP.
 4. Jede Runde wird bewertet und bekommt konkrete Hinweise. Oben siehst du die Bewertung der ganzen Session.
 
-Wurden zwischen zwei Prüfungen mehrere Runden mit demselben Panzer gespielt, liefert Wargaming nur deren Summe. Sie zählen in den Session-Werten mit, erscheinen aber nicht in der Rundenliste. Das passiert, wenn die App beim Spielen geschlossen war. Wargaming aktualisiert die Statistik meist einige Minuten nach dem Gefecht.
+Wurden zwischen zwei Prüfungen mehrere Runden mit demselben Panzer gespielt, liefert Wargaming nur deren Summe. Sie erscheinen dann als einzelne Runden, aber ohne Einzelwerte und Note, und zählen in den Session-Werten mit. Das passiert, wenn die App beim Spielen geschlossen war. Wargaming aktualisiert die Statistik meist einige Minuten nach dem Gefecht.
 
 ### Spielerprofil
 
