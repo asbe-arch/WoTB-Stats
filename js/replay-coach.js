@@ -17,10 +17,10 @@
   var STAY = 12;                        // ab so vielen Sekunden an einem Ort ist es eine Stellung
   // reach: gute Schussweite, fear: Gewicht des eigenen Schadens, near: so nah soll kein Gegner sein
   var CLASS = {
-    heavyTank: { code: "S", reach: 170, fear: .8, near: 25 },
-    mediumTank: { code: "M", reach: 200, fear: 1, near: 45 },
-    lightTank: { code: "L", reach: 200, fear: 1.2, near: 55 },
-    "AT-SPG": { code: "J", reach: 280, fear: 1.2, near: 90 }
+    heavyTank: { code: "S", reach: 120, fear: .8, near: 25 },
+    mediumTank: { code: "M", reach: 150, fear: 1, near: 45 },
+    lightTank: { code: "L", reach: 150, fear: 1.2, near: 55 },
+    "AT-SPG": { code: "J", reach: 220, fear: 1.2, near: 90 }
   };
 
   function dist(a, b) { return Math.hypot(a.x - b.x, a.z - b.z); }
