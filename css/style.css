@@ -555,6 +555,18 @@ a.term:hover { color: var(--accent); text-decoration-style: solid; }
 .rp-dot.me { background: #5bbcff; } .rp-dot.own { background: #5fd35a; } .rp-dot.enemy { background: #f0503f; }
 .rp-dot.lost { background: #f0503f; opacity: .4; }
 .rp-map .map-credit { margin-bottom: 0; }
+.rp-options [hidden], .map-legend [hidden] { display: none; }
+.rp-dash { width: 1.5rem; height: 0; border-top: 3px dashed #ffd166; display: inline-block; flex: none; }
+.rp-tips { border-left: 4px solid var(--muted); background: var(--soft); border-radius: 10px; padding: .8rem 1rem; margin-bottom: .8rem; }
+.rp-tips.good { border-left-color: var(--good); } .rp-tips.plan { border-left-color: #ffd166; } .rp-tips.bad { border-left-color: var(--bad); }
+.rp-tips h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.rp-tips p { margin: .2rem 0 0; line-height: 1.5; }
+.rp-tips ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.rp-tips li { display: flex; gap: .7rem; }
+.rp-tips li > div { min-width: 0; }
+.rp-no { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: .9rem; background: #ffd166; color: #0e1627; }
+.rp-tips.bad .rp-no { background: #ff9b8f; }
+.rp-jump { background: none; border: 0; padding: .25rem 0 0; color: var(--accent); font-size: .85rem; font-weight: 400; text-decoration: underline; }
 /* PC: Zeitablauf so hoch wie die Karte, lange Listen scrollen im Feld */
 .rp-side { display: flex; flex-direction: column; }
 .rp-only { margin-bottom: .7rem; }

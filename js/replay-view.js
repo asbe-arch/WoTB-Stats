@@ -4,14 +4,14 @@
 
   var CONFIG = window.WOTB_CONFIG || {};
   var ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
-  var COLOR = { me: "#5bbcff", own: "#5fd35a", enemy: "#f0503f", dead: "#8a93a6", dark: "#0e1627" };
+  var COLOR = { me: "#5bbcff", own: "#5fd35a", enemy: "#f0503f", dead: "#8a93a6", dark: "#0e1627", plan: "#ffd166" };
   var DIR = { front: "von vorn", side: "von der Seite", rear: "von hinten" };
   var MODE = { herrschaft: "Herrschaft", begegnung: "Begegnung" };
   var RESULT = { win: ["Sieg", "win"], loss: ["Niederlage", "loss"], draw: ["Unentschieden", "draw"] };
   var TRAIL = 12;        // Sekunden Fahrspur bei den anderen Panzern
   var FLASH = 1.2;       // so lange (Gefechtssekunden) bleibt eine Schusslinie sichtbar
 
-  var round = null, tanks = {}, map = null, img = null, box = null;
+  var round = null, tanks = {}, map = null, img = null, box = null, coach = null;
   var now = 0, playing = false, speed = 4, lastFrame = 0, loadId = 0;
 
   function $(s) { return document.querySelector(s); }
@@ -58,6 +58,8 @@
     map = ReplayMaps[r.mapId] || null;
     box = area();
     img = null;
+    coach = null;
+    $("#coach").hidden = $("#planToggle").hidden = $("#planLegend").hidden = true;
     if (map) {
       var i = new Image();
       i.onload = function () { if (round === r) { img = i; draw(); } };
@@ -80,7 +82,61 @@
       if (round !== r) return;
       tanks = all;
       render();
+      advise(r);
     });
+  }
+
+  /** Besseren Fahrweg und Tipps berechnen (js/replay-coach.js). Ohne Geländedaten bleibt der Kasten weg. */
+  function advise(r) {
+    var m = map;
+    if (!m) return;
+    ReplayTerrain.load(m.img).then(function (terrain) {
+      if (round !== r) return;
+      var c = ReplayCoach.run(r, tank(r.cars[r.me]).type, terrain, m, ReplaySpots[r.mapId]);
+      if (!c) return;
+      coach = c;
+      renderCoach(ReplayTips.make(r, c, m, tname));
+      draw();
+    }).catch(function (e) { console.error(e); });
+  }
+
+  function renderCoach(tips) {
+    var wrap = $("#coachBody");
+    wrap.textContent = "";
+    function box(cls, title) {
+      var d = el("div", "rp-tips " + cls);
+      d.appendChild(el("h3", null, title));
+      wrap.appendChild(d);
+      return d;
+    }
+    function items(parent, list, mark) {
+      var ol = el("ol");
+      list.forEach(function (x) {
+        var li = el("li"), i = el("i", "rp-no", mark || x.n), d = el("div"), head = el("strong", null, x.title);
+        li.appendChild(i);
+        d.appendChild(head);
+        d.appendChild(el("p", null, x.text));
+        if (x.t !== null) {
+          var b = el("button", "rp-jump", "Auf der Karte zeigen");
+          b.type = "button";
+          b.addEventListener("click", function () {
+            play(false);
+            seek(x.t);
+            $("#map").scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+          d.appendChild(b);
+        }
+        li.appendChild(d);
+        ol.appendChild(li);
+      });
+      parent.appendChild(ol);
+    }
+    if (tips.good.length) box("good", "Das lief gut").appendChild(el("p", null, tips.good.join(" ")));
+    if (tips.steps.length) items(box("plan", "Besserer Fahrweg (gelb auf der Karte)"), tips.steps);
+    if (tips.costly.length || tips.extra.length) items(box("bad", "Das kannst du besser machen"), tips.costly.concat(tips.extra), "!");
+    $("#coach").hidden = !wrap.children.length;
+    $("#planToggle").hidden = $("#planLegend").hidden = !tips.steps.length && !tips.costly.length;
+    Glossary.linkify(wrap);
   }
 
   /** Sichtbarer Bereich in Weltkoordinaten: Spielfeld der Karte, sonst alles, wo jemand gefahren ist. */
@@ -220,6 +276,9 @@
     trail(g, X, Y, me, 0, round.duration, "#ffffff", 1.5 * u, .35);
     trail(g, X, Y, me, 0, now, COLOR.me, 3.5 * u, .95);
 
+    var showPlan = coach && $("#plan").checked;
+    if (showPlan) plan(g, X, Y, u);
+
     round.shots.forEach(function (s) {
       if (s.x1 === null || s.t > now + .05 || now - s.t > FLASH) return;
       var shooter = round.cars[s.shooter];
@@ -231,10 +290,38 @@
     });
 
     all.forEach(function (car) { marker(g, X, Y, u, car); });
+    if (showPlan) badges(g, X, Y, u);
     if ($("#names").checked) {
       var taken = [];
       all.slice().reverse().forEach(function (car) { label(g, X, Y, u, car, taken, c); });
     }
+  }
+
+  /** Vorgeschlagener Fahrweg mit nummerierten Stellungen, dazu "!" an den teuren Stellen des eigenen Wegs. */
+  function plan(g, X, Y, u) {
+    coach.plan.forEach(function (s) {
+      [[COLOR.dark, 7 * u, []], [COLOR.plan, 3.5 * u, [9 * u, 7 * u]]].forEach(function (st) {
+        g.strokeStyle = st[0]; g.lineWidth = st[1]; g.lineJoin = "round"; g.lineCap = st[2].length ? "butt" : "round";
+        g.setLineDash(st[2]);
+        g.beginPath();
+        s.line.forEach(function (p, i) { if (i) g.lineTo(X(p.x), Y(p.z)); else g.moveTo(X(p.x), Y(p.z)); });
+        g.stroke();
+      });
+      g.setLineDash([]);
+    });
+  }
+
+  /** Nummern der Stellungen und "!" an teuren Stellen, über den Panzern. */
+  function badges(g, X, Y, u) {
+    function badge(p, text, color, r) {
+      g.beginPath(); g.arc(X(p.x), Y(p.z), r, 0, 7);
+      g.fillStyle = color; g.fill();
+      g.lineWidth = 3 * u; g.strokeStyle = COLOR.dark; g.stroke();
+      g.font = "800 " + r * 1.35 + "px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = COLOR.dark; g.fillText(text, X(p.x), Y(p.z) + r * .08);
+    }
+    coach.costly.forEach(function (p) { badge(p, "!", "#ff9b8f", 9 * u); });
+    coach.plan.forEach(function (p, i) { badge(p, i + 1, COLOR.plan, (now >= p.from && now <= p.to ? 15 : 12) * u); });
   }
 
   function line(g, x0, y0, x1, y1, color, w) {
@@ -416,6 +503,7 @@
   $("#btnPlay").addEventListener("click", function () { play(!playing); });
   $("#time").addEventListener("input", function () { play(false); seek(Number(this.value)); });
   $("#names").addEventListener("change", draw);
+  $("#plan").addEventListener("change", draw);
   $("#onlyMe").addEventListener("change", function () { renderEvents(); seek(now); });
   $("#speed").addEventListener("click", function (e) {
     var b = e.target.closest("button");
