@@ -208,7 +208,7 @@
         var count = {}, best = path[i];
         for (var k = i; k <= j; k++) { var c = count[path[k]] = (count[path[k]] || 0) + 1; if (c > count[best]) best = path[k]; }
         var last = out[out.length - 1];
-        if (last && dist(places[last.place], places[best]) < 22) last.to = j * dt;
+        if (last && dist(places[last.place], places[best]) < 32) last.to = j * dt;
         else out.push({ place: best, from: i * dt, to: j * dt });
         i = j + 1;
       } else i++;
