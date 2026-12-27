@@ -273,7 +273,7 @@
 
     var all = cars().sort(function (a, b) { return (a.id === round.me) - (b.id === round.me); }), me = round.cars[round.me];
     all.forEach(function (car) { if (car !== me) trail(g, X, Y, car, now - TRAIL, now, COLOR[kind(car)], 2 * u, .55); });
-    trail(g, X, Y, me, 0, round.duration, "#ffffff", 1.5 * u, .35);
+    trail(g, X, Y, me, 0, round.duration, COLOR.me, 2.5 * u, .5);
     trail(g, X, Y, me, 0, now, COLOR.me, 3.5 * u, .95);
 
     var showPlan = coach && $("#plan").checked;

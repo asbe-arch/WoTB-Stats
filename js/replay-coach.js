@@ -57,7 +57,7 @@
     var s = map.spawns ? map.spawns.slice().sort(function (a, b) { return Math.hypot(b[0] - me.track[0].x, b[1] - me.track[0].z) - Math.hypot(a[0] - me.track[0].x, a[1] - me.track[0].z); }) : [null];
     this.spawn = s[0];
     this.spots = this.sideSpots(spots);
-    this.end = me.death ? Math.min(round.duration, me.death.t + 60) : round.duration;
+    this.end = me.death ? Math.min(round.duration, me.death.t + 40) : round.duration;
     this.slices = Math.max(1, Math.ceil(this.end / SLICE));
     this.cache = {};
   }
@@ -79,6 +79,13 @@
     }
     v.sort(function (x, y) { return x - y; });
     return Math.min(14, Math.max(5, v.length > 10 ? v[Math.floor(v.length * .6)] : 8));
+  };
+
+  /** Wie weit liegt ein Punkt auf dem Weg vom eigenen zum Gegner-Start? 0 = eigener Start, 1 = Gegner-Start. */
+  Coach.prototype.depth = function (p) {
+    if (!this.spawn) return 0;
+    var a = this.start, dx = this.spawn[0] - a.x, dz = this.spawn[1] - a.z;
+    return ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz);
   };
 
   // ---------- Orte und Werte ----------
@@ -157,6 +164,7 @@
       // Mehrere Gegner zugleich sind schlimmer als ihre Summe; Verbündete in der Nähe ziehen Schüsse ab
       loss = loss * (1 + .3 * Math.max(0, many - 1)) / (1 + .3 * near) + close * .6;
       if (pals.length && dmin > 110) loss += .15 + Math.min(.25, (dmin - 110) / 400);
+      if (foes.length > 1 && self.depth(p) > .55) loss += Math.min(.5, .15 + (self.depth(p) - .55));   // nicht in die Gegnerhälfte schicken
       var bonus = 0;
       good.forEach(function (g) { if (Math.hypot(p.x - g.x, p.z - g.z) < 13) bonus = t < 90 ? .15 : .08; });
       goals.forEach(function (g) { if (Math.hypot(p.x - g[0], p.z - g[1]) < g[2]) bonus += .1; });
@@ -218,6 +226,8 @@
     });
     // Kurz am Start stehen bleiben ist keine Stellung
     found = found.filter(function (f) { return f.from > 5 || f.to > 40 || dist(places[f.place], self.start) > 15; });
+    // Was nach dem eigenen Ausscheiden käme, ist Spekulation
+    if (this.me.death) found = found.filter(function (f) { return f.from < self.me.death.t - 5; });
     if (!found.length) return null;
     // Wege zwischen den Stellungen: kurz, aber um die Gefahr herum
     var here = this.start, legs = [];

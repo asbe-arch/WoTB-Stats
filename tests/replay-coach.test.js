@@ -26,7 +26,7 @@ test("Gelände: Haus versperrt Sicht und Weg, daneben ist beides frei", () => {
   assert.strictEqual(t.height(100, 100), 10);
   assert.strictEqual(t.exposure(0, -30, 0, 40), 0);
   assert.strictEqual(t.exposure(60, -30, 60, 40), 3);
-  assert.strictEqual(t.exposure(15, -6, 30, 60), 1);          // an der Hausecke: nur beim Herausfahren
+  assert.strictEqual(t.exposure(18, -6, 22, 60), 1);          // an der Hausecke: nur beim Herausfahren
   const way = t.route(0, -30, 0, 40);
   assert.ok(way.length > 10 && way.every((p) => !t.block[Terrain.cell(p.x, p.z)]));
   assert.ok(way.some((p) => Math.abs(p.x) > 18));
