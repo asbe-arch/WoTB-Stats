@@ -12,7 +12,7 @@
   };
 
   var ERROR_TEXT = {
-    INVALID_APPLICATION_ID: "Die Application-ID ist ungültig. Bitte in den Einstellungen prüfen.",
+    INVALID_APPLICATION_ID: "Die Verbindung zu Wargaming ist gerade gestört (Application-ID ungültig).",
     APPLICATION_IS_BLOCKED: "Die Application-ID wurde von Wargaming gesperrt.",
     INVALID_IP_ADDRESS: "Die Application-ID ist auf andere IP-Adressen beschränkt. Lege bei Wargaming eine ID vom Typ „Browser“ an.",
     REQUEST_LIMIT_EXCEEDED: "Zu viele Anfragen. Bitte kurz warten.",
@@ -54,15 +54,24 @@
   WgApi.prototype.playerInfo = function (accountId) {
     return this.call("account/info", {
       account_id: accountId,
-      fields: "nickname,last_battle_time,statistics.all"
+      fields: "nickname,created_at,last_battle_time,statistics.all,statistics.rating",
+      extra: "statistics.rating"
     }).then(function (data) { return data[accountId]; });
   };
 
   WgApi.prototype.tankStats = function (accountId) {
     return this.call("tanks/stats", {
       account_id: accountId,
-      fields: "tank_id,last_battle_time,all"
+      fields: "tank_id,last_battle_time,battle_life_time,mark_of_mastery,all"
     }).then(function (data) { return data[accountId] || []; });
+  };
+
+  /** Meisterschaftsabzeichen und andere Auszeichnungen (Anzahl je Abzeichen). */
+  WgApi.prototype.achievements = function (accountId) {
+    return this.call("account/achievements", {
+      account_id: accountId,
+      fields: "achievements"
+    }).then(function (data) { return (data[accountId] && data[accountId].achievements) || {}; });
   };
 
   /** Lädt Panzerinfos (Name, Stufe, HP) für bis zu 100 IDs pro Anfrage. */
