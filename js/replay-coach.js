@@ -216,8 +216,9 @@
       found = stops(places, self.search(places, vals, dt, move), dt);
       return found.length <= 4;
     });
+    // Kurz am Start stehen bleiben ist keine Stellung
+    found = found.filter(function (f) { return f.from > 5 || f.to > 40 || dist(places[f.place], self.start) > 15; });
     if (!found.length) return null;
-    this.placesList = places;
     // Wege zwischen den Stellungen: kurz, aber um die Gefahr herum
     var here = this.start, legs = [];
     found.forEach(function (f) {
@@ -269,15 +270,18 @@
     };
   };
 
-  /** Dasselbe für den wirklich gefahrenen Weg in einem Zeitraum. */
-  Coach.prototype.actual = function (from, to) {
-    var most = 0, sum = 0, n = 0, self = this, end = this.me.death ? Math.min(to, this.me.death.t) : to;
+  /** Der wirklich gefahrene Weg im selben Zeitraum; same = Anteil der Zeit, in der man schon an dieser Stelle stand. */
+  Coach.prototype.actual = function (place, from, to) {
+    var most = 0, same = 0, n = 0, self = this, end = this.me.death ? Math.min(to, this.me.death.t) : to;
     for (var t = from + 1; t <= end; t += 3) {
-      var p = R.at(this.me, t), k = p ? self.facing(p, t).length : 0;
-      most = Math.max(most, k); sum += k; n++;
+      var p = R.at(this.me, t);
+      if (!p) continue;
+      most = Math.max(most, self.facing(p, t).length);
+      if (dist(p, place) < 28) same++;
+      n++;
     }
     var lost = this.r.hits.filter(function (h) { return h.victim === self.me.id && h.t >= from && h.t <= to; }).reduce(function (a, h) { return a + (h.dmg || 0); }, 0);
-    return { most: most, avg: n ? sum / n : 0, lost: lost, secs: n * 3 };
+    return { most: most, same: n ? same / n : 0, lost: lost, secs: n * 3 };
   };
 
   // ---------- Teure Momente ----------
@@ -331,14 +335,20 @@
     return out;
   };
 
+  /** Runde, an der es nichts umzubauen gibt: überlebt, wenig verloren und mehr als die eigenen HP an Schaden gemacht. */
+  function strong(me) {
+    var s = me.stats;
+    return !!s && !me.death && s.received < s.hpMax * .3 && s.damage >= s.hpMax;
+  }
+
   function run(round, type, terrain, map, spots) {
     var me = round.cars[round.me];
     if (!me.track.length) return null;
     terrain.limit(map.border);
     terrain.learn(Object.keys(round.cars).map(function (id) { return round.cars[id].track; }));
     var c = new Coach(round, type, terrain, map, spots), plan = c.plan() || [];
-    plan.forEach(function (s) { s.actual = c.actual(s.from, s.to); });
-    return { plan: plan, costly: c.costly(), idle: c.idle(), cls: c.cls.code, end: c.end };
+    plan.forEach(function (s) { s.actual = c.actual(s, s.from, s.to); });
+    return { plan: strong(me) ? [] : plan, strong: strong(me), costly: c.costly(), idle: c.idle(), cls: c.cls.code, end: c.end };
   }
 
   var api = { run: run, whereabouts: whereabouts };

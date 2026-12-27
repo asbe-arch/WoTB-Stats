@@ -29,16 +29,17 @@
     if (s.hits >= 4 && s.pens / s.hits >= .8) out.push(s.pens + " von " + s.hits + " Treffern sind durchgeschlagen.");
     if (s.blocked >= 300) out.push("Deine Panzerung hat " + fmt(s.blocked) + " Schaden abgewehrt.");
     if (s.assist >= 300) out.push("Du hast deinem Team zu " + fmt(s.assist) + " Schaden verholfen.");
-    if (!me.death) out.push("Du hast bis zum Ende überlebt.");
+    if (!me.death && s.received < s.hpMax) out.push(s.received ? "Du hast bis zum Ende überlebt." : "Du hast überlebt, ohne einen einzigen HP zu verlieren.");
     if (!out.length && s.damage) out.push("Du hast " + fmt(s.damage) + " Schaden gemacht.");
     if (!out.length && s.spotted) out.push("Du hast " + s.spotted + " Gegner aufgedeckt.");
-    return out.slice(0, 3);
+    return out.slice(0, 4);
   }
 
   /** name(id) liefert den Panzernamen. Ergebnis: {good: [Text], steps, costly, extra: [{t, title, text, …}]}. */
   function make(r, c, map, name) {
     var me = r.cars[r.me], out = { good: praise(r), steps: [], costly: [], extra: [] };
 
+    if (c.strong) out.good.push("Dein Fahrweg war stark. Merk ihn dir für diese Karte, hier gibt es nichts umzubauen.");
     c.plan.forEach(function (p, i) {
       var where = region(p, map.border), txt = [], a = p.actual;
       var title = (i ? clock(p.from) : "Bis " + clock(p.from)) + (i ? " bis " + clock(p.to) : "") + ": " + (p.spot && p.spot.name ? p.spot.name + " (" + where + ")" : "Stellung " + where);
@@ -49,12 +50,12 @@
           return name(x.car) + " (" + (x.max - x.min > 15 ? x.min + " bis " + x.max : x.min) + " m)";
         })) + ".");
       } else txt.push("Hier trifft dich kein bekannter Gegner, und du bist bereit, sobald einer herauskommt.");
-      if (p.most > 1) txt.push("Höchstens " + p.most + " aufgedeckte Gegner zugleich konnten dich hier treffen, im Schnitt " + p.avg.toFixed(1).replace(".", ",") + ".");
-      else if (p.most === 1) txt.push("Nie konnte dich hier mehr als ein aufgedeckter Gegner zugleich treffen.");
+      if (p.most) txt.push("Zurückschießen " + (p.most === 1 ? "konnte immer nur einer." : "konnten höchstens " + p.most + " zugleich."));
       if (p.cover === "corner") txt.push("Die Ecke deckt dich: herausfahren, schießen und nach dem Schuss zurück.");
       if (p.cover === "turret") txt.push("Der Boden verdeckt deine Wanne, es schaut nur der Turm heraus.");
       if (p.allies) txt.push(p.allies === 1 ? "Ein Verbündeter war in der Nähe." : p.allies + " Verbündete waren in der Nähe.");
-      if (a.secs && (a.lost || a.most > p.most)) {
+      if (a.same > .5) txt.push("Hier standest du auch selbst die meiste Zeit" + (a.lost ? ", hast aber " + fmt(a.lost) + " HP verloren. Fahr nach jedem Schuss zurück in Deckung." : ". Genau richtig."));
+      else if (a.secs && (a.lost || a.most > p.most)) {
         txt.push("Auf deinem Weg " + (a.most ? (a.most === 1 ? "hatte in dieser Zeit ein Gegner" : "hatten in dieser Zeit bis zu " + a.most + " Gegner zugleich") + " freie Schusslinie auf dich" : "warst du in dieser Zeit kaum im Schussfeld")
           + (a.lost ? ", und du hast " + fmt(a.lost) + " HP verloren." : "."));
       }
@@ -75,12 +76,12 @@
       out.costly.push({ t: Math.max(0, g.from - 3), title: span + ": " + fmt(g.lost) + " HP verloren (" + Math.round(g.share * 100) + " %)", text: txt.join(" ") });
     });
 
-    c.idle.forEach(function (g) {
+    c.idle.sort(function (a, b) { return (b.to - b.from) - (a.to - a.from); }).slice(0, 1).forEach(function (g) {
       // Hätte es in dieser Zeit an einer der vorgeschlagenen Stellen Ziele gegeben?
       var k = -1;
       c.plan.forEach(function (p, i) { if (k < 0 && p.targets.some(function (x) { return x.n >= 3; }) && p.from < g.to - 10 && p.to > g.from + 10) k = i; });
       if (k < 0) return;
-      out.extra.push({ t: g.from, title: clock(g.from) + " bis " + clock(g.to) + ": kein Schuss", text: "In dieser Zeit hattest du an Stelle " + (k + 1) + " Ziele: " + list(c.plan[k].targets.slice(0, 2).map(function (x) { return name(x.car); })) + "." });
+      out.extra.push({ t: g.from, title: clock(g.from) + " bis " + clock(g.to) + ": kein Schuss", text: "An Stelle " + (k + 1) + " wären in dieser Zeit Ziele frei gewesen: " + list(c.plan[k].targets.slice(0, 2).map(function (x) { return name(x.car); })) + "." });
     });
     var s = me.stats;
     if (s && s.shots - s.hits >= 3 && s.hits / s.shots < .7) {
