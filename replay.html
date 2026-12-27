@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Replay – World of Tanks Blitz – Stats</title>
-  <link rel="stylesheet" href="css/style.css?v=86">
+  <link rel="stylesheet" href="css/style.css?v=87">
 </head>
 <body class="replay">
   <header class="topbar">
@@ -22,7 +22,7 @@
   <main>
     <section class="card rp-load" id="drop">
       <h2>Replay auswerten</h2>
-      <p>Wähle eine Replay-Datei (.wotbreplay). Du siehst deinen Fahrweg, alle Schüsse und Treffer und den Zeitablauf auf der Karte.</p>
+      <p>Wähle eine Replay-Datei (.wotbreplay). Du siehst deinen Fahrweg, alle Schüsse und Treffer auf der Karte und bekommst einen besseren Fahrweg mit Tipps.</p>
       <div class="actions">
         <button type="button" class="primary" id="btnFile">Replay auswählen</button>
         <button type="button" id="btnFolder" hidden>Replay-Ordner festlegen</button>
@@ -55,11 +55,13 @@
               <button type="button" data-speed="10">10×</button>
             </div>
             <label class="toggle"><input type="checkbox" id="names" checked> Panzernamen</label>
+            <label class="toggle" id="planToggle" hidden><input type="checkbox" id="plan" checked> Besserer Fahrweg</label>
           </div>
           <div class="map-legend">
             <span><i class="rp-dot me"></i> du</span>
             <span><i class="rp-dot own"></i> dein Team</span>
             <span><i class="rp-dot enemy"></i> Gegner</span>
+            <span id="planLegend" hidden><i class="rp-dash"></i> besserer Fahrweg mit Stellungen 1, 2, 3</span>
             <span><i class="rp-dot lost"></i> nicht mehr aufgedeckt, letzter bekannter Ort</span>
           </div>
           <p class="map-credit">Kartenbild: Wargaming, über <a href="https://blitzinfo.app" target="_blank" rel="noopener">blitzinfo.app</a>. Diese Seite ist inoffiziell und wird nicht von Wargaming unterstützt.</p>
@@ -71,6 +73,12 @@
           <ol class="rp-events" id="events"></ol>
         </section>
       </div>
+
+      <section class="card" id="coach" hidden>
+        <h2>So wird die nächste Runde besser</h2>
+        <div id="coachBody"></div>
+        <p class="muted small">Berechnet aus dieser Runde: Gelände, Deckung und wo die Gegner standen, solange sie aufgedeckt waren. Im Gefecht wusstest du das nicht alles, und auf einen anderen Weg hätten die Gegner anders reagiert. Nimm es als Übung für die nächste Runde auf dieser Karte.</p>
+      </section>
 
       <section class="card" id="teamsBox">
         <h2>Beide Teams</h2>
@@ -108,9 +116,14 @@
   </script>
   <script src="js/api.js?v=28"></script>
   <script src="js/blitzkit.js?v=76"></script>
-  <script src="js/replay-maps.js?v=1"></script>
-  <script src="js/replay.js?v=1"></script>
+  <script src="js/glossary.js?v=38"></script>
+  <script src="js/replay-maps.js?v=2"></script>
+  <script src="js/replay-spots.js?v=1"></script>
+  <script src="js/replay.js?v=2"></script>
+  <script src="js/replay-terrain.js?v=1"></script>
+  <script src="js/replay-coach.js?v=1"></script>
+  <script src="js/replay-tips.js?v=1"></script>
   <script src="js/replay-folder.js?v=1"></script>
-  <script src="js/replay-view.js?v=2"></script>
+  <script src="js/replay-view.js?v=3"></script>
 </body>
 </html>

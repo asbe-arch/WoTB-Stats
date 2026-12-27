@@ -72,6 +72,8 @@ Alle Daten bleiben im Browser (localStorage).
 
 `replay.html` (Menü „Replay“) liest eine Replay-Datei (`.wotbreplay`) direkt im Browser, ohne Hochladen und ohne KI. Zu sehen sind Fahrweg, Schüsse und Treffer auf der Karte, der Zeitablauf und die Werte beider Teams. Gegner erscheinen nur, solange sie aufgedeckt waren. Das Replay wird nicht gespeichert.
 
+Dazu berechnet die Seite einen **besseren Fahrweg** (gelb auf der Karte) und Tipps in Textform, ebenfalls ohne KI: Für jeden Ort und jeden Abschnitt der Runde prüft sie mit den Geländehöhen, Häusern und Felsen der Karte, welche aufgedeckten Gegner freie Schusslinie hatten, und sucht den fahrbaren Weg mit der besten Bilanz aus eigenen Zielen und Gefahr. Stellen der Kartenseite zählen etwas mehr, die Gegnerhälfte weniger. Grenzen: Nicht aufgedeckte Gegner fehlen, und auf einen anderen Weg hätten die Gegner anders reagiert.
+
 In Chrome und Edge am PC lässt sich ein Replay-Ordner festlegen (`js/replay-folder.js`): Solange die Seite offen ist, zeigt sie automatisch das neueste Replay daraus. Der Browser gibt Ordner unter `AppData` nicht frei, dort speichert das Spiel aber normalerweise. Der Replay-Ordner muss deshalb woanders liegen, zum Beispiel in einem Unterordner von „Dokumente“, auf den eine Verzeichnisverbindung (`mklink /J`) am alten Ort zeigt.
 
 ## Daten sichern
@@ -81,6 +83,8 @@ In Chrome und Edge am PC lässt sich ein Replay-Ordner festlegen (`js/replay-fol
 ## Entwicklung
 
 - `js/rating.js` – Bewertungslogik
+- `js/replay-coach.js` – besserer Fahrweg und teure Momente, `js/replay-tips.js` – Texte dazu, `js/replay-terrain.js` – Sichtlinien und Fahrwege im Gelände
+- `data/gelaende/` – Höhen und feste Hindernisse je Karte, erzeugt von `scripts/gelaende.py`; `js/replay-spots.js` – Stellen der Kartenseite, erzeugt von `scripts/replay_stellen.py` (nach Änderungen an den Karten neu aufrufen)
 - `js/replay.js` – Leser für Replay-Dateien, `js/replay-view.js` – Oberfläche dazu, `js/replay-maps.js` – Kartendaten (Bilder in `img/replay/`)
 - `js/profile.js` – Profil-Kennzahlen, Richtwerte, Verlauf, Einschätzung
 - `js/profile-view.js` – Darstellung des Profils (Diagramme, Balken)

@@ -267,7 +267,7 @@
       }
       var t = p.t - start, q = c.track[c.track.length - 1];
       if (t < -1 || p.t > end + 1 || (q && t - q.t < STEP)) return;
-      c.track.push({ t: Math.max(0, t), x: v.getFloat32(12, true), z: v.getFloat32(20, true), yaw: v.getFloat32(36, true) });
+      c.track.push({ t: Math.max(0, t), x: v.getFloat32(12, true), y: v.getFloat32(16, true), z: v.getFloat32(20, true), yaw: v.getFloat32(36, true) });
     });
 
     // Schüsse, Treffer, Abpraller
